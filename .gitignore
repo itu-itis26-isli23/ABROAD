@@ -1,0 +1,14 @@
+# Local secrets and environments. Never commit a real password.
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Course handouts that do not belong in the implementation repo.
+*.pdf
+*.docx
+
+# Editor noise.
+.idea/
+.vscode/

@@ -1,0 +1,6 @@
+# ABROAD runtime dependencies.
+# Flask serves the demo page. mysql-connector-python runs raw SQL.
+# bcrypt checks the sample password hash. No ORM is installed.
+Flask>=3.0,<4
+mysql-connector-python>=9.0,<10
+bcrypt>=4.1,<5
