@@ -1,86 +1,259 @@
 # ABROAD
 
-EV şarj istasyonu rezervasyon sistemi. Milestone 2 şemasının toplantıya hazır hali: 10 tablo, kısıtlar, örnek veri, ham SQL CRUD, 10 karmaşık sorgu ve MySQL'e bağlı bir Flask sayfası.
+BBF302E veritabanı projesi. ABROAD, elektrikli araç sürücülerinin şarj istasyonu arayıp rezervasyon açtığı bir sistemin veritabanıdır. Ödeme ve cüzdan simülasyondur. Gerçek kart numarası tutulmaz.
 
-ORM yok. SQLite yok. Veritabanı MySQL 8.0.16 veya daha yeni, InnoDB, utf8mb4.
+Milestone 2 teslimi şunları içerir: 10 InnoDB tablosu, kısıtlar, tetikleyiciler, prosedürler, örnek veri, beş ham SQL CRUD dosyası, 10 karmaşık sorgu ve MySQL'e bağlı bir Flask sayfası.
 
-## İki repo
+ORM yok. SQLite yok. Veritabanı MySQL 8.0.16 veya daha yeni, InnoDB, `utf8mb4` / `utf8mb4_turkish_ci`. Ham SQL kalır.
 
-Bu repo (`dbprojprivate`) ortak çalışma kopyasıdır. Commitler bu bilgisayardaki `itu-itis26-isli23` hesabıyla atılır. Ekip tek bilgisayardan çalıştığı için geçmiş burada birikir.
+Notlandırılan kopya bu repodur: [ABROAD](https://github.com/itu-itis26-isli23/ABROAD). Ortak çalışma kopyası `dbprojprivate` idi. Her üye yalnızca kendi dosyalarını kendi GitHub hesabıyla buraya yükledi.
 
-Notlandırılan repo [ABROAD](https://github.com/itu-itis26-isli23/ABROAD) hesabıdır. Her üye yalnızca kendi dosyalarını, kendi GitHub hesabıyla, aşağıdaki günde oraya push eder. Başkasının dosyası onun adına push edilmez.
+## Ne işe yarar
 
-| Üye | Dosyalar | ABROAD'a push |
-|---|---|---|
-| Tufan Kaan İsli | `sql/schema/01_user.sql`, `sql/schema/05_vehicle.sql`, `sql/triggers/01_user_role_lock.sql` | 30 Kasım 2026 |
-| Muhammed Eymen Aydın | `sql/schema/02_station_operator.sql`, `sql/schema/10_review.sql`, `sql/triggers/02_operator_role.sql`, `sql/triggers/07_review_completed_session.sql` | 30 Kasım 2026 |
-| Muhammed Emin Adıyaman | `sql/schema/03_charging_station.sql`, `sql/schema/04_charging_point.sql` | 30 Kasım 2026 |
-| Mert Arda Duran | `sql/schema/06_payment_method.sql`, `sql/schema/09_payment.sql`, `sql/procedures/03_assert_payment_owner.sql`, `sql/triggers/05_payment_insert.sql`, `sql/triggers/06_payment_update.sql` | 30 Kasım 2026 |
-| Tuna Yıldız | `sql/schema/07_reservation.sql`, `sql/schema/08_charging_session.sql`, `sql/procedures/01_assert_reservation_refs.sql`, `sql/procedures/02_create_reservation.sql`, `sql/triggers/03_reservation_insert.sql`, `sql/triggers/04_reservation_update.sql` | 30 Kasım 2026 |
-| Tufan Kaan İsli | `sql/seed/01_user.sql`, `sql/seed/05_vehicle.sql` | 1 Aralık 2026 |
-| Muhammed Eymen Aydın | `sql/seed/02_station_operator.sql`, `sql/seed/10_review.sql` | 1 Aralık 2026 |
-| Muhammed Emin Adıyaman | `sql/seed/03_charging_station.sql`, `sql/seed/04_charging_point.sql` | 1 Aralık 2026 |
-| Mert Arda Duran | `sql/seed/06_payment_method.sql`, `sql/seed/09_payment.sql` | 1 Aralık 2026 |
-| Tuna Yıldız | `sql/seed/07_reservation.sql`, `sql/seed/08_charging_session.sql` | 1 Aralık 2026 |
-| Tufan Kaan İsli | `sql/schema/00_drop.sql`, `scripts/init_db.py`, `scripts/sql_exec.py`, `scripts/seed_model.py`, `scripts/test_sql_split.py` | 1 Aralık 2026 |
-| Tufan Kaan İsli | `app/`, `templates/`, `run.py`, `sql/queries/flask_list_stations.sql`, `sql/queries/q09_vehicle_activity.sql`, `sql/queries/q10_dormant_users.sql`, `sql/crud/tufan_user_vehicle.sql` | 2 Aralık 2026 |
-| Muhammed Emin Adıyaman | `sql/crud/emin_station_point.sql`, `sql/queries/q01_available_points.sql`, `sql/queries/q02_utilization.sql` | 2 Aralık 2026 |
-| Tuna Yıldız | `sql/crud/tuna_reservation_session.sql`, `sql/queries/q03_peak_hours.sql`, `sql/queries/q04_cancel_rate.sql` | 2 Aralık 2026 |
-| Mert Arda Duran | `sql/crud/mert_payment.sql`, `sql/queries/q05_monthly_revenue.sql`, `sql/queries/q06_payment_share.sql` | 2 Aralık 2026 |
-| Muhammed Eymen Aydın | `sql/crud/eymen_operator_review.sql`, `sql/queries/q07_top_stations.sql`, `sql/queries/q08_operator_dashboard.sql` | 2 Aralık 2026 |
+Bir sürücü hesabı açar, aracını kaydeder, şehirdeki uygun şarj noktasını görür ve saat aralığı ayırır. İstasyon bir operatöre aittir. Rezervasyon başlayınca şarj oturumu açılır. Oturum bitince enerji ve tutar kayda geçer, ödeme ve fatura satırı yazılır. Sürücü, tamamlanmış bir oturumu olan istasyona bir kez yorum bırakır.
 
-3 Aralık prova günüdür. Yeni dosya gerekmez. `init_db.py`, Flask sayfası, beş CRUD dosyası ve üç sorgu mysql istemcisinde bir kez çalıştırılır.
+Uygulama bugün tek sayfa gösterir: aktif istasyonlar ve şehir filtresi. Kayıt, giriş, rezervasyon ve ödeme formları 11 Aralık planındadır. Kurallar şimdiden veritabanındadır. Uygulama onları sonradan atlayamaz.
+
+## Nasıl çalışır
+
+1. `.env` yerel MySQL hesabını verir. Uygulama bu dosyayı okur. `.env.example` yalnızca şablondur.
+2. `python scripts/init_db.py` `abroad` veritabanını kurar. Başka veritabanına dokunmaz.
+3. Yükleyici dosyaları şu sırayla çalıştırır: `sql/schema` (önce `00_drop.sql`), `sql/procedures`, `sql/triggers`, `sql/seed`.
+4. `python run.py` Flask'ı `http://127.0.0.1:5000` adresinde açar.
+5. `/` ve `/stations` aynı sayfadır. Şehir seçilince `sql/queries/flask_list_stations.sql` parametreli çalışır. Boş şehir filtresi tüm aktif istasyonları getirir.
+
+Örnek hesapların şifresi `Test1234!` değeridir. Veritabanında bcrypt özeti durur. Bu, MySQL `root` şifresi değildir.
 
 ## Kurulum
 
-MySQL 8 kurulur. Kök dizinde:
+MySQL 8 kurulur. Bu bilgisayarda MySQL Scoop ile kuruludur ve Windows servisi değildir. Sunucu kapalıysa bağlantı `2003 (HY000)` ve Windows `10061` verir. `.env` doğru olsa da sunucu dinlemiyorsa sonuç aynıdır.
 
-```
+Kök dizinde:
+
+```powershell
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env
+```
+
+| Komut | Ne yapar |
+|---|---|
+| `python -m venv .venv` | Projeye özel Python ortamını kurar. Sistem paketlerine karışmaz. |
+| `.venv\Scripts\activate` | Sonraki `python` ve `pip` çağrılarını bu ortama alır. |
+| `pip install -r requirements.txt` | Flask, `mysql-connector-python` ve bcrypt kurar. ORM kurulmaz. |
+| `copy .env.example .env` | Şablondan yerel ayar dosyasını üretir. `.env` git'e girmez. |
+
+`.env` alanları:
+
+| Anahtar | Anlam |
+|---|---|
+| `MYSQL_HOST` | Sunucu. Yerelde `localhost`. |
+| `MYSQL_PORT` | Port. `3306`. |
+| `MYSQL_USER` | MySQL kullanıcısı. Bu makinede `root`. |
+| `MYSQL_PASSWORD` | Bu kullanıcının şifresi. Bu makinede `abroad`. `change-me` kalırsa MySQL `1045` verir. |
+| `MYSQL_DATABASE` | Proje veritabanı: `abroad`. |
+| `FLASK_SECRET_KEY` | İleride oturum için. Demo sayfası şimdilik sabit geliştirme anahtarı kullanır. |
+
+MySQL'i açmak için ayrı bir terminal açık kalır:
+
+```powershell
+mysqld --console --port=3306
+```
+
+`ready for connections` ve `port: 3306` yazınca sunucu hazırdır. Sonra proje terminalinde:
+
+```powershell
 python scripts/init_db.py
 python run.py
 ```
 
 Tarayıcı: `http://127.0.0.1:5000/stations`
 
-`.env` içindeki kullanıcı, veritabanı oluşturma yetkisine sahip olmalıdır. `init_db.py` yalnızca `abroad` veritabanındaki proje tablolarını siler ve yeniden kurar.
+Kapatmak için üçüncü bir terminalde:
 
-Örnek hesapların şifresi `Test1234!` değeridir. Veritabanında bcrypt özeti durur.
-
-Seed kurallarını MySQL olmadan denetlemek için:
-
-```
-python scripts/test_sql_split.py
+```powershell
+mysqladmin --protocol=TCP -h 127.0.0.1 -P 3306 -u root -pabroad shutdown
 ```
 
-## Toplantıda gösterilecekler
+`Shutdown complete` yazınca sunucu durur. `mysqld` penceresi de kapanır.
 
-1. Milestone 2 ER diyagramı ve bu repodaki şema.
-2. `SHOW CREATE TABLE` ile her üye kendi iki tablosunu açar.
+| Komut | Ne yapar |
+|---|---|
+| `mysqld --console --port=3306` | MySQL sunucusunu öne alır. Pencere kapanırsa sunucu da kapanır. |
+| `python scripts/init_db.py` | `abroad` veritabanını silip şema, rutin ve örnek veriyle yeniden kurar. Bittiğinde `Loaded database abroad with 10 tables.` yazar. |
+| `python run.py` | Flask geliştirme sunucusunu `127.0.0.1:5000` üzerinde açar. Dosya değişince süreç yeniden yüklenir. |
+| `python scripts/test_sql_split.py` | SQL ayırıcısını MySQL olmadan dener. Tetikleyici gövdesindeki noktalı virgülün yanlış kesilmediğini kontrol eder. |
+| `mysqladmin ... shutdown` | Çalışan sunucuya kapanma emri gönderir. |
+
+Flask, `.env` dosyasını kendi yüklemez. Bağlantı `scripts/sql_exec.py` içindeki `load_env` ile okunur. Konsoldaki `Install python-dotenv` uyarısı bu yüzden çıkar. Ek paket gerekmez.
+
+## Dosyalar nerede
+
+| Klasör veya dosya | İçerik |
+|---|---|
+| `sql/schema/` | `CREATE TABLE` ve `00_drop.sql`. Tablo tanımı burada değişir. |
+| `sql/procedures/` | `CREATE PROCEDURE`. Çakışma kontrolü ve ortak kontroller. |
+| `sql/triggers/` | `CREATE TRIGGER`. Satır yazılırken çalışan kurallar. |
+| `sql/seed/` | Toplantı verisi. `INSERT` listesi elle değiştirilmez. |
+| `sql/queries/` | On analitik sorgu ve Flask'ın istasyon sorgusu. |
+| `sql/crud/` | Her üyenin kendi tabloları için ham SQL örneği. |
+| `scripts/init_db.py` | Veritabanını baştan kuran yükleyici. |
+| `scripts/sql_exec.py` | `.env` okur, SQL dosyasını ifadelerine böler, rutini tek komut gönderir. |
+| `scripts/seed_model.py` | Örnek satırları ve tetikleyici kurallarını Python'da üretir. |
+| `scripts/test_sql_split.py` | Ayırıcının birim testi. |
+| `app/` | Flask uygulaması ve MySQL bağlantısı. |
+| `templates/` | İstasyon sayfasının HTML şablonu. |
+| `run.py` | Uygulamayı başlatır. |
+| `.env.example` | Ayar şablonu. Repoda durur. |
+| `.env` | Yerel sır. Repoda durmaz. |
+
+Bir tabloyu değiştirmek için ilgili `sql/schema/*.sql` dosyası açılır, `CREATE TABLE` düzenlenir ve `python scripts/init_db.py` yeniden çalıştırılır. Yükleyici önce tabloları siler, sonra şemayı, rutinleri ve seed'i baştan yazar. Canlı sunucuda elle yapılan satırlar bu komutla gider.
+
+Örnek veriyi değiştirmek için `scripts/seed_model.py` düzenlenir ve seed dosyaları yeniden üretilir. Seed dosyasındaki `INSERT` listesini elle kesmek, tetikleyici kurallarıyla çelişen satır üretebilir.
+
+Bir kuralı değiştirmek için o kuralın tetikleyici veya prosedür dosyası düzenlenir, sonra yine `init_db.py` çalıştırılır.
+
+## Tablolar
+
+İlişki zinciri: `User` aracını `Vehicle` tablosuna yazar. Operatörün şirket kartı `StationOperator` satırıdır. Şirketin istasyonu `ChargingStation`, istasyonun prize `ChargingPoint` denir. Sürücü bir prize `Reservation` ayırır. Rezervasyondan en fazla bir `ChargingSession` çıkar. Oturumun faturası `Payment` satırıdır ve bir `PaymentMethod` kullanır. `Review`, kullanıcı ile istasyon arasındaki çoka çok bağı çözer.
+
+| Tablo | Dosya | Sahip | Ne tutar |
+|---|---|---|---|
+| `User` | `sql/schema/01_user.sql` | Tufan Kaan İsli | Sürücü, operatör ve yönetici hesabı. `role` üç değer alır. `balance` sanal cüzdandır ve negatif olamaz. E-posta tekildir. |
+| `Vehicle` | `sql/schema/05_vehicle.sql` | Tufan Kaan İsli | Kullanıcının aracı. Plaka boşluksuz ve büyük harftir, örneğin `34ABC123`. Konnektör `Type2`, `CCS2`, `CHAdeMO`, `Type1`, `CCS1` veya `GBT` olur. |
+| `StationOperator` | `sql/schema/02_station_operator.sql` | Muhammed Eymen Aydın | `role = operator` olan kullanıcıya bağlı şirket. Kullanıcı başına bir profil. Vergi numarası 10 veya 11 hanedir. |
+| `ChargingStation` | `sql/schema/03_charging_station.sql` | Muhammed Emin Adıyaman | İstasyonun yeri, şehri, çalışma saati ve durumu (`active`, `maintenance`, `closed`). Gece yarısını aşan saat yoktur. Doluluk burada tutulmaz. |
+| `ChargingPoint` | `sql/schema/04_charging_point.sql` | Muhammed Emin Adıyaman | İstasyonun içindeki prize. Güç, kWh fiyatı, konnektör ve teknik durum. Dolu olup olmadığı rezervasyondan hesaplanır. |
+| `PaymentMethod` | `sql/schema/06_payment_method.sql` | Mert Arda Duran | Kayıtlı ödeme yöntemi. Yalnızca maskeli referans durur. Tür `credit_card`, `debit_card` veya `wallet`. |
+| `Reservation` | `sql/schema/07_reservation.sql` | Tuna Yıldız | Bir aracın bir prize ayırdığı aralık. Durum `confirmed`, `in_progress`, `completed`, `cancelled` veya `no_show`. |
+| `ChargingSession` | `sql/schema/08_charging_session.sql` | Tuna Yıldız | Rezervasyondan doğan oturum. İlişki bire birdir. `cost`, bitişteki enerji çarpı fiyattır. |
+| `Payment` | `sql/schema/09_payment.sql` | Mert Arda Duran | Oturumun tahsilatı ve faturası. Oturum başına bir satır. Fatura numarası `INV-YYYY-NNNNNN` biçimindedir. |
+| `Review` | `sql/schema/10_review.sql` | Muhammed Eymen Aydın | Kullanıcının bir istasyona 1 ile 5 arası puanı. Aynı çift bir kez yazılır. |
+
+`User` MySQL'de ayrılmış sözcüktür. Sorguda ters tırnakla yazılır: `` `User` ``.
+
+Silme sırası çocuk tablodan başlar. `sql/schema/00_drop.sql` bunu yapar. Sahip Tufan Kaan İsli'dir. `FOREIGN_KEY_CHECKS` geçici olarak kapanır, on tablo düşer, kontrol geri açılır.
+
+## Kurallar
+
+| Nesne | Dosya | Sahip | Ne zorlar |
+|---|---|---|---|
+| `trg_user_role_lock` | `sql/triggers/01_user_role_lock.sql` | Tufan | Operatör profili dururken rol değişmez. |
+| `trg_operator_role` | `sql/triggers/02_operator_role.sql` | Eymen | Operatör satırı yalnızca `operator` rolündeki kullanıcıya bağlanır. |
+| `trg_review_bi` | `sql/triggers/07_review_completed_session.sql` | Eymen | Yorum, o istasyonda tamamlanmış oturumdan sonra yazılır. |
+| `sp_assert_reservation_refs` | `sql/procedures/01_assert_reservation_refs.sql` | Tuna | Araç sahibi, konnektör uyumu, istasyon durumu ve çalışma saati. |
+| `trg_reservation_bi` | `sql/triggers/03_reservation_insert.sql` | Tuna | Bu kontrolleri eklemede çalıştırır. |
+| `trg_reservation_bu` | `sql/triggers/04_reservation_update.sql` | Tuna | Aynı kontrolleri güncellemede çalıştırır. |
+| `sp_create_reservation` | `sql/procedures/02_create_reservation.sql` | Tuna | Prize kilit koyar, `confirmed` ve `in_progress` çakışmasını reddeder, sonra satırı ekler. |
+| `sp_assert_payment_owner` | `sql/procedures/03_assert_payment_owner.sql` | Mert | Ödeme yöntemi ile oturum aynı kullanıcıya aittir. |
+| `trg_payment_bi` | `sql/triggers/05_payment_insert.sql` | Mert | Bunu eklemede denetler. |
+| `trg_payment_bu` | `sql/triggers/06_payment_update.sql` | Mert | Bunu güncellemede denetler. |
+
+MySQL 1442: bir tetikleyici, tetiklendiği tabloyu okuyamaz. Bu yüzden rezervasyon çakışması tetikleyicide değil, `sp_create_reservation` içindedir. Yeni rezervasyon uygulamada bu prosedürle açılır. Seed, prosedürü çağırmaz. Doğrudan `INSERT` kullanır. `scripts/seed_model.py` çakışmasız satır üretir.
+
+Aynı sınır varsayılan ödeme yöntemi için de geçerlidir. Yeni varsayılan, aynı transaction içinde eski bayrağı kapatarak yazılır. Mert'in CRUD dosyası bunu gösterir.
+
+CCS2 aracı CCS2 ve Type2 prize gidebilir. CCS1 aracı CCS1 ve Type1 prize gidebilir. Tersi ve CHAdeMO uyuşmazlığı reddedilir.
+
+## Kim neyi üstlendi
+
+| Üye | Üstlendiği iş |
+|---|---|
+| Tufan Kaan İsli | `User`, `Vehicle`, rol kilidi, bu iki tablonun seed'i, veritabanını silen ve kuran yükleyici, Flask istasyon sayfası, Q-09, Q-10 ve kullanıcı/araç CRUD'u. |
+| Muhammed Eymen Aydın | `StationOperator`, `Review`, operatör rolü ve tamamlanmış oturum tetikleyicileri, bu iki tablonun seed'i, operatör/yorum CRUD'u, Q-07, Q-08. |
+| Muhammed Emin Adıyaman | `ChargingStation`, `ChargingPoint`, bu iki tablonun seed'i, istasyon/nokta CRUD'u, Q-01, Q-02. |
+| Mert Arda Duran | `PaymentMethod`, `Payment`, sahip kontrolü ve ödeme tetikleyicileri, bu iki tablonun seed'i, ödeme CRUD'u, Q-05, Q-06. |
+| Tuna Yıldız | `Reservation`, `ChargingSession`, rezervasyon prosedürleri ve tetikleyicileri, bu iki tablonun seed'i, rezervasyon/oturum CRUD'u, Q-03, Q-04. |
+
+Yükleme günleri 30 Kasım, 1 Aralık ve 2 Aralık 2026 idi. 3 Aralık prova günüdür. Yeni dosya gerekmez. `init_db.py`, Flask sayfası, beş CRUD dosyası ve sorgular mysql istemcisinde bir kez çalıştırılır.
+
+## Örnek veri
+
+Seed on dosyadadır, `sql/seed/01_user.sql` ile `sql/seed/10_review.sql` arasında. Toplantıda görülen hesaplar:
+
+| Kim | E-posta | Rol |
+|---|---|---|
+| Ayşe Demir, Can Kaya | `ayse.admin@abroad.test`, `can.admin@abroad.test` | admin |
+| Deniz, Ece, Emre | `deniz.acar@zorlu.test`, `ece.bulut@esarj.test`, `emre.koc@voltrun.test` | operator |
+| Elif, Burak, Selin ve diğer sürücüler | `*@abroad.test` | user |
+
+Şifre hepsinde `Test1234!` değeridir. İstasyonlardan ikisi toplantıda öne çıkar: Zorlu Center Şarj ve Kadıköy Rıhtım Şarj. Hakan Çelik yüksek iptal oranıyla Q-04'te görünür. Derya Uçar ve Cem Aslan Q-10'da hareketsiz kullanıcıdır.
+
+## Sorgular
+
+Hepsi `sql/queries/` altındadır. mysql istemcisinde `SOURCE` ile çalışır. Dosyanın başındaki yorum beklenen satırı yazar.
+
+| Sorgu | Dosya | Sahip | Soru |
+|---|---|---|---|
+| Flask | `flask_list_stations.sql` | Tufan | Aktif istasyonlar. İsteğe bağlı şehir filtresi. |
+| Q-01 | `q01_available_points.sql` | Emin | Şehir, konnektör ve saat aralığına uygun boş prizler. |
+| Q-02 | `q02_utilization.sql` | Emin | Son 30 günde istasyon doluluk oranı. |
+| Q-03 | `q03_peak_hours.sql` | Tuna | İstasyon başına en yoğun üç saat. |
+| Q-04 | `q04_cancel_rate.sql` | Tuna | En az beş rezervasyonu olup iptal veya gelmeme oranı yüzde 30'u geçen kullanıcı. Örnekte Hakan Çelik. |
+| Q-05 | `q05_monthly_revenue.sql` | Mert | Operatörün aylık tamamlanmış tahsilatı. İade ve başarısız ödeme dışarıda. |
+| Q-06 | `q06_payment_share.sql` | Mert | Tamamlanmış ödemelerin yönteme göre payı. Yüzdeler 100 eder. |
+| Q-07 | `q07_top_stations.sql` | Eymen | Şehir başına en yüksek puanlı istasyonlar. En az beş yorum gerekir. |
+| Q-08 | `q08_operator_dashboard.sql` | Eymen | Bir operatörün istasyon özeti. `@operator_id` 2 veya 3 yapılınca diğer şirket görünür. |
+| Q-09 | `q09_vehicle_activity.sql` | Tufan | Bir kullanıcının araç başına şarjı. Oturumu olmayan araç da sıfırla listelenir. |
+| Q-10 | `q10_dormant_users.sql` | Tufan | Son 90 günde rezervasyonu olmayan aktif kullanıcılar. |
+
+## CRUD denemesi
+
+`sql/crud/` altındaki dosya kendi transaction'ını açar ve `ROLLBACK` ile biter. Seed bozulmaz. Dosya tekrar çalıştırılabilir.
+
+mysql istemcisi `abroad` veritabanındayken:
+
+```text
+SOURCE sql/crud/tufan_user_vehicle.sql;
+SOURCE sql/crud/emin_station_point.sql;
+SOURCE sql/crud/tuna_reservation_session.sql;
+SOURCE sql/crud/mert_payment.sql;
+SOURCE sql/crud/eymen_operator_review.sql;
+```
+
+İstemciye girmek için:
+
+```powershell
+mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u root -pabroad abroad
+```
+
+| Dosya | Sahip | Ne gösterir |
+|---|---|---|
+| `tufan_user_vehicle.sql` | Tufan | Kullanıcı ve araç ekleme. Tekrarlanan e-posta ve plaka, `ROLLBACK` kaldırılırsa görünür. |
+| `emin_station_point.sql` | Emin | İstasyon ve ilk prizleri aynı transaction'da ekleme. |
+| `tuna_reservation_session.sql` | Tuna | Boş slota rezervasyon. Dolu slot `sp_create_reservation` ile reddedilir. |
+| `mert_payment.sql` | Mert | Yeni varsayılan yöntem eskisini kapatır. Ödeme güncellemesi geri alınır. |
+| `eymen_operator_review.sql` | Eymen | Yeni operatör profili ve tamamlanmış oturuma dayanan yorum. |
+
+Tabloyu mysql içinde görmek için:
+
+```sql
+USE abroad;
+SHOW TABLES;
+SHOW CREATE TABLE `User`;
+SHOW CREATE TABLE Vehicle;
+```
+
+Her üye toplantıda `SHOW CREATE TABLE` ile kendi iki tablosunu açar.
+
+## Toplantıda sıra
+
+1. Bu README'deki şema ve Milestone 2 ER diyagramı.
+2. `SHOW CREATE TABLE` ile her üyenin kendi tabloları.
 3. Tarayıcıda `/stations`. Şehir filtresi `flask_list_stations.sql` sorgusunu çalıştırır.
-4. Her üye `sql/crud` altındaki kendi dosyasını mysql istemcisinde `SOURCE` ile çalıştırır. İşlem `ROLLBACK` ile biter, seed bozulmaz.
-5. Sorgular: Q-01, Q-04, Q-07, Q-10 satır döndürür. Diğerleri de seed üzerinde çalışır.
-6. `git log` ve aşağıdaki 11 Aralık planı.
+4. Beş CRUD dosyası `SOURCE` ile. İşlem `ROLLBACK` ile biter.
+5. Q-01, Q-04, Q-07 ve Q-10 satır döndürür. Diğer sorgular da seed üzerinde çalışır.
+6. `git log`. Her dosya sahibinin kendi hesabından gelmiştir.
 
 ## 11 Aralık
 
-Milestone 3 raporu ve route'lar bu tarihe kadar biter. Toplantıda bu bölüm kalan iş olarak anlatılır.
+Milestone 3 raporu ve sayfalar bu tarihe kadar biter. Toplantıda kalan iş olarak anlatılır.
 
-- Tufan: kayıt, giriş, profil, araç, admin hesap listesi, Q-09 ve Q-10 sayfaları.
-- Emin: istasyon arama, nokta filtresi, operatör istasyon ve nokta formları, Q-01 ve Q-02.
+- Tufan: kayıt, giriş, profil, araç, yönetici hesap listesi, Q-09 ve Q-10 sayfaları.
+- Emin: istasyon arama, priz filtresi, operatör istasyon ve priz formları, Q-01 ve Q-02.
 - Tuna: rezervasyon açma ve iptal, oturum başlatma ve bitirme, Q-03 ve Q-04.
 - Mert: ödeme yöntemi, ödeme, cüzdan yükleme, fatura, Q-05 ve Q-06.
 - Eymen: operatör profili, yorum, operatör panosu, Q-07 ve Q-08.
 
-Ham SQL kalır. Formlar Jinja şablonudur.
-
-## MySQL sınırı
-
-`Reservation` üzerine yazılan bir tetikleyici, aynı tabloyu okuyamaz (hata 1442). Çakışma kontrolü bu yüzden `sp_create_reservation` içindedir. Prosedür şarj noktasını kilitler, `confirmed` ve `in_progress` çakışmasını reddeder, sonra satırı ekler. Eklenen satır `trg_reservation_bi` ile araç sahibi, konnektör, istasyon durumu ve çalışma saatini denetler.
-
-Aynı sınır `PaymentMethod.is_default` için de geçerlidir. Yeni varsayılan yöntem, aynı transaction içinde diğer satırların bayrağı kapatılarak yazılır. Mert'in CRUD dosyası bunu gösterir.
-
-Seed, prosedürü değil doğrudan `INSERT` kullanır. `scripts/seed_model.py` çakışmasız satır üretir. Uygulama yeni rezervasyonu prosedürle açmalıdır.
+Ham SQL kalır. Formlar Jinja şablonudur. Yeni rezervasyon `sp_create_reservation` ile açılır.
