@@ -5,6 +5,8 @@
 -- Owner: Muhammed Eymen Aydın. Push this file to ABROAD on 2 Dec 2026.
 -- Run: SOURCE sql/crud/eymen_operator_review.sql;
 
+SET NAMES utf8mb4 COLLATE utf8mb4_turkish_ci;
+
 START TRANSACTION;
 
 INSERT INTO `User` (first_name, last_name, email, password_hash, phone, role)
