@@ -148,7 +148,7 @@ Silme sırası çocuk tablodan başlar. `sql/schema/00_drop.sql` bunu yapar. Sah
 | `sp_create_reservation` | `sql/procedures/02_create_reservation.sql` | Tuna | Prize kilit koyar, `confirmed` ve `in_progress` çakışmasını reddeder, sonra satırı ekler. |
 | `sp_assert_payment_owner` | `sql/procedures/03_assert_payment_owner.sql` | Mert | Ödeme yöntemi ile oturum aynı kullanıcıya aittir. Oturum bitmiştir (`active` değildir). Tutar oturumun ücretine eşittir. |
 | `trg_payment_bi` | `sql/triggers/05_payment_insert.sql` | Mert | Bunu eklemede denetler. |
-| `trg_payment_bu` | `sql/triggers/06_payment_update.sql` | Mert | Bunu güncellemede denetler. |
+| `trg_payment_bu` | `sql/triggers/06_payment_update.sql` | Mert | Bunu güncellemede denetler. Durum yalnızca `pending` → `completed`/`failed`, `failed` → `pending`/`completed` ve `completed` → `refunded` yönünde değişir. |
 
 MySQL 1442: bir tetikleyici, tetiklendiği tabloyu okuyamaz. Bu yüzden rezervasyon çakışması tetikleyicide değil, `sp_create_reservation` içindedir. Yeni rezervasyon uygulamada bu prosedürle açılır. Seed, prosedürü çağırmaz. Doğrudan `INSERT` kullanır. `scripts/seed_model.py` çakışmasız satır üretir.
 
