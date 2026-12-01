@@ -125,7 +125,7 @@ Bir kuralı değiştirmek için o kuralın tetikleyici veya prosedür dosyası d
 | `StationOperator` | `sql/schema/02_station_operator.sql` | Muhammed Eymen Aydın | `role = operator` olan kullanıcıya bağlı şirket. Kullanıcı başına bir profil. Vergi numarası 10 veya 11 hanedir. |
 | `ChargingStation` | `sql/schema/03_charging_station.sql` | Muhammed Emin Adıyaman | İstasyonun yeri, şehri, çalışma saati ve durumu (`active`, `maintenance`, `closed`). Gece yarısını aşan saat yoktur. Doluluk burada tutulmaz. |
 | `ChargingPoint` | `sql/schema/04_charging_point.sql` | Muhammed Emin Adıyaman | İstasyonun içindeki prize. Güç, kWh fiyatı, konnektör ve teknik durum. Dolu olup olmadığı rezervasyondan hesaplanır. |
-| `PaymentMethod` | `sql/schema/06_payment_method.sql` | Mert Arda Duran | Kayıtlı ödeme yöntemi. Yalnızca maskeli referans durur. Tür `credit_card`, `debit_card` veya `wallet`. |
+| `PaymentMethod` | `sql/schema/06_payment_method.sql` | Mert Arda Duran | Kayıtlı ödeme yöntemi. Yalnızca maskeli referans durur. Tür `credit_card`, `debit_card` veya `wallet`. Kartta biçim `**** **** **** 1234`, cüzdanda `WALLET` olur. Kullanıcı başına bir varsayılan yöntem. |
 | `Reservation` | `sql/schema/07_reservation.sql` | Tuna Yıldız | Bir aracın bir prize ayırdığı aralık. Durum `confirmed`, `in_progress`, `completed`, `cancelled` veya `no_show`. |
 | `ChargingSession` | `sql/schema/08_charging_session.sql` | Tuna Yıldız | Rezervasyondan doğan oturum. İlişki bire birdir. `cost`, bitişteki enerji çarpı fiyattır. |
 | `Payment` | `sql/schema/09_payment.sql` | Mert Arda Duran | Oturumun tahsilatı ve faturası. Oturum başına bir satır. Fatura numarası `INV-YYYY-NNNNNN` biçimindedir. |
@@ -152,7 +152,7 @@ Silme sırası çocuk tablodan başlar. `sql/schema/00_drop.sql` bunu yapar. Sah
 
 MySQL 1442: bir tetikleyici, tetiklendiği tabloyu okuyamaz. Bu yüzden rezervasyon çakışması tetikleyicide değil, `sp_create_reservation` içindedir. Yeni rezervasyon uygulamada bu prosedürle açılır. Seed, prosedürü çağırmaz. Doğrudan `INSERT` kullanır. `scripts/seed_model.py` çakışmasız satır üretir.
 
-Aynı sınır varsayılan ödeme yöntemi için de geçerlidir. Yeni varsayılan, aynı transaction içinde eski bayrağı kapatarak yazılır. Mert'in CRUD dosyası bunu gösterir.
+Aynı sınır varsayılan ödeme yöntemi için de geçerlidir. Tetikleyici eski varsayılanın bayrağını kapatamaz. Yeni varsayılan, aynı transaction içinde eski bayrağı kapatarak yazılır. Mert'in CRUD dosyası bunu gösterir. Kullanıcı başına tek varsayılan kuralını `uq_method_one_default` indeksi zorlar. Eski bayrak kapanmadan yazılan ikinci varsayılan reddedilir.
 
 CCS2 aracı CCS2 ve Type2 prize gidebilir. CCS1 aracı CCS1 ve Type1 prize gidebilir. Tersi ve CHAdeMO uyuşmazlığı reddedilir.
 
