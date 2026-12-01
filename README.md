@@ -146,7 +146,7 @@ Silme sırası çocuk tablodan başlar. `sql/schema/00_drop.sql` bunu yapar. Sah
 | `trg_reservation_bi` | `sql/triggers/03_reservation_insert.sql` | Tuna | Bu kontrolleri eklemede çalıştırır. |
 | `trg_reservation_bu` | `sql/triggers/04_reservation_update.sql` | Tuna | Aynı kontrolleri güncellemede çalıştırır. |
 | `sp_create_reservation` | `sql/procedures/02_create_reservation.sql` | Tuna | Prize kilit koyar, `confirmed` ve `in_progress` çakışmasını reddeder, sonra satırı ekler. |
-| `sp_assert_payment_owner` | `sql/procedures/03_assert_payment_owner.sql` | Mert | Ödeme yöntemi ile oturum aynı kullanıcıya aittir. |
+| `sp_assert_payment_owner` | `sql/procedures/03_assert_payment_owner.sql` | Mert | Ödeme yöntemi ile oturum aynı kullanıcıya aittir. Oturum bitmiştir (`active` değildir). Tutar oturumun ücretine eşittir. |
 | `trg_payment_bi` | `sql/triggers/05_payment_insert.sql` | Mert | Bunu eklemede denetler. |
 | `trg_payment_bu` | `sql/triggers/06_payment_update.sql` | Mert | Bunu güncellemede denetler. |
 
