@@ -223,7 +223,7 @@ mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u root -pabroad abroad
 | `tufan_user_vehicle.sql` | Tufan | Kullanıcı ve araç ekleme. Tekrarlanan e-posta ve plaka, `ROLLBACK` kaldırılırsa görünür. |
 | `emin_station_point.sql` | Emin | İstasyon ve ilk prizleri aynı transaction'da ekleme. |
 | `tuna_reservation_session.sql` | Tuna | Boş slota rezervasyon. Dolu slot `sp_create_reservation` ile reddedilir. |
-| `mert_payment.sql` | Mert | Yeni varsayılan yöntem eskisini kapatır. Ödeme güncellemesi geri alınır. |
+| `mert_payment.sql` | Mert | Yeni varsayılan yöntem eskisini kapatır. Cüzdan yüklenir. Başarısız ödeme yeniden denenir, tamamlanmış ödeme iade edilir. Kullanılmayan demo kart silinir. Hepsi geri alınır. |
 | `eymen_operator_review.sql` | Eymen | Yeni operatör profili ve tamamlanmış oturuma dayanan yorum. |
 
 Tabloyu mysql içinde görmek için:
