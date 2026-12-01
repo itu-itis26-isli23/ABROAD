@@ -142,6 +142,7 @@ Silme sırası çocuk tablodan başlar. `sql/schema/00_drop.sql` bunu yapar. Sah
 | `trg_user_role_lock` | `sql/triggers/01_user_role_lock.sql` | Tufan | Operatör profili dururken rol değişmez. |
 | `trg_operator_role` | `sql/triggers/02_operator_role.sql` | Eymen | Operatör satırı yalnızca `operator` rolündeki kullanıcıya bağlanır. |
 | `trg_review_bi` | `sql/triggers/07_review_completed_session.sql` | Eymen | Yorum, o istasyonda tamamlanmış oturumdan sonra yazılır. |
+| `trg_review_bu` | `sql/triggers/08_review_update.sql` | Eymen | Kullanıcı veya istasyon değişirse, yeni istasyonda tamamlanmış oturum aranır. |
 | `sp_assert_reservation_refs` | `sql/procedures/01_assert_reservation_refs.sql` | Tuna | Araç sahibi, konnektör uyumu, istasyon durumu ve çalışma saati. |
 | `trg_reservation_bi` | `sql/triggers/03_reservation_insert.sql` | Tuna | Bu kontrolleri eklemede çalıştırır. |
 | `trg_reservation_bu` | `sql/triggers/04_reservation_update.sql` | Tuna | Aynı kontrolleri güncellemede çalıştırır. |
