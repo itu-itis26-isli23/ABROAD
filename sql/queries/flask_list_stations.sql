@@ -1,5 +1,5 @@
 -- Station list executed by the Flask /stations route.
--- Owner: Tufan Kaan İsli. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Tufan Kaan İsli.
 -- The two placeholders are the same city filter. NULL skips the city predicate.
 
 SELECT s.station_id, s.name, s.city, s.district, s.status,

@@ -165,7 +165,7 @@ CCS2 aracı CCS2 ve Type2 prize gidebilir. CCS1 aracı CCS1 ve Type1 prize gideb
 | Mert Arda Duran | `PaymentMethod`, `Payment`, sahip kontrolü ve ödeme tetikleyicileri, bu iki tablonun seed'i, ödeme CRUD'u, Q-05, Q-06. |
 | Tuna Yıldız | `Reservation`, `ChargingSession`, rezervasyon prosedürleri ve tetikleyicileri, bu iki tablonun seed'i, rezervasyon/oturum CRUD'u, Q-03, Q-04. |
 
-Yükleme günleri 30 Kasım, 1 Aralık ve 2 Aralık 2026 idi. 3 Aralık prova günüdür. Yeni dosya gerekmez. `init_db.py`, Flask sayfası, beş CRUD dosyası ve sorgular mysql istemcisinde bir kez çalıştırılır.
+3 Aralık prova günüdür. Yeni dosya gerekmez. `init_db.py`, Flask sayfası, beş CRUD dosyası ve sorgular mysql istemcisinde bir kez çalıştırılır.
 
 ## Örnek veri
 

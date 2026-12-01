@@ -1,5 +1,5 @@
 -- One physical charger inside a station.
--- Owner: Muhammed Emin Adıyaman. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Muhammed Emin Adıyaman.
 -- status is the technical state. Occupancy is derived from Reservation.
 
 CREATE TABLE ChargingPoint (

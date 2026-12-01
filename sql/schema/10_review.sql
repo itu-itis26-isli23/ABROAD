@@ -1,6 +1,6 @@
 -- One review per user and station. This table resolves the many-to-many
 -- link between User and ChargingStation.
--- Owner: Muhammed Eymen Aydın. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Muhammed Eymen Aydın.
 -- trg_review_bi allows the insert only after a completed session at that station.
 
 CREATE TABLE Review (

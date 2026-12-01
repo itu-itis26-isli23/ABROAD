@@ -1,7 +1,7 @@
 -- Q-02 Station utilization over the last 30 days.
 -- Used minutes come from sessions. Available minutes are operational points
 -- times the station's daily open minutes times 30.
--- Owner: Muhammed Emin Adıyaman. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Muhammed Emin Adıyaman.
 -- The sample sessions from 23 Nov onward stay inside this window through 22 Dec 2026.
 
 SET time_zone = '+03:00';

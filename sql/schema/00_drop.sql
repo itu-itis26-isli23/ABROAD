@@ -1,6 +1,6 @@
 -- Wipe ABROAD tables so init_db.py can be run again on a local MySQL 8 server.
 -- Child tables go first. FOREIGN_KEY_CHECKS covers any order mistake.
--- Owner: Tufan Kaan İsli. Push with the loader on 1 Dec 2026.
+-- Owner: Tufan Kaan İsli.
 
 SET FOREIGN_KEY_CHECKS = 0;
 

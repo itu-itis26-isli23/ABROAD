@@ -1,5 +1,5 @@
 -- A user may review a station only after completing a session there.
--- Owner: Muhammed Eymen Aydın. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Muhammed Eymen Aydın.
 
 CREATE TRIGGER trg_review_bi
 BEFORE INSERT ON Review

@@ -1,5 +1,5 @@
 -- Accounts for drivers, station operators, and admins.
--- Owner: Tufan Kaan İsli. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Tufan Kaan İsli.
 -- password_hash stores bcrypt only. balance is the simulated wallet in TRY.
 
 CREATE TABLE `User` (

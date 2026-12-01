@@ -3,7 +3,7 @@
 -- so the sample result is October and November 2026.
 -- Expected on the sample seed: Zorlu Enerji 2026-10 210.00, 2026-11 2947.35;
 -- Eşarj 2026-11 250.70; Voltrun 2026-11 312.60.
--- Owner: Mert Arda Duran. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Mert Arda Duran.
 
 SET NAMES utf8mb4 COLLATE utf8mb4_turkish_ci;
 

@@ -1,7 +1,7 @@
 -- Re-check method ownership, finished session, and amount when a payment row changes.
 -- Status may move pending -> completed/failed, failed -> pending/completed
 -- (retry), and completed -> refunded. Any other status change is rejected.
--- Owner: Mert Arda Duran. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Mert Arda Duran.
 
 CREATE TRIGGER trg_payment_bu
 BEFORE UPDATE ON Payment

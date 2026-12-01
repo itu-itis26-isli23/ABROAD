@@ -4,7 +4,7 @@
 -- Overlap on update is not enforced here. MySQL error 1442 blocks a trigger
 -- from reading Reservation. Change a slot through application SQL that locks
 -- the point and checks overlap before the UPDATE.
--- Owner: Tuna Yıldız. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Tuna Yıldız.
 
 CREATE TRIGGER trg_reservation_bu
 BEFORE UPDATE ON Reservation

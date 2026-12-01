@@ -1,7 +1,7 @@
 -- Q-09 Charging activity per vehicle for one user.
 -- Vehicles with no completed session still appear, with zero energy and spend.
 -- Try @user_id = 12 to see that case. The default is Elif Yılmaz, who has two cars.
--- Owner: Tufan Kaan İsli. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Tufan Kaan İsli.
 
 SET @user_id = 6;
 

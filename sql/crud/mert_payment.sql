@@ -5,7 +5,7 @@
 -- Retry: the failed payment 19 is retried and becomes completed.
 -- Refund: the completed payment 1 becomes refunded and keeps its paid_at.
 -- Delete: the demo card is removed because no payment uses it.
--- Owner: Mert Arda Duran. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Mert Arda Duran.
 -- Run: SOURCE sql/crud/mert_payment.sql;
 
 SET NAMES utf8mb4 COLLATE utf8mb4_turkish_ci;

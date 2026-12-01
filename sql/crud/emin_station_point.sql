@@ -1,7 +1,7 @@
 -- CRUD demo for ChargingStation and ChargingPoint.
 -- The station and its first points are inserted in one transaction, which is
 -- the Milestone 2 rule for the mandatory one-to-many relationship.
--- Owner: Muhammed Emin Adıyaman. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Muhammed Emin Adıyaman.
 -- Run: mysql -u root -p abroad < sql/crud/emin_station_point.sql
 
 SET NAMES utf8mb4 COLLATE utf8mb4_turkish_ci;

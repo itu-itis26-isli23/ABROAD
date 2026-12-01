@@ -1,7 +1,7 @@
 -- The payment method and the charging session must belong to the same user.
 -- The session must be finished (completed or interrupted, not active) and the
 -- payment amount must equal the session cost.
--- Owner: Mert Arda Duran. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Mert Arda Duran.
 
 CREATE PROCEDURE sp_assert_payment_owner(
   IN p_session_id INT,

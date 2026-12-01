@@ -1,6 +1,6 @@
 -- The charging session that starts from one reservation. reservation_id is
 -- UNIQUE, so the relationship is one-to-one.
--- Owner: Tuna Yıldız. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Tuna Yıldız.
 -- cost is the snapshot energy_kwh * price_per_kwh taken when the session ends.
 
 CREATE TABLE ChargingSession (

@@ -1,7 +1,7 @@
 -- Q-04 Users whose cancellation or no-show rate is above 30 percent,
 -- among users with at least 5 reservations.
 -- Expected on the sample seed: Hakan Çelik, 4 bad rows out of 6.
--- Owner: Tuna Yıldız. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Tuna Yıldız.
 
 SELECT u.user_id,
        u.first_name,

@@ -1,5 +1,5 @@
 -- Saved payment methods. Only a masked reference is stored, never a full card number.
--- Owner: Mert Arda Duran. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Mert Arda Duran.
 -- uq_method_one_default allows at most one default method per user. MySQL
 -- error 1442 forbids a trigger on this table from clearing the old default,
 -- so the CRUD transaction clears it before the new default is written.

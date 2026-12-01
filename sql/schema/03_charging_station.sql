@@ -1,5 +1,5 @@
 -- Charging station locations. Availability is not stored here.
--- Owner: Muhammed Emin Adıyaman. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Muhammed Emin Adıyaman.
 -- Hours that cross midnight are out of scope, so open_time must be before close_time.
 
 CREATE TABLE ChargingStation (

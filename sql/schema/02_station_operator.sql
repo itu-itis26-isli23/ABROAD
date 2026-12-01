@@ -1,5 +1,5 @@
 -- Company profile for a user whose role is operator. One profile per user.
--- Owner: Muhammed Eymen Aydın. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Muhammed Eymen Aydın.
 -- The role = 'operator' rule is enforced by trg_operator_role.
 
 CREATE TABLE StationOperator (

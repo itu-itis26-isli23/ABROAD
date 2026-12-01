@@ -1,6 +1,6 @@
 -- Q-07 Five highest-rated stations in each city, requiring at least 5 reviews.
 -- Expected on the sample seed: Zorlu Center Şarj, then Kadıköy Rıhtım Şarj.
--- Owner: Muhammed Eymen Aydın. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Muhammed Eymen Aydın.
 
 WITH station_rating AS (
   SELECT s.station_id,

@@ -1,6 +1,6 @@
 -- Q-10 Active registered users with no reservation in the last 90 days.
 -- Expected through 22 Dec 2026: Derya Uçar (no bookings) and Cem Aslan (July only).
--- Owner: Tufan Kaan İsli. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Tufan Kaan İsli.
 
 SET time_zone = '+03:00';
 

@@ -1,5 +1,5 @@
 -- Electric vehicles registered by a user.
--- Owner: Tufan Kaan İsli. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Tufan Kaan İsli.
 -- plate is stored uppercase and without spaces, for example 34ABC123.
 
 CREATE TABLE Vehicle (

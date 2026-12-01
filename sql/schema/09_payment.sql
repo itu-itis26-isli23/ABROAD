@@ -1,5 +1,5 @@
 -- Simulated payment and invoice for one charging session.
--- Owner: Mert Arda Duran. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Mert Arda Duran.
 -- session_id is UNIQUE. A failed payment is retried by updating this row.
 -- trg_payment_bi rejects a method that belongs to a different user.
 

@@ -1,5 +1,5 @@
 -- Apply owner, connector, station, and hours rules on insert.
--- Owner: Tuna Yıldız. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Tuna Yıldız.
 
 CREATE TRIGGER trg_reservation_bi
 BEFORE INSERT ON Reservation

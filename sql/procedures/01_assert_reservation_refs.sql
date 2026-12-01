@@ -1,7 +1,7 @@
 -- Cross-table rules for a reservation. Called by the reservation triggers.
 -- Overlap is intentionally absent: this procedure is called from a trigger,
 -- and MySQL error 1442 forbids reading Reservation there.
--- Owner: Tuna Yıldız. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Tuna Yıldız.
 
 CREATE PROCEDURE sp_assert_reservation_refs(
   IN p_user_id INT,

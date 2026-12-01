@@ -1,5 +1,5 @@
 -- A station operator row can point only at a user with role operator.
--- Owner: Muhammed Eymen Aydın. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Muhammed Eymen Aydın.
 
 CREATE TRIGGER trg_operator_role
 BEFORE INSERT ON StationOperator

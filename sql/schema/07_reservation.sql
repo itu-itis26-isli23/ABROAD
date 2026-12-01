@@ -3,7 +3,7 @@
 -- into Reservation (MySQL error 1442), so the overlap check lives in that
 -- procedure. Owner, connector, station status, and opening hours are checked
 -- by trg_reservation_bi and trg_reservation_bu, which read other tables.
--- Owner: Tuna Yıldız. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Tuna Yıldız.
 
 CREATE TABLE Reservation (
   reservation_id INT NOT NULL AUTO_INCREMENT,

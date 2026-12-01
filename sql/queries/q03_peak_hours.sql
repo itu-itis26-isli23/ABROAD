@@ -1,7 +1,7 @@
 -- Q-03 Top 3 clock hours per station by reservation count.
 -- Confirmed, in-progress, and completed bookings are counted. Cancelled and
 -- no-show rows are not. RANK keeps ties.
--- Owner: Tuna Yıldız. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Tuna Yıldız.
 
 WITH hourly AS (
   SELECT s.station_id,

@@ -1,6 +1,6 @@
 -- CRUD demo for User and Vehicle. The transaction is rolled back, so it can be
 -- run again. Duplicate email and plate checks are visible if ROLLBACK is removed.
--- Owner: Tufan Kaan İsli. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Tufan Kaan İsli.
 -- Run after init_db.py:  mysql -u root -p abroad < sql/crud/tufan_user_vehicle.sql
 
 START TRANSACTION;

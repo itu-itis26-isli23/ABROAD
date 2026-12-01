@@ -1,5 +1,5 @@
 -- Block a role change while the user still has an operator profile.
--- Owner: Tufan Kaan İsli. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Tufan Kaan İsli.
 
 CREATE TRIGGER trg_user_role_lock
 BEFORE UPDATE ON `User`

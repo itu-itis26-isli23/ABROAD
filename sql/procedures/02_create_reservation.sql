@@ -1,7 +1,7 @@
 -- Insert one confirmed reservation after locking the charger and rejecting
 -- an overlapping confirmed or in_progress booking. The caller owns the
 -- transaction. The INSERT then runs trg_reservation_bi for the other rules.
--- Owner: Tuna Yıldız. Push this file to ABROAD on 30 Nov 2026.
+-- Owner: Tuna Yıldız.
 
 CREATE PROCEDURE sp_create_reservation(
   IN p_user_id INT,

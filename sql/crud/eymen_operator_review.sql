@@ -2,7 +2,7 @@
 -- The new operator user is required because every existing operator already
 -- has a profile. The review uses Nazlı Er (user 14), who finished a session
 -- at station 1 and has not reviewed it yet.
--- Owner: Muhammed Eymen Aydın. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Muhammed Eymen Aydın.
 -- Run: SOURCE sql/crud/eymen_operator_review.sql;
 
 SET NAMES utf8mb4 COLLATE utf8mb4_turkish_ci;

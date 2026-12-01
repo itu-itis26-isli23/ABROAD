@@ -2,7 +2,7 @@
 -- sp_create_reservation locks the charger and rejects an overlapping active slot.
 -- The free slot below does not collide with the seed. The SELECT before it shows
 -- the 28 Dec 10:00 booking that blocks point 2. Both changes roll back.
--- Owner: Tuna Yıldız. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Tuna Yıldız.
 -- Run inside the mysql client so the SELECT result is visible:
 --   SOURCE sql/crud/tuna_reservation_session.sql;
 

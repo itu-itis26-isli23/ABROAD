@@ -1,7 +1,7 @@
 -- Q-08 Per-station summary for one operator.
 -- Sessions and reviews are aggregated before the join so the totals are not
 -- multiplied by each other.
--- Owner: Muhammed Eymen Aydın. Push this file to ABROAD on 2 Dec 2026.
+-- Owner: Muhammed Eymen Aydın.
 -- Change @operator_id to 2 or 3 to show the other companies.
 
 SET @operator_id = 1;
