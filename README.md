@@ -6,8 +6,6 @@ Milestone 2 teslimi şunları içerir: 10 InnoDB tablosu, kısıtlar, tetikleyic
 
 ORM yok. SQLite yok. Veritabanı MySQL 8.0.16 veya daha yeni, InnoDB, `utf8mb4` / `utf8mb4_turkish_ci`. Ham SQL kalır.
 
-Notlandırılan kopya bu repodur: [ABROAD](https://github.com/itu-itis26-isli23/ABROAD). Ortak çalışma kopyası `dbprojprivate` idi. Her üye yalnızca kendi dosyalarını kendi GitHub hesabıyla buraya yükledi.
-
 ## Ne işe yarar
 
 Bir sürücü hesabı açar, aracını kaydeder, şehirdeki uygun şarj noktasını görür ve saat aralığı ayırır. İstasyon bir operatöre aittir. Rezervasyon başlayınca şarj oturumu açılır. Oturum bitince enerji ve tutar kayda geçer, ödeme ve fatura satırı yazılır. Sürücü, tamamlanmış bir oturumu olan istasyona bir kez yorum bırakır.
