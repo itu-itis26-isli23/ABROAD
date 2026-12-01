@@ -4,6 +4,8 @@
 -- Owner: Muhammed Emin Adıyaman. Push this file to ABROAD on 2 Dec 2026.
 -- Run: mysql -u root -p abroad < sql/crud/emin_station_point.sql
 
+SET NAMES utf8mb4 COLLATE utf8mb4_turkish_ci;
+
 START TRANSACTION;
 
 INSERT INTO ChargingStation (
