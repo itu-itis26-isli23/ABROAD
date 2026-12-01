@@ -17,7 +17,8 @@ CREATE TABLE Payment (
   CONSTRAINT chk_payment_amount CHECK (amount >= 0),
   CONSTRAINT chk_payment_invoice CHECK (invoice_no REGEXP '^INV-[0-9]{4}-[0-9]{6}$'),
   CONSTRAINT chk_payment_paid_at CHECK (
-    status IN ('pending', 'failed') OR paid_at IS NOT NULL
+    (status IN ('pending', 'failed') AND paid_at IS NULL)
+    OR (status IN ('completed', 'refunded') AND paid_at IS NOT NULL)
   ),
   CONSTRAINT fk_payment_session FOREIGN KEY (session_id)
     REFERENCES ChargingSession (session_id)
