@@ -227,7 +227,7 @@ RESERVATIONS: tuple[Reservation, ...] = (
     Reservation(28, 6, 2, 6, "2026-10-20 10:00:00", "2026-10-20 11:00:00", "completed", "20.000"),
 )
 
-# reservation_id -> (payment status, method override or None for the user's default)
+# reservation_id -> payment status. Others are completed with the user's default method.
 PAYMENT_STATUS = {16: "refunded", 25: "failed"}
 
 REVIEWS: tuple[Review, ...] = (
