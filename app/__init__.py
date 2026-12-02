@@ -4,21 +4,28 @@ The package builds the app, registers the station route, and leaves SQL in
 the sql/queries directory. No ORM is used.
 """
 
+import sys
 from pathlib import Path
 
 from flask import Flask
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.sql_exec import load_env
 
 
 def create_app() -> Flask:
     """Build the Flask app.
 
-    Input: none.
+    Input: none. Reads FLASK_SECRET_KEY from the root .env file.
     Output: a Flask instance with the station blueprint registered.
     """
+    settings = load_env(ROOT / ".env")
     app = Flask(__name__, template_folder=str(ROOT / "templates"))
-    app.config["SECRET_KEY"] = "dev-change-me"
+    # load_env returns KEY=VALUE strings. A missing key keeps the local demo key.
+    app.config["SECRET_KEY"] = settings.get("FLASK_SECRET_KEY", "dev-change-me")
 
     from app.stations import stations_bp
 

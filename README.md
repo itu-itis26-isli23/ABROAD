@@ -51,7 +51,7 @@ copy .env.example .env
 | `MYSQL_USER` | MySQL kullanıcısı. Bu makinede `root`. |
 | `MYSQL_PASSWORD` | Yerel MySQL hesabının şifresi. Repodaki örnek `change-me` değeridir. `.env` kopyalandıktan sonra kendi şifrenle değiştirilir. Gerçek şifre repoya yazılmaz. |
 | `MYSQL_DATABASE` | Proje veritabanı: `abroad`. |
-| `FLASK_SECRET_KEY` | İleride oturum için. Demo sayfası şimdilik sabit geliştirme anahtarı kullanır. |
+| `FLASK_SECRET_KEY` | Flask oturum anahtarı. `app/__init__.py` bu değeri `.env` dosyasından okur. Anahtar yoksa `dev-change-me` kullanılır. |
 
 MySQL'i açmak için ayrı bir terminal açık kalır:
 
