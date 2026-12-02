@@ -30,15 +30,17 @@ def test_split_keeps_text_and_drops_comments() -> None:
 
 
 def test_seed_model_accepts_rows() -> None:
-    """Regenerate the seed and require the known demo outcomes.
+    """Check the seed rules and the text already stored on disk.
 
     Input: none.
-    Output: none. The seed files are rewritten when the rules pass.
+    Output: none. sql/seed is not rewritten.
     """
-    from scripts.seed_model import USERS, validate, write_seed_files
+    from scripts.seed_model import USERS, seed_file_texts, validate
 
     validate()
-    write_seed_files()
+    for name, text in seed_file_texts().items():
+        disk = (ROOT / "sql" / "seed" / name).read_text(encoding="utf-8")
+        assert disk.replace("\r\n", "\n") == text, name
     assert any(user.email == "hakan.celik@abroad.test" for user in USERS)
 
 
