@@ -49,7 +49,7 @@ copy .env.example .env
 | `MYSQL_HOST` | Sunucu. Yerelde `localhost`. |
 | `MYSQL_PORT` | Port. `3306`. |
 | `MYSQL_USER` | MySQL kullanıcısı. Bu makinede `root`. |
-| `MYSQL_PASSWORD` | Bu kullanıcının şifresi. Bu makinede `abroad`. `change-me` kalırsa MySQL `1045` verir. |
+| `MYSQL_PASSWORD` | Yerel MySQL hesabının şifresi. Repodaki örnek `change-me` değeridir. `.env` kopyalandıktan sonra kendi şifrenle değiştirilir. Gerçek şifre repoya yazılmaz. |
 | `MYSQL_DATABASE` | Proje veritabanı: `abroad`. |
 | `FLASK_SECRET_KEY` | İleride oturum için. Demo sayfası şimdilik sabit geliştirme anahtarı kullanır. |
 
@@ -71,7 +71,7 @@ Tarayıcı: `http://127.0.0.1:5000/stations`
 Kapatmak için üçüncü bir terminalde:
 
 ```powershell
-mysqladmin --protocol=TCP -h 127.0.0.1 -P 3306 -u root -pabroad shutdown
+mysqladmin --protocol=TCP -h 127.0.0.1 -P 3306 -u root -p shutdown
 ```
 
 `Shutdown complete` yazınca sunucu durur. `mysqld` penceresi de kapanır.
@@ -214,7 +214,7 @@ SOURCE sql/crud/eymen_operator_review.sql;
 İstemciye girmek için:
 
 ```powershell
-mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u root -pabroad abroad
+mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u root -p abroad
 ```
 
 | Dosya | Sahip | Ne gösterir |
