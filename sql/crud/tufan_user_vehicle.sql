@@ -3,6 +3,8 @@
 -- Owner: Tufan Kaan İsli.
 -- Run after init_db.py:  mysql -u root -p abroad < sql/crud/tufan_user_vehicle.sql
 
+SET NAMES utf8mb4 COLLATE utf8mb4_turkish_ci;
+
 START TRANSACTION;
 
 INSERT INTO `User` (first_name, last_name, email, password_hash, phone, role)
