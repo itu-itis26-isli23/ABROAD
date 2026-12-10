@@ -1,0 +1,18 @@
+-- Station search executed by the Flask /stations/search route (FR-03).
+-- Owner: Muhammed Emin Adıyaman.
+-- Placeholders in order: city, city, district, district, terms, terms. NULL skips that filter.
+-- terms is a BOOLEAN MODE string built by the route, for example '+kadı*'.
+-- It uses the FULLTEXT index ft_station_search on (name, address).
+-- Closed stations are hidden. A station under maintenance is listed with its status.
+
+SELECT s.station_id, s.name, s.address, s.city, s.district, s.status,
+       COUNT(p.point_id) AS point_count,
+       COALESCE(SUM(p.status = 'operational'), 0) AS operational_count
+FROM ChargingStation AS s
+LEFT JOIN ChargingPoint AS p ON p.station_id = s.station_id
+WHERE s.status <> 'closed'
+  AND (%s IS NULL OR s.city = %s)
+  AND (%s IS NULL OR s.district = %s)
+  AND (%s IS NULL OR MATCH (s.name, s.address) AGAINST (%s IN BOOLEAN MODE))
+GROUP BY s.station_id, s.name, s.address, s.city, s.district, s.status
+ORDER BY s.city, s.district, s.name

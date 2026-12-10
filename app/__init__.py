@@ -1,6 +1,6 @@
 """Flask application for the ABROAD charging-station demo.
 
-The package builds the app, registers the station route, and leaves SQL in
+The package builds the app, registers the station routes, and leaves SQL in
 the sql/queries directory. No ORM is used.
 """
 
@@ -20,15 +20,17 @@ def create_app() -> Flask:
     """Build the Flask app.
 
     Input: none. Reads FLASK_SECRET_KEY from the root .env file.
-    Output: a Flask instance with the station blueprint registered.
+    Output: a Flask instance with the station blueprints registered.
     """
     settings = load_env(ROOT / ".env")
     app = Flask(__name__, template_folder=str(ROOT / "templates"))
     # load_env returns KEY=VALUE strings. A missing key keeps the local demo key.
     app.config["SECRET_KEY"] = settings.get("FLASK_SECRET_KEY", "dev-change-me")
 
+    from app.station_search import station_search_bp
     from app.stations import stations_bp
 
-    # Register the only meeting route. The blueprint reads raw SQL from disk.
+    # Register the routes. Each blueprint reads its raw SQL from disk.
     app.register_blueprint(stations_bp)
+    app.register_blueprint(station_search_bp)
     return app

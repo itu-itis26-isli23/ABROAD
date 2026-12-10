@@ -1,0 +1,56 @@
+<!-- Station search returned by sql/queries/flask_search_stations.sql. -->
+{% extends "base.html" %}
+{% block title %}İstasyon Ara · ABROAD{% endblock %}
+{% block body %}
+  <form method="get" action="/stations/search" style="flex-wrap: wrap;">
+    <label for="city">Şehir</label>
+    <select id="city" name="city">
+      <option value="">Tümü</option>
+      {% for name in cities %}
+        <option value="{{ name }}" {% if name == city %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+    <label for="district">İlçe</label>
+    <select id="district" name="district">
+      <option value="">Tümü</option>
+      {% for name in districts %}
+        <option value="{{ name }}" {% if name == district %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+    <label for="q">Ad / adres</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="örn. kadıköy" style="font: inherit; padding: 6px 8px;">
+    <button type="submit">Ara</button>
+  </form>
+
+  {% if error %}
+    <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
+  {% elif rows %}
+    <p>{{ rows|length }} istasyon bulundu.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>İstasyon</th>
+          <th>Adres</th>
+          <th>Şehir</th>
+          <th>İlçe</th>
+          <th>Çalışan / toplam nokta</th>
+          <th>Durum</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.name }}</td>
+            <td>{{ row.address }}</td>
+            <td>{{ row.city }}</td>
+            <td>{{ row.district }}</td>
+            <td>{{ row.operational_count }} / {{ row.point_count }}</td>
+            <td>{{ row.status }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Aramaya uyan istasyon yok.</p>
+  {% endif %}
+{% endblock %}
