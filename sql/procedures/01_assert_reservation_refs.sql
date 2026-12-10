@@ -1,6 +1,6 @@
 -- Cross-table rules for a reservation. Called by the reservation triggers.
--- Overlap is intentionally absent: this procedure is called from a trigger,
--- and MySQL error 1442 forbids reading Reservation there.
+-- Overlap is checked in sp_create_reservation, which locks the charger and
+-- the vehicle first. A check here would run without that lock.
 -- Owner: Tuna Yıldız.
 
 CREATE PROCEDURE sp_assert_reservation_refs(

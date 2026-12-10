@@ -149,7 +149,7 @@ Silme sırası çocuk tablodan başlar. `sql/schema/00_drop.sql` bunu yapar. Sah
 | `trg_payment_bi` | `sql/triggers/05_payment_insert.sql` | Mert | Bunu eklemede denetler. |
 | `trg_payment_bu` | `sql/triggers/06_payment_update.sql` | Mert | Bunu güncellemede denetler. Durum yalnızca `pending` → `completed`/`failed`, `failed` → `pending`/`completed` ve `completed` → `refunded` yönünde değişir. |
 
-MySQL 1442: bir tetikleyici, tetiklendiği tabloyu okuyamaz. Bu yüzden rezervasyon çakışması tetikleyicide değil, `sp_create_reservation` içindedir. Yeni rezervasyon uygulamada bu prosedürle açılır. Seed, prosedürü çağırmaz. Doğrudan `INSERT` kullanır. `scripts/seed_model.py` çakışmasız satır üretir.
+Rezervasyon çakışması tetikleyicide değil, `sp_create_reservation` içindedir. Prosedür önce prizi ve aracı kilitler, sonra çakışmaya bakar. Böylece aynı anda gelen iki istek aynı boş slotu alamaz. Yeni rezervasyon uygulamada bu prosedürle açılır. Seed, prosedürü çağırmaz. Doğrudan `INSERT` kullanır. `scripts/seed_model.py` çakışmasız satır üretir.
 
 Aynı sınır varsayılan ödeme yöntemi için de geçerlidir. Tetikleyici eski varsayılanın bayrağını kapatamaz. Yeni varsayılan, aynı transaction içinde eski bayrağı kapatarak yazılır. Mert'in CRUD dosyası bunu gösterir. Kullanıcı başına tek varsayılan kuralını `uq_method_one_default` indeksi zorlar. Eski bayrak kapanmadan yazılan ikinci varsayılan reddedilir.
 

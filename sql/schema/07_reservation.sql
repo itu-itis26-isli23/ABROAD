@@ -1,8 +1,9 @@
 -- Booked time slots. sp_create_reservation rejects a confirmed or in_progress
--- row that overlaps on the same charger or for the same vehicle. A trigger cannot read Reservation while inserting
--- into Reservation (MySQL error 1442), so the overlap check lives in that
--- procedure. Owner, connector, station status, and opening hours are checked
--- by trg_reservation_bi and trg_reservation_bu, which read other tables.
+-- row that overlaps on the same charger or for the same vehicle. The overlap
+-- check lives in that procedure because it must lock the charger and the
+-- vehicle before it reads, so two bookings cannot both pass at once.
+-- Owner, connector, station status, and opening hours are checked by
+-- trg_reservation_bi and trg_reservation_bu.
 -- Owner: Tuna Yıldız.
 
 CREATE TABLE Reservation (

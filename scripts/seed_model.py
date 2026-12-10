@@ -1,8 +1,8 @@
 """Sample data for the ABROAD meeting database.
 
 This module is the single source for sql/seed/*.sql. It checks the same
-rules the triggers enforce, plus overlap, which MySQL cannot enforce with a
-trigger on Reservation. Run this file to regenerate the seed SQL.
+rules the triggers enforce, plus the overlap rule of sp_create_reservation,
+which the seed INSERT does not call. Run this file to regenerate the seed SQL.
 """
 
 from __future__ import annotations

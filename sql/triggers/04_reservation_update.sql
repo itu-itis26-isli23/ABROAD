@@ -1,9 +1,9 @@
 -- Re-check owner, connector, station, and hours when a reservation's slot changes.
 -- Status-only updates (cancel, complete, no_show) skip the check, so a reservation
 -- at a station under maintenance or on a faulty point can still be closed.
--- Overlap on update is not enforced here. MySQL error 1442 blocks a trigger
--- from reading Reservation. Change a slot through application SQL that locks
--- the point and checks overlap before the UPDATE.
+-- Overlap on update is not enforced here, because the trigger cannot take the
+-- charger and vehicle locks first. Change a slot through application SQL that
+-- locks them and checks overlap before the UPDATE.
 -- Owner: Tuna Yıldız.
 
 CREATE TRIGGER trg_reservation_bu
