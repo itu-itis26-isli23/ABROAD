@@ -94,10 +94,12 @@
                     <input type="hidden" name="user_id" value="{{ row.user_id }}">
                     <button type="submit">Şarjı başlat</button>
                   </form>
-                  <form method="post" action="/reservations/{{ row.reservation_id }}/cancel" style="margin: 0;">
-                    <input type="hidden" name="user_id" value="{{ row.user_id }}">
-                    <button type="submit">İptal et</button>
-                  </form>
+                  {% if row.can_cancel %}
+                    <form method="post" action="/reservations/{{ row.reservation_id }}/cancel" style="margin: 0;">
+                      <input type="hidden" name="user_id" value="{{ row.user_id }}">
+                      <button type="submit">İptal et</button>
+                    </form>
+                  {% endif %}
                 {% elif row.session_status == 'active' %}
                   <form method="post" action="/sessions/{{ row.session_id }}/finish" style="margin: 0;">
                     <input type="hidden" name="user_id" value="{{ row.user_id }}">

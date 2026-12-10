@@ -198,7 +198,7 @@ def create_reservation():
 
 @reservations_bp.post("/reservations/<int:reservation_id>/cancel")
 def cancel_reservation(reservation_id: int):
-    """Cancel a confirmed booking of the driver.
+    """Cancel a confirmed booking of the driver before its slot starts.
 
     Input: reservation_id in the URL, user_id in the form.
     Output: redirect to the driver's list. The row stays with status cancelled.
@@ -218,7 +218,10 @@ def cancel_reservation(reservation_id: int):
         if changed == 1:
             flash(f"Rezervasyon #{reservation_id} iptal edildi.", "ok")
         else:
-            flash("Yalnızca onaylı (confirmed) bir rezervasyon iptal edilebilir.", "error")
+            flash(
+                "Yalnızca henüz başlamamış, onaylı (confirmed) bir rezervasyon iptal edilebilir.",
+                "error",
+            )
     except mysql.connector.Error as exc:
         flash(db_message(exc), "error")
     finally:

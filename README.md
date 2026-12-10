@@ -189,7 +189,7 @@ Hepsi `sql/queries/` altındadır. mysql istemcisinde `SOURCE` ile çalışır. 
 | Flask | `flask_reservation_options.sql` | Tuna | Rezervasyon formundaki kullanıcı, araç ve nokta listeleri. |
 | Flask | `flask_list_reservations.sql` | Tuna | Rezervasyonlar ve varsa şarj oturumları. İsteğe bağlı kullanıcı filtresi. |
 | Flask | `flask_create_reservation.sql` | Tuna | `sp_create_reservation` çağrısı. |
-| Flask | `flask_cancel_reservation.sql` | Tuna | Onaylı rezervasyonu `cancelled` yapar. Satır silinmez. |
+| Flask | `flask_cancel_reservation.sql` | Tuna | Henüz başlamamış onaylı rezervasyonu `cancelled` yapar. Satır silinmez. |
 | Flask | `flask_start_session.sql` | Tuna | Rezervasyonu kilitler, oturumu açar, rezervasyonu `in_progress` yapar. |
 | Flask | `flask_finish_session.sql` | Tuna | Enerjiyi ve o anki fiyatla tutarı yazar, rezervasyonu `completed` yapar. |
 | Q-01 | `q01_available_points.sql` | Emin | Şehir, konnektör ve saat aralığına uygun boş prizler. |
@@ -259,7 +259,7 @@ Sahibi Tuna. Giriş henüz yok, bu yüzden sayfa işlemi yapan kullanıcıyı li
 |---|---|
 | `GET /reservations` | Kullanıcı seçilince araçları ve noktalarıyla rezervasyon formunu, altında rezervasyon listesini gösterir. |
 | `POST /reservations` | `sp_create_reservation` tek işlem içinde çağrılır. Çakışma, araç sahibi, soket, istasyon durumu ve çalışma saati veritabanında denetlenir. Hata Türkçe mesajla döner. Geçmiş saat formda reddedilir. |
-| `POST /reservations/<id>/cancel` | Yalnızca `confirmed` rezervasyonu `cancelled` yapar. |
+| `POST /reservations/<id>/cancel` | Yalnızca başlangıcı gelmemiş `confirmed` rezervasyonu `cancelled` yapar. |
 | `POST /reservations/<id>/start` | Rezervasyon saatinden 15 dakika önceden saat bitene kadar oturum açar. Aynı rezervasyona ikinci oturum açılamaz. |
 | `POST /sessions/<id>/finish` | Girilen kWh ile oturumu kapatır. Tutar, enerji çarpı noktanın o anki fiyatıdır. Enerji aracın batarya kapasitesini aşamaz. |
 | `GET /reports/peak-hours` | Q-03 sonucunu istasyon istasyon gösterir. |
