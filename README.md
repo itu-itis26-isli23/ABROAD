@@ -186,6 +186,12 @@ Hepsi `sql/queries/` altındadır. mysql istemcisinde `SOURCE` ile çalışır. 
 | Sorgu | Dosya | Sahip | Soru |
 |---|---|---|---|
 | Flask | `flask_list_stations.sql` | Tufan | Aktif istasyonlar. İsteğe bağlı şehir filtresi. |
+| Flask | `flask_reservation_options.sql` | Tuna | Rezervasyon formundaki kullanıcı, araç ve nokta listeleri. |
+| Flask | `flask_list_reservations.sql` | Tuna | Rezervasyonlar ve varsa şarj oturumları. İsteğe bağlı kullanıcı filtresi. |
+| Flask | `flask_create_reservation.sql` | Tuna | `sp_create_reservation` çağrısı. |
+| Flask | `flask_cancel_reservation.sql` | Tuna | Onaylı rezervasyonu `cancelled` yapar. Satır silinmez. |
+| Flask | `flask_start_session.sql` | Tuna | Rezervasyonu kilitler, oturumu açar, rezervasyonu `in_progress` yapar. |
+| Flask | `flask_finish_session.sql` | Tuna | Enerjiyi ve o anki fiyatla tutarı yazar, rezervasyonu `completed` yapar. |
 | Q-01 | `q01_available_points.sql` | Emin | Şehir, konnektör ve saat aralığına uygun boş prizler. |
 | Q-02 | `q02_utilization.sql` | Emin | Son 30 günde istasyon doluluk oranı. |
 | Q-03 | `q03_peak_hours.sql` | Tuna | İstasyon başına en yoğun üç saat. |
@@ -244,6 +250,22 @@ Her üye toplantıda `SHOW CREATE TABLE` ile kendi iki tablosunu açar.
 4. Beş CRUD dosyası `SOURCE` ile. İşlem `ROLLBACK` ile biter.
 5. Q-01, Q-04, Q-07 ve Q-10 satır döndürür. Diğer sorgular da seed üzerinde çalışır.
 6. `git log`. Her dosya sahibinin kendi hesabından gelmiştir.
+
+## Rezervasyon ve oturum sayfaları
+
+Sahibi Tuna. Giriş henüz yok, bu yüzden sayfa işlemi yapan kullanıcıyı listeden seçtirir.
+
+| Adres | Ne yapar |
+|---|---|
+| `GET /reservations` | Kullanıcı seçilince araçları ve noktalarıyla rezervasyon formunu, altında rezervasyon listesini gösterir. |
+| `POST /reservations` | `sp_create_reservation` tek işlem içinde çağrılır. Çakışma, araç sahibi, soket, istasyon durumu ve çalışma saati veritabanında denetlenir. Hata Türkçe mesajla döner. Geçmiş saat formda reddedilir. |
+| `POST /reservations/<id>/cancel` | Yalnızca `confirmed` rezervasyonu `cancelled` yapar. |
+| `POST /reservations/<id>/start` | Rezervasyon saatinden 15 dakika önceden saat bitene kadar oturum açar. Aynı rezervasyona ikinci oturum açılamaz. |
+| `POST /sessions/<id>/finish` | Girilen kWh ile oturumu kapatır. Tutar, enerji çarpı noktanın o anki fiyatıdır. Enerji aracın batarya kapasitesini aşamaz. |
+| `GET /reports/peak-hours` | Q-03 sonucunu istasyon istasyon gösterir. |
+| `GET /reports/cancel-rate` | Q-04 sonucunu gösterir. |
+
+Demo: `/reservations` sayfasında Elif Yılmaz seçilir, Zorlu A2'ye şu anki saati kapsayan bir rezervasyon açılır, şarj başlatılır, birkaç saniye sonra 12.5 kWh ile bitirilir. Tutar 123.75 TL çıkar.
 
 ## 11 Aralık
 
