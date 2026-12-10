@@ -1,0 +1,35 @@
+<!-- Q-03 result: sql/queries/q03_peak_hours.sql. -->
+{% extends "base.html" %}
+{% block title %}Yoğun Saatler · ABROAD{% endblock %}
+{% block body %}
+  <h2>İstasyonların en yoğun saatleri (Q-03)</h2>
+  <p>Her istasyonda, rezervasyonların en çok başladığı üç saat. İptal ve gelinmeyen rezervasyonlar sayılmaz. Eşit sayıda önce erken saat gelir.</p>
+  {% if error %}
+    <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
+  {% elif stations %}
+    <table>
+      <thead>
+        <tr>
+          <th>İstasyon</th>
+          <th>Sıra</th>
+          <th>Saat</th>
+          <th>Rezervasyon</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for station in stations %}
+          {% for hour in station.hours %}
+            <tr>
+              <td>{% if loop.first %}{{ station.name }}{% endif %}</td>
+              <td>{{ hour.hour_rank }}</td>
+              <td>{{ '%02d:00' % hour.hour_of_day }}–{{ '%02d:00' % ((hour.hour_of_day + 1) % 24) }}</td>
+              <td>{{ hour.reservation_count }}</td>
+            </tr>
+          {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Sayılacak rezervasyon yok.</p>
+  {% endif %}
+{% endblock %}

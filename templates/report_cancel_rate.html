@@ -1,0 +1,33 @@
+<!-- Q-04 result: sql/queries/q04_cancel_rate.sql. -->
+{% extends "base.html" %}
+{% block title %}İptal Oranı · ABROAD{% endblock %}
+{% block body %}
+  <h2>Sık iptal eden kullanıcılar (Q-04)</h2>
+  <p>En az beş rezervasyonu olan ve rezervasyonlarının yüzde 30'undan fazlasını iptal eden ya da gelmeyen (no_show) kullanıcılar.</p>
+  {% if error %}
+    <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
+  {% elif rows %}
+    <table>
+      <thead>
+        <tr>
+          <th>Kullanıcı</th>
+          <th>Toplam</th>
+          <th>İptal + gelmedi</th>
+          <th>Oran</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.first_name }} {{ row.last_name }}</td>
+            <td>{{ row.total_reservations }}</td>
+            <td>{{ row.bad_reservations }}</td>
+            <td>%{{ (row.bad_rate * 100)|round|int }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Bu kurala uyan kullanıcı yok.</p>
+  {% endif %}
+{% endblock %}
