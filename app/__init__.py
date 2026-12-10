@@ -32,6 +32,7 @@ def create_app() -> Flask:
     from app.payments import payments_bp
     from app.station_search import station_search_bp
     from app.stations import stations_bp
+    from app.utilization import utilization_bp
 
     # Register the routes. Each blueprint reads its raw SQL from disk.
     app.register_blueprint(stations_bp)
@@ -39,4 +40,5 @@ def create_app() -> Flask:
     app.register_blueprint(available_points_bp)
     app.register_blueprint(payments_bp)
     app.register_blueprint(payment_reports_bp)
+    app.register_blueprint(utilization_bp)
     return app

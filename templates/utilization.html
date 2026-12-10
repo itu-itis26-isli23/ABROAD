@@ -1,0 +1,57 @@
+<!-- Station utilization report returned by the SELECT of sql/queries/q02_utilization.sql. -->
+{% extends "base.html" %}
+{% block title %}Doluluk Raporu · ABROAD{% endblock %}
+{% block body %}
+  <form method="get" action="/reports/utilization" style="flex-wrap: wrap;">
+    <label for="operator">Operatör</label>
+    <select id="operator" name="operator">
+      <option value="">Tümü</option>
+      {% for op in operators %}
+        <option value="{{ op.operator_id }}" {% if op.operator_id == operator_id %}selected{% endif %}>{{ op.company_name }}</option>
+      {% endfor %}
+    </select>
+    <label for="days">Dönem</label>
+    <select id="days" name="days">
+      {% for period in periods %}
+        <option value="{{ period }}" {% if period == days %}selected{% endif %}>Son {{ period }} gün</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Raporu göster</button>
+  </form>
+
+  {% if error %}
+    <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
+  {% elif message %}
+    <p class="error">{{ message }}</p>
+  {% elif rows %}
+    <p>
+      {{ operator_name }} · Son {{ days }} gün · {{ rows|length }} aktif istasyon.
+      Toplam: {{ "%.1f"|format(total_used / 60) }} saat kullanıldı,
+      {{ "%.1f"|format(total_available / 60) }} saat kullanılabilirdi,
+      doluluk %{{ total_pct }}.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>İstasyon</th>
+          <th>Kullanılan (saat)</th>
+          <th>Kullanılabilir (saat)</th>
+          <th>Doluluk (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.name }}</td>
+            <td>{{ "%.1f"|format(row.used_minutes / 60) }}</td>
+            <td>{{ "%.1f"|format(row.available_minutes / 60) }}</td>
+            <td>{{ row.utilization_pct if row.utilization_pct is not none else "—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>{{ operator_name }} için aktif istasyon yok.</p>
+  {% endif %}
+  <p>Doluluk = dönemdeki şarj oturumlarının toplam süresi ÷ (çalışan nokta sayısı × istasyonun günlük açık süresi × gün sayısı). Bakımdaki ya da kapalı istasyonlar ve çalışmayan noktalar hesaba girmez.</p>
+{% endblock %}
