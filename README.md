@@ -144,7 +144,7 @@ Silme sırası çocuk tablodan başlar. `sql/schema/00_drop.sql` bunu yapar. Sah
 | `sp_assert_reservation_refs` | `sql/procedures/01_assert_reservation_refs.sql` | Tuna | Araç sahibi, konnektör uyumu, istasyon durumu ve çalışma saati. |
 | `trg_reservation_bi` | `sql/triggers/03_reservation_insert.sql` | Tuna | Bu kontrolleri eklemede çalıştırır. |
 | `trg_reservation_bu` | `sql/triggers/04_reservation_update.sql` | Tuna | Aynı kontrolleri güncellemede, yalnızca kullanıcı, araç, nokta veya saat değişince çalıştırır. Yalnızca durum değişikliği (iptal, tamamlama, `no_show`) bakımdaki istasyonda da yapılabilir. |
-| `sp_create_reservation` | `sql/procedures/02_create_reservation.sql` | Tuna | Prize kilit koyar, `confirmed` ve `in_progress` çakışmasını reddeder, sonra satırı ekler. |
+| `sp_create_reservation` | `sql/procedures/02_create_reservation.sql` | Tuna | Prizi ve aracı kilitler. Aynı prizde ya da aynı araçta çakışan `confirmed` veya `in_progress` rezervasyonu reddeder, sonra satırı ekler. |
 | `sp_assert_payment_owner` | `sql/procedures/03_assert_payment_owner.sql` | Mert | Ödeme yöntemi ile oturum aynı kullanıcıya aittir. Oturum bitmiştir (`active` değildir). Tutar oturumun ücretine eşittir. |
 | `trg_payment_bi` | `sql/triggers/05_payment_insert.sql` | Mert | Bunu eklemede denetler. |
 | `trg_payment_bu` | `sql/triggers/06_payment_update.sql` | Mert | Bunu güncellemede denetler. Durum yalnızca `pending` → `completed`/`failed`, `failed` → `pending`/`completed` ve `completed` → `refunded` yönünde değişir. |
