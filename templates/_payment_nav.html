@@ -1,0 +1,39 @@
+<!-- Links, user picker and messages shared by the payment pages. -->
+<style>
+  .pay-nav { display: flex; gap: 14px; flex-wrap: wrap; margin: 4px 0 12px; }
+  .pay-nav a { color: #0b5cad; text-decoration: none; }
+  .pay-nav a.on { font-weight: 600; text-decoration: underline; }
+  .msg { padding: 10px 12px; margin: 8px 0; border: 1px solid; }
+  .msg.ok { background: #eef7ef; border-color: #9cc9a3; }
+  .msg.error { background: #fff4f0; border-color: #e0b0a4; }
+  .card { background: #fff; border: 1px solid #ddd; padding: 12px 14px; margin: 12px 0; }
+  .card h2 { font-size: 17px; margin: 0 0 8px; }
+  .inline { display: inline; margin: 0; }
+  .muted { color: #666; font-size: 14px; }
+  input[type=text], input[type=number] { font: inherit; padding: 6px 8px; }
+  .tag { font-size: 12px; padding: 1px 6px; border-radius: 3px; background: #e8eef6; }
+  .tag.completed { background: #e3f3e5; } .tag.failed { background: #fbe3de; }
+  .tag.refunded { background: #eee7f7; } .tag.pending { background: #fff3d6; }
+</style>
+<nav class="pay-nav">
+  <a href="{{ url_for('payments.list_methods') }}" {% if active == 'methods' %}class="on"{% endif %}>Ödeme yöntemleri ve cüzdan</a>
+  <a href="{{ url_for('payments.list_payments') }}" {% if active == 'payments' %}class="on"{% endif %}>Ödemeler ve faturalar</a>
+  <a href="/stations">İstasyonlar</a>
+</nav>
+{% if users is defined %}
+<form method="get" action="">
+  <label for="user_id">Aktif kullanıcı</label>
+  <select id="user_id" name="user_id" onchange="this.form.submit()">
+    <option value="">Seç</option>
+    {% for u in users %}
+      <option value="{{ u.user_id }}" {% if u.user_id == user_id %}selected{% endif %}>{{ u.user_id }} · {{ u.full_name }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button type="submit">Seç</button></noscript>
+  <span class="muted">Giriş sistemi gelene kadar kullanıcı buradan seçilir.</span>
+</form>
+{% endif %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, text in messages %}<p class="msg {{ category }}">{{ text }}</p>{% endfor %}
+{% endwith %}
+{% if error %}<p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>{% endif %}

@@ -1,0 +1,22 @@
+<!-- One invoice of a charging session (FR-07). -->
+{% extends "base.html" %}
+{% block title %}{{ inv.invoice_no }} · ABROAD{% endblock %}
+{% block body %}
+  {% set active = 'payments' %}
+  {% include "_payment_nav.html" %}
+  <div class="card">
+    <h2>Fatura {{ inv.invoice_no }} <span class="tag {{ inv.status }}">{{ inv.status }}</span></h2>
+    <table>
+      <tr><th>Müşteri</th><td>{{ inv.customer }} · {{ inv.plate }}</td></tr>
+      <tr><th>Operatör</th><td>{{ inv.company_name }}</td></tr>
+      <tr><th>İstasyon</th><td>{{ inv.station_name }}, {{ inv.address }}, {{ inv.city }}</td></tr>
+      <tr><th>Nokta</th><td>{{ inv.point_no }} · {{ inv.connector_type }} · {{ inv.price_per_kwh }} TL/kWh</td></tr>
+      <tr><th>Oturum</th><td>#{{ inv.session_id }} · {{ inv.start_time }} – {{ inv.end_time }} · {{ inv.session_status }}</td></tr>
+      <tr><th>Enerji</th><td>{{ inv.energy_kwh }} kWh</td></tr>
+      <tr><th>Tutar</th><td><strong>{{ inv.amount }} TL</strong></td></tr>
+      <tr><th>Ödeme yöntemi</th><td>{{ inv.method_label }} <code>{{ inv.masked_ref }}</code></td></tr>
+      <tr><th>Ödeme zamanı</th><td>{{ inv.paid_at or '—' }}</td></tr>
+    </table>
+  </div>
+  <p><a href="{{ url_for('payments.list_payments') }}">Ödemelere dön</a></p>
+{% endblock %}

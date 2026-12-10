@@ -1,0 +1,70 @@
+<!-- Saved payment methods and wallet of one user (FR-08, wallet top-up FR-07). -->
+{% extends "base.html" %}
+{% block title %}Ödeme Yöntemleri · ABROAD{% endblock %}
+{% block body %}
+  {% set active = 'methods' %}
+  {% include "_payment_nav.html" %}
+
+  {% if account %}
+    <div class="card">
+      <h2>{{ account.full_name }} · Cüzdan bakiyesi: {{ account.balance }} TL</h2>
+      <form method="post" action="{{ url_for('payments.top_up') }}">
+        <label for="amount">Bakiye yükle (TL)</label>
+        <input id="amount" name="amount" type="text" inputmode="decimal" placeholder="ör. 150,00" required>
+        <button type="submit">Yükle</button>
+        <span class="muted">En fazla {{ max_top_up }} TL. Ödeme simülasyondur.</span>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Kayıtlı yöntemler</h2>
+      {% if methods %}
+        <table>
+          <thead><tr><th>Etiket</th><th>Tür</th><th>Referans</th><th>Varsayılan</th><th>Kullanıldığı ödeme</th><th></th></tr></thead>
+          <tbody>
+          {% for m in methods %}
+            <tr>
+              <td>{{ m.label }}</td>
+              <td>{{ method_types[m.type] }}</td>
+              <td><code>{{ m.masked_ref }}</code></td>
+              <td>{% if m.is_default %}<strong>Evet</strong>{% else %}
+                <form class="inline" method="post" action="{{ url_for('payments.make_default', method_id=m.method_id) }}">
+                  <button type="submit">Varsayılan yap</button>
+                </form>{% endif %}</td>
+              <td>{{ m.used_in }}</td>
+              <td>
+                <form class="inline" method="post" action="{{ url_for('payments.delete_method', method_id=m.method_id) }}"
+                      onsubmit="return confirm('{{ m.label }} silinsin mi?');">
+                  <button type="submit">Sil</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        <p class="muted">Bir ödemede kullanılmış yöntem silinemez (fk_payment_method, ON DELETE RESTRICT).</p>
+      {% else %}
+        <p>Kayıtlı yöntem yok.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Yeni yöntem ekle</h2>
+      <form method="post" action="{{ url_for('payments.add_method') }}" style="flex-wrap: wrap;">
+        <label for="type">Tür</label>
+        <select id="type" name="type">
+          {% for key, name in method_types.items() %}<option value="{{ key }}">{{ name }}</option>{% endfor %}
+        </select>
+        <label for="label">Etiket</label>
+        <input id="label" name="label" type="text" maxlength="50" placeholder="ör. Garanti Bonus" required>
+        <label for="last4">Kartın son 4 hanesi</label>
+        <input id="last4" name="last4" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1234">
+        <label><input type="checkbox" name="is_default"> Varsayılan yap</label>
+        <button type="submit">Kaydet</button>
+      </form>
+      <p class="muted">Tam kart numarası istenmez ve saklanmaz; tabloya yalnızca <code>**** **** **** 1234</code> yazılır. Cüzdan için son 4 hane boş bırakılır.</p>
+    </div>
+  {% elif not error %}
+    <p>Ödeme yöntemlerini görmek için bir kullanıcı seç.</p>
+  {% endif %}
+{% endblock %}
