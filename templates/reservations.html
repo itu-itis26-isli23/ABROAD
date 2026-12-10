@@ -1,0 +1,107 @@
+<!-- Booking form and reservation list. SQL: sql/queries/flask_*reservation*.sql. -->
+{% extends "base.html" %}
+{% block title %}Rezervasyonlar · ABROAD{% endblock %}
+{% block body %}
+  <form method="get" action="/reservations">
+    <label for="user_id">Kullanıcı</label>
+    <select id="user_id" name="user_id" onchange="this.form.submit()">
+      <option value="">Tümü</option>
+      {% for user in users %}
+        <option value="{{ user.user_id }}" {% if user.user_id == user_id %}selected{% endif %}>
+          {{ user.first_name }} {{ user.last_name }}
+        </option>
+      {% endfor %}
+    </select>
+    <button type="submit">Göster</button>
+  </form>
+
+  {% for category, text in get_flashed_messages(with_categories=true) %}
+    {% if category == 'error' %}
+      <p class="error">{{ text }}</p>
+    {% else %}
+      <p style="background: #eef8f0; border: 1px solid #a9d5b6; padding: 12px;">{{ text }}</p>
+    {% endif %}
+  {% endfor %}
+
+  {% if error %}
+    <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
+  {% else %}
+    {% if user_id %}
+      <h2>Yeni rezervasyon</h2>
+      {% if vehicles %}
+        <form method="post" action="/reservations" style="flex-wrap: wrap;">
+          <input type="hidden" name="user_id" value="{{ user_id }}">
+          <label for="vehicle_id">Araç</label>
+          <select id="vehicle_id" name="vehicle_id">
+            {% for vehicle in vehicles %}
+              <option value="{{ vehicle.vehicle_id }}">
+                {{ vehicle.plate }} · {{ vehicle.make }} {{ vehicle.model }} · {{ vehicle.connector_type }}
+              </option>
+            {% endfor %}
+          </select>
+          <label for="point_id">Nokta</label>
+          <select id="point_id" name="point_id">
+            {% for point in points %}
+              <option value="{{ point.point_id }}">
+                {{ point.city }} · {{ point.station_name }} {{ point.point_no }} · {{ point.connector_type }}
+                · {{ point.power_kw }} kW · {{ point.price_per_kwh }} TL/kWh
+                · {{ point.open_time }}–{{ point.close_time }}
+              </option>
+            {% endfor %}
+          </select>
+          <label for="day">Tarih</label>
+          <input id="day" name="day" type="date" value="{{ today }}" style="font: inherit; padding: 6px 8px;">
+          <label for="start">Başlangıç</label>
+          <input id="start" name="start" type="time" value="10:00" style="font: inherit; padding: 6px 8px;">
+          <label for="end">Bitiş</label>
+          <input id="end" name="end" type="time" value="11:00" style="font: inherit; padding: 6px 8px;">
+          <button type="submit">Rezervasyon aç</button>
+        </form>
+        <p>Çakışma, soket uyumu ve çalışma saatleri veritabanında denetlenir. Uymayan istek reddedilir.</p>
+      {% else %}
+        <p>Bu kullanıcının kayıtlı aracı yok.</p>
+      {% endif %}
+    {% else %}
+      <p>Rezervasyon açmak için önce kullanıcı seç.</p>
+    {% endif %}
+
+    <h2>Rezervasyonlar</h2>
+    {% if rows %}
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Kullanıcı</th>
+            <th>Plaka</th>
+            <th>İstasyon</th>
+            <th>Saat</th>
+            <th>Durum</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>{{ row.reservation_id }}</td>
+              <td>{{ row.user_name }}</td>
+              <td>{{ row.plate }}</td>
+              <td>{{ row.station_name }} {{ row.point_no }}</td>
+              <td>{{ row.start_time.strftime('%d.%m.%Y %H:%M') }}–{{ row.end_time.strftime('%H:%M') }}</td>
+              <td>{{ row.status }}</td>
+              <td>
+                {% if row.status == 'confirmed' %}
+                  <form method="post" action="/reservations/{{ row.reservation_id }}/cancel" style="margin: 0;">
+                    <input type="hidden" name="user_id" value="{{ row.user_id }}">
+                    <button type="submit">İptal et</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>Rezervasyon yok.</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

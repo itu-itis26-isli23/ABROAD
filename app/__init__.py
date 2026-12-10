@@ -30,6 +30,7 @@ def create_app() -> Flask:
     from app.available_points import available_points_bp
     from app.payment_reports import payment_reports_bp
     from app.payments import payments_bp
+    from app.reservations import reservations_bp
     from app.station_search import station_search_bp
     from app.stations import stations_bp
     from app.utilization import utilization_bp
@@ -41,4 +42,5 @@ def create_app() -> Flask:
     app.register_blueprint(payments_bp)
     app.register_blueprint(payment_reports_bp)
     app.register_blueprint(utilization_bp)
+    app.register_blueprint(reservations_bp)
     return app
