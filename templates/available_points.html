@@ -1,0 +1,67 @@
+<!-- Free points returned by the SELECT of sql/queries/q01_available_points.sql. -->
+{% extends "base.html" %}
+{% block title %}Boş Noktalar · ABROAD{% endblock %}
+{% block body %}
+  <form method="get" action="/points/available" style="flex-wrap: wrap;">
+    <label for="city">Şehir</label>
+    <select id="city" name="city">
+      <option value="">Seç</option>
+      {% for name in cities %}
+        <option value="{{ name }}" {% if name == form.city %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+    <label for="connector">Araç soketi</label>
+    <select id="connector" name="connector">
+      {% for name in connectors %}
+        <option value="{{ name }}" {% if name == form.connector %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+    <label for="day">Tarih</label>
+    <input id="day" name="day" type="date" value="{{ form.day }}" style="font: inherit; padding: 6px 8px;">
+    <label for="start">Başlangıç</label>
+    <input id="start" name="start" type="time" value="{{ form.start }}" style="font: inherit; padding: 6px 8px;">
+    <label for="end">Bitiş</label>
+    <input id="end" name="end" type="time" value="{{ form.end }}" style="font: inherit; padding: 6px 8px;">
+    <button type="submit">Boş noktaları bul</button>
+  </form>
+
+  {% if error %}
+    <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
+  {% elif message %}
+    <p class="error">{{ message }}</p>
+  {% elif not submitted %}
+    <p>Şehir, araç soketi ve saat aralığını seçip aramayı başlat.</p>
+  {% elif rows %}
+    <p>
+      {{ form.city }} · {{ form.connector }} · {{ slot_label }}: {{ rows|length }} boş nokta.
+      {% if form.connector == "CCS2" %}CCS2 araçlar Type2 noktalarını da kullanabilir.{% endif %}
+      {% if form.connector == "CCS1" %}CCS1 araçlar Type1 noktalarını da kullanabilir.{% endif %}
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>İstasyon</th>
+          <th>Nokta</th>
+          <th>Soket</th>
+          <th>Güç (kW)</th>
+          <th>Fiyat (TL/kWh)</th>
+          <th>Ortalama puan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.station_name }}</td>
+            <td>{{ row.point_no }}</td>
+            <td>{{ row.connector_type }}</td>
+            <td>{{ row.power_kw }}</td>
+            <td>{{ row.price_per_kwh }}</td>
+            <td>{{ row.avg_rating if row.avg_rating is not none else "—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>{{ form.city }} · {{ form.connector }} · {{ slot_label }}: boş nokta yok. Saat istasyonların çalışma saatleri dışında olabilir ya da uygun noktaların hepsi dolu olabilir.</p>
+  {% endif %}
+{% endblock %}

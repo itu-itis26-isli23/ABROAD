@@ -27,10 +27,12 @@ def create_app() -> Flask:
     # load_env returns KEY=VALUE strings. A missing key keeps the local demo key.
     app.config["SECRET_KEY"] = settings.get("FLASK_SECRET_KEY", "dev-change-me")
 
+    from app.available_points import available_points_bp
     from app.station_search import station_search_bp
     from app.stations import stations_bp
 
     # Register the routes. Each blueprint reads its raw SQL from disk.
     app.register_blueprint(stations_bp)
     app.register_blueprint(station_search_bp)
+    app.register_blueprint(available_points_bp)
     return app

@@ -13,6 +13,7 @@ SET @slot_end = '2026-12-28 13:00:00';
 SELECT s.name AS station_name,
        s.city,
        p.point_no,
+       p.connector_type,
        p.power_kw,
        p.price_per_kwh,
        ROUND(AVG(rv.rating), 2) AS avg_rating
@@ -38,5 +39,6 @@ WHERE s.city = @city
       AND r.start_time < @slot_end
       AND r.end_time > @slot_start
   )
-GROUP BY s.station_id, s.name, s.city, p.point_id, p.point_no, p.power_kw, p.price_per_kwh
+GROUP BY s.station_id, s.name, s.city, p.point_id, p.point_no, p.connector_type,
+         p.power_kw, p.price_per_kwh
 ORDER BY avg_rating IS NULL, avg_rating DESC, p.price_per_kwh ASC;
