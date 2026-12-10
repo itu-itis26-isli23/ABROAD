@@ -16,6 +16,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SEED_DIR = ROOT / "sql" / "seed"
 
+# Seed clock: every sample row was written by this moment.
+SEED_NOW = datetime(2026, 11, 30, 21, 0)
+# A booking is made this long before its slot, unless that is after SEED_NOW.
+BOOKING_LEAD = timedelta(days=2)
+
 # bcrypt hash of the shared sample password Test1234!
 PASSWORD_HASH = "$2b$12$ZnTdt2xW9pg4VuEr5Y53puDL90uU7MUGhp9qx2nJYuToWbBUQ0Phq"
 
@@ -305,6 +310,15 @@ def default_method(user_id: int) -> Method:
     return matches[0]
 
 
+def reservation_created_at(row: Reservation) -> datetime:
+    """Return when the booking was made.
+
+    Input: one reservation.
+    Output: start minus BOOKING_LEAD, or SEED_NOW for a slot after the seed clock.
+    """
+    return min(parse_dt(row.start) - BOOKING_LEAD, SEED_NOW)
+
+
 def completed_rows() -> list[Reservation]:
     """Return completed reservations in primary-key order.
 
@@ -349,6 +363,11 @@ def validate() -> None:
         start = parse_dt(row.start)
         end = parse_dt(row.end)
         assert end > start
+        created = reservation_created_at(row)
+        assert created < start, f"reservation {row.reservation_id} made after its start"
+        assert created >= parse_dt(users[row.user_id].created_at), (
+            f"reservation {row.reservation_id} made before the account"
+        )
         vehicle = vehicles[row.vehicle_id]
         point = points[row.point_id]
         station = stations[point.station_id]
@@ -610,16 +629,17 @@ def _reservation_sql() -> str:
     """Build the Reservation INSERT.
 
     Input: none.
-    Output: one INSERT statement.
+    Output: one INSERT statement. created_at comes from reservation_created_at.
     """
     rows = [
         f"  ({row.reservation_id}, {row.user_id}, {row.vehicle_id}, {row.point_id}, "
-        f"{sql_string(row.start)}, {sql_string(row.end)}, {sql_string(row.status)})"
+        f"{sql_string(row.start)}, {sql_string(row.end)}, {sql_string(row.status)}, "
+        f"{sql_string(reservation_created_at(row).strftime('%Y-%m-%d %H:%M:%S'))})"
         for row in RESERVATIONS
     ]
     return (
         "INSERT INTO Reservation\n"
-        "  (reservation_id, user_id, vehicle_id, point_id, start_time, end_time, status)\n"
+        "  (reservation_id, user_id, vehicle_id, point_id, start_time, end_time, status, created_at)\n"
         "VALUES\n" + ",\n".join(rows) + ";"
     )
 
