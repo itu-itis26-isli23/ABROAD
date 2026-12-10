@@ -28,6 +28,7 @@ def create_app() -> Flask:
     app.config["SECRET_KEY"] = settings.get("FLASK_SECRET_KEY", "dev-change-me")
 
     from app.available_points import available_points_bp
+    from app.payment_reports import payment_reports_bp
     from app.payments import payments_bp
     from app.station_search import station_search_bp
     from app.stations import stations_bp
@@ -37,4 +38,5 @@ def create_app() -> Flask:
     app.register_blueprint(station_search_bp)
     app.register_blueprint(available_points_bp)
     app.register_blueprint(payments_bp)
+    app.register_blueprint(payment_reports_bp)
     return app

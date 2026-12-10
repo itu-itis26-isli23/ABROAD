@@ -18,6 +18,8 @@
 <nav class="pay-nav">
   <a href="{{ url_for('payments.list_methods') }}" {% if active == 'methods' %}class="on"{% endif %}>Ödeme yöntemleri ve cüzdan</a>
   <a href="{{ url_for('payments.list_payments') }}" {% if active == 'payments' %}class="on"{% endif %}>Ödemeler ve faturalar</a>
+  <a href="/reports/monthly-revenue" {% if active == 'q05' %}class="on"{% endif %}>Q-05 Aylık gelir</a>
+  <a href="/reports/payment-share" {% if active == 'q06' %}class="on"{% endif %}>Q-06 Yöntem payı</a>
   <a href="/stations">İstasyonlar</a>
 </nav>
 {% if users is defined %}
