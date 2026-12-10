@@ -90,10 +90,22 @@
               <td>{{ row.status }}</td>
               <td>
                 {% if row.status == 'confirmed' %}
+                  <form method="post" action="/reservations/{{ row.reservation_id }}/start" style="margin: 0 0 4px;">
+                    <input type="hidden" name="user_id" value="{{ row.user_id }}">
+                    <button type="submit">Şarjı başlat</button>
+                  </form>
                   <form method="post" action="/reservations/{{ row.reservation_id }}/cancel" style="margin: 0;">
                     <input type="hidden" name="user_id" value="{{ row.user_id }}">
                     <button type="submit">İptal et</button>
                   </form>
+                {% elif row.session_status == 'active' %}
+                  <form method="post" action="/sessions/{{ row.session_id }}/finish" style="margin: 0;">
+                    <input type="hidden" name="user_id" value="{{ row.user_id }}">
+                    <input name="energy_kwh" inputmode="decimal" placeholder="kWh" size="6" style="font: inherit; padding: 6px 8px;">
+                    <button type="submit">Şarjı bitir</button>
+                  </form>
+                {% elif row.session_id %}
+                  {{ row.energy_kwh }} kWh · {{ row.cost }} TL
                 {% endif %}
               </td>
             </tr>
