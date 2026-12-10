@@ -1,6 +1,7 @@
 -- Q-03 Top 3 clock hours per station by reservation count.
 -- Confirmed, in-progress, and completed bookings are counted. Cancelled and
--- no-show rows are not. RANK keeps ties.
+-- no-show rows are not. hour_of_day is part of the RANK order, so equal
+-- counts are ranked by the earlier hour and each station shows at most three.
 -- Owner: Tuna Yıldız.
 
 WITH hourly AS (
