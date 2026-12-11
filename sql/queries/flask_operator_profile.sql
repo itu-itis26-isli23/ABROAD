@@ -1,4 +1,4 @@
--- Operator profile CRUD used by app/eymen.py (FR-10).
+-- Operator profile CRUD used by app/operator.py (FR-10).
 -- Every statement is scoped to the signed-in operator's user_id.
 -- Owner: Muhammed Eymen Aydın.
 
