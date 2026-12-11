@@ -3,14 +3,15 @@
 -- Placeholders in order: city, city, district, district, terms, terms. NULL skips that filter.
 -- terms is a BOOLEAN MODE string built by the route, for example '+kadı*'.
 -- It uses the FULLTEXT index ft_station_search on (name, address).
--- Closed stations are hidden. A station under maintenance is listed with its status.
+-- Only active stations are listed, as in Milestone 2 Section 8; a station under
+-- maintenance or closed takes no bookings.
 
 SELECT s.station_id, s.name, s.address, s.city, s.district, s.status,
        COUNT(p.point_id) AS point_count,
        COALESCE(SUM(p.status = 'operational'), 0) AS operational_count
 FROM ChargingStation AS s
 LEFT JOIN ChargingPoint AS p ON p.station_id = s.station_id
-WHERE s.status <> 'closed'
+WHERE s.status = 'active'
   AND (%s IS NULL OR s.city = %s)
   AND (%s IS NULL OR s.district = %s)
   AND (%s IS NULL OR MATCH (s.name, s.address) AGAINST (%s IN BOOLEAN MODE))

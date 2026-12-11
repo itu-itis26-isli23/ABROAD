@@ -68,13 +68,13 @@ def search_stations():
             # Cities for the first filter. Input: none. Output: city names.
             cursor.execute(
                 "SELECT DISTINCT city FROM ChargingStation "
-                "WHERE status <> 'closed' ORDER BY city"
+                "WHERE status = 'active' ORDER BY city"
             )
             cities = [row["city"] for row in cursor.fetchall()]
             # Districts of the chosen city, or all districts when no city is chosen.
             cursor.execute(
                 "SELECT DISTINCT district FROM ChargingStation "
-                "WHERE status <> 'closed' AND (%s IS NULL OR city = %s) "
+                "WHERE status = 'active' AND (%s IS NULL OR city = %s) "
                 "ORDER BY district",
                 (city, city),
             )
