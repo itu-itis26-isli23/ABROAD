@@ -539,6 +539,10 @@ def update_point(station_id: int, point_id: int):
             connection.start_transaction()
             cursor.execute(statements[2], (station_id, operator_id))
             owned = {row["point_id"]: row["point_no"] for row in cursor.fetchall()}
+            if not owned:
+                # Every station keeps at least one point, so no row means not this operator's station.
+                connection.rollback()
+                return station_not_found()
             if point_id not in owned:
                 connection.rollback()
                 flash("Nokta bulunamadı.", "error")
@@ -588,6 +592,10 @@ def delete_point(station_id: int, point_id: int):
             connection.start_transaction()
             cursor.execute(statements[2], (station_id, operator_id))
             owned = {row["point_id"]: row["point_no"] for row in cursor.fetchall()}
+            if not owned:
+                # Every station keeps at least one point, so no row means not this operator's station.
+                connection.rollback()
+                return station_not_found()
             if point_id not in owned:
                 connection.rollback()
                 flash("Nokta bulunamadı.", "error")
