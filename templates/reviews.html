@@ -1,25 +1,31 @@
 {% extends "base.html" %}
 {% block title %}Yorumlarım · ABROAD{% endblock %}
 {% block body %}
+  <style>
+    .review-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+    .review-form .full { flex-basis: 100%; }
+    .review-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px 18px 16px; margin: 16px 0; }
+  </style>
   <h2>Yorumlarım</h2>
   {% include "_messages.html" %}
   {% if error %}<p class="error">{{ error }}</p>{% endif %}
 
   {% if eligible_stations %}
     <h3>Yorum yaz</h3>
-    <form method="post" style="flex-wrap: wrap;">
+    <form method="post" class="review-form">
       <label for="station_id">İstasyon</label>
       <select id="station_id" name="station_id" required>
         {% for station in eligible_stations %}
-          <option value="{{ station.station_id }}">{{ station.name }}</option>
+          {# Two stations can share a name, so the district and city tell them apart. #}
+          <option value="{{ station.station_id }}">{{ station.name }} · {{ station.district }} / {{ station.city }}</option>
         {% endfor %}
       </select>
       <label for="new_rating">Puan</label>
       <select id="new_rating" name="rating" required>
         {% for rating in range(1, 6) %}<option value="{{ rating }}">{{ rating }}</option>{% endfor %}
       </select>
-      <label for="new_comment">Yorum</label>
-      <textarea id="new_comment" name="comment"></textarea>
+      <label for="new_comment" class="full">Yorum</label>
+      <textarea id="new_comment" name="comment" class="full" maxlength="1000"></textarea>
       <button type="submit">Yorumu ekle</button>
     </form>
   {% else %}
@@ -27,9 +33,9 @@
   {% endif %}
 
   {% for row in rows %}
-    <section>
+    <section class="review-card">
       <h3><a href="{{ url_for('reviews.station_reviews', station_id=row.station_id) }}">{{ row.station_name }}</a> · {{ row.rating }}/5</h3>
-      <form method="post" style="flex-wrap: wrap;">
+      <form method="post" class="review-form">
         <input type="hidden" name="review_id" value="{{ row.review_id }}">
         <label for="rating-{{ row.review_id }}">Puan</label>
         <select id="rating-{{ row.review_id }}" name="rating">
@@ -37,14 +43,14 @@
             <option value="{{ rating }}" {% if rating == row.rating %}selected{% endif %}>{{ rating }}</option>
           {% endfor %}
         </select>
-        <label for="comment-{{ row.review_id }}">Yorum</label>
-        <textarea id="comment-{{ row.review_id }}" name="comment">{{ row.comment or '' }}</textarea>
+        <label for="comment-{{ row.review_id }}" class="full">Yorum</label>
+        <textarea id="comment-{{ row.review_id }}" name="comment" class="full" maxlength="1000">{{ row.comment or '' }}</textarea>
         <button type="submit">Yorumu güncelle</button>
       </form>
-      <form method="post" class="inline">
+      <form method="post" class="inline" onsubmit='return confirm({{ (row.station_name ~ " yorumu silinsin mi?")|tojson }});'>
         <input type="hidden" name="action" value="delete">
         <input type="hidden" name="review_id" value="{{ row.review_id }}">
-        <button type="submit">Yorumu sil</button>
+        <button type="submit" class="danger">Yorumu sil</button>
       </form>
     </section>
   {% else %}

@@ -1,7 +1,7 @@
 -- Review queries used by app/reviews.py (FR-09).
 -- Owner: Muhammed Eymen Aydın.
 
-SELECT DISTINCT s.station_id, s.name
+SELECT DISTINCT s.station_id, s.name, s.district, s.city
 FROM ChargingStation AS s
 JOIN ChargingPoint AS cp ON cp.station_id = s.station_id
 JOIN Reservation AS r ON r.point_id = cp.point_id
@@ -11,7 +11,7 @@ WHERE r.user_id = %s
   AND r.status = 'completed'
   AND cs.status = 'completed'
   AND rv.review_id IS NULL
-ORDER BY s.name;
+ORDER BY s.name, s.city, s.district;
 
 SELECT rv.review_id, rv.station_id, s.name AS station_name,
        rv.rating, rv.comment, rv.created_at

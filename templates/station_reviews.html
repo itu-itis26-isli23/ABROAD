@@ -1,21 +1,26 @@
 {% extends "base.html" %}
 {% block title %}{{ station.name if station else 'İstasyon yorumları' }} · ABROAD{% endblock %}
 {% block body %}
+  <style>
+    .review-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px 18px 14px; margin: 12px 0; }
+    .review-card h3 { margin-top: 12px; }
+  </style>
+  <p><a href="{{ url_for('stations.list_stations') }}">← İstasyonlara dön</a></p>
   {% if error %}
     <p class="error">{{ error }}</p>
   {% elif station %}
     <h2>{{ station.name }} · {{ station.city }} / {{ station.district }}</h2>
     <p>Ortalama puan: {{ average if average is not none else "Yok" }} ({{ review_count }} yorum)</p>
-    {% if current_user %}
+    {% if not current_user %}
+      <p><a href="{{ url_for('auth.login', next=request.path) }}">Yorum yazmak için giriş yapın</a></p>
+    {% elif current_user.role == 'user' %}
       <p><a href="{{ url_for('reviews.my_reviews') }}">Yorum yaz, düzenle veya sil</a></p>
-    {% else %}
-      <p><a href="{{ url_for('auth.login') }}">Yorum yazmak için giriş yapın</a></p>
     {% endif %}
     {% for row in rows %}
-      <article>
+      <article class="review-card">
         <h3>{{ row.first_name }} · {{ row.rating }}/5</h3>
         {% if row.comment %}<p>{{ row.comment }}</p>{% endif %}
-        <small>{{ row.created_at }}</small>
+        <small class="muted">{{ row.created_at.strftime('%d.%m.%Y') if row.created_at else '' }}</small>
       </article>
     {% else %}
       <p>Bu istasyonda henüz yorum yok.</p>
