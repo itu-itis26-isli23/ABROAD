@@ -1,0 +1,83 @@
+<!-- One operator station with point management (FR-11). -->
+{% extends "base.html" %}
+{% block title %}{{ station.name if station else "İstasyon" }} · ABROAD{% endblock %}
+{% block body %}
+  <p><a href="/operator/stations">← İstasyonlarım</a></p>
+  {% include "_messages.html" %}
+
+  {% if error %}
+    <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
+  {% else %}
+    <h2>{{ station.name }}</h2>
+    <p>{{ station.address }} · {{ station.district }} / {{ station.city }} · Açık: {{ station.open_time }}–{{ station.close_time }}</p>
+
+    <form method="post" action="/operator/stations/{{ station.station_id }}/status">
+      <label for="station_status">İstasyon durumu</label>
+      <select id="station_status" name="status">
+        {% for name in station_statuses %}
+          <option value="{{ name }}" {% if name == station.status %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Durumu kaydet</button>
+    </form>
+
+    <h3>Noktalar</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Nokta</th>
+          <th>Soket</th>
+          <th>Güç (kW)</th>
+          <th>Yaklaşan rez.</th>
+          <th>Fiyat (TL/kWh) ve durum</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for point in points %}
+          <tr>
+            <td>{{ point.point_no }}</td>
+            <td>{{ point.connector_type }}</td>
+            <td>{{ point.power_kw }}</td>
+            <td>{{ point.upcoming }}</td>
+            <td>
+              <form method="post" action="/operator/stations/{{ station.station_id }}/points/{{ point.point_id }}" class="inline">
+                <input name="price_per_kwh" inputmode="decimal" size="6" value="{{ point.price_per_kwh }}" aria-label="{{ point.point_no }} fiyatı">
+                <select name="status" aria-label="{{ point.point_no }} durumu">
+                  {% for name in point_statuses %}
+                    <option value="{{ name }}" {% if name == point.status %}selected{% endif %}>{{ name }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit">Kaydet</button>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="/operator/stations/{{ station.station_id }}/points/{{ point.point_id }}/delete" class="inline"
+                    onsubmit="return confirm('{{ point.point_no }} silinsin mi?');">
+                <button type="submit">Sil</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted">Silme kuralları: istasyonun son noktası silinemez, her istasyonda en az bir nokta olmalı. Rezervasyon geçmişi olan nokta da silinemez (fk_res_point RESTRICT). Böyle bir noktayı kullanımdan kaldırmak için durumunu out_of_service yap.</p>
+
+    <h3>Nokta ekle</h3>
+    <form method="post" action="/operator/stations/{{ station.station_id }}/points" style="flex-wrap: wrap;">
+      <label for="point_no">Nokta no</label>
+      <input id="point_no" name="point_no" maxlength="10" size="6" required>
+      <label for="connector_type">Soket</label>
+      <select id="connector_type" name="connector_type">
+        {% for name in connectors %}
+          <option value="{{ name }}">{{ name }}</option>
+        {% endfor %}
+      </select>
+      <label for="power_kw">Güç (kW)</label>
+      <input id="power_kw" name="power_kw" inputmode="decimal" size="6" required>
+      <label for="price_per_kwh">Fiyat (TL/kWh)</label>
+      <input id="price_per_kwh" name="price_per_kwh" inputmode="decimal" size="6" required>
+      <button type="submit">Ekle</button>
+    </form>
+  {% endif %}
+{% endblock %}

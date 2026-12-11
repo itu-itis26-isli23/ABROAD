@@ -21,7 +21,7 @@
       <tbody>
         {% for row in stations %}
           <tr>
-            <td>{{ row.name }}</td>
+            <td><a href="/operator/stations/{{ row.station_id }}">{{ row.name }}</a></td>
             <td>{{ row.city }}</td>
             <td>{{ row.district }}</td>
             <td>{{ row.operational_count }} / {{ row.point_count }}</td>
