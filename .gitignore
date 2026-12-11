@@ -9,6 +9,9 @@ __pycache__/
 *.pdf
 *.docx
 
+# Downloaded public datasets (≈120 MB); scripts/download_datasets.py fetches them again.
+data/raw/
+
 # Editor noise.
 .idea/
 .vscode/
