@@ -52,7 +52,7 @@ ABROAD/
 │   ├── download_datasets.py# Downloads public datasets into data/raw/
 │   ├── build_large_dataset.py # Cleans, validates, and builds sql/seed_large/ (111,710 rows)
 │   └── test_sql_split.py   # Offline SQL splitter & seed_large check
-├── tests/                  # 35 automated integration & validation unit tests
+├── tests/                  # 43 automated integration & validation unit tests
 └── docs/er/                # Chen ER diagram (PNG, SVG, draw_er.py)
 ```
 
@@ -107,7 +107,7 @@ Open your browser to: **http://127.0.0.1:5000**
 ### Step 5: Running Tests & Stopping MySQL
 ```powershell
 python scripts/test_sql_split.py          # offline SQL & seed_large check
-python -m unittest discover -s tests -v   # 35 Flask & DB tests
+python -m unittest discover -s tests -v   # 43 Flask & DB tests
 ```
 
 To shut down standalone MySQL cleanly:
@@ -130,21 +130,24 @@ All seeded accounts share the password **`Test1234!`**:
 | **Admin** | `isin.duran@abroad.test` |
 
 ### Main Pages & Flows
+Every page that reads or changes a user's own rows takes the account from the login session, never from a form field or the URL. Visitors are sent to `/login`; a signed-in account with the wrong role gets HTTP 403. The menu only shows the pages of the signed-in role, and long lists are paginated.
+
 - **Browse & Search Stations (`/`, `/stations`, `/stations/search`, `/points/available`):**
   Filter active charging stations by city, district, or keyword (FULLTEXT prefix search on name and address; the list shows operational/total points and socket types), or run `Q-01` to find connector-compatible free charging points for a chosen date and time window (`CCS2` matches `CCS2` and `Type2`; `CCS1` matches `CCS1` and `Type1`).
 - **Account & Vehicles (`/register`, `/login`, `/profile`, `/vehicles`):**
   Drivers sign up (bcrypt password hashing), update contact info/passwords, and manage EVs (plate normalization, battery capacity checks, connector lock when an active upcoming booking exists, plus per-vehicle charging totals via `Q-09`).
 - **Reservations & Charging Sessions (`/reservations`, `/sessions/<id>/finish`):**
-  Book slots backed by stored procedure `sp_create_reservation` (locks point + vehicle rows to prevent double-booking, verifies connector compatibility and opening hours via triggers), start a charging session, cancel upcoming bookings, or finish an active session with metered kWh.
+  Drivers only. Book slots backed by stored procedure `sp_create_reservation` (locks point + vehicle rows to prevent double-booking, verifies connector compatibility and opening hours via triggers), start a charging session, cancel upcoming bookings, or finish an active session with metered kWh. Points are listed per city; a `Q-01` result row links straight to the booking form.
 - **Payments & Simulated Wallet (`/payment-methods`, `/wallet/top-up`, `/payments`, `/payments/<id>/invoice`):**
-  Save masked card references (`**** **** **** 1234`) or wallet methods (enforcing one default per user), top up virtual balance, pay or retry failed invoices, refund completed payments, and print invoices.
+  Drivers save masked card references (`**** **** **** 1234`) or wallet methods (enforcing one default per user), top up virtual balance, pay or retry failed invoices, and print their own invoices. Refunds are admin-only: an admin looks up a driver by id or e-mail on `/payments` and refunds a completed payment (wallet payments go back to the driver's balance).
 - **Reviews (`/reviews`, `/stations/<id>/reviews`):**
-  Drivers can write, edit, or delete 1–5 star reviews **only** for stations where they have at least one completed charging session (enforced by database triggers).
+  Drivers (not operators or admins) can write, edit, or delete 1–5 star reviews **only** for stations where they have at least one completed charging session (enforced by database triggers).
 - **Operator Tools (`/operator/profile`, `/operator/stations`, `/operator/dashboard`):**
   Operators manage company details, add stations together with their initial charging points in one atomic transaction, change station status and opening hours (refused while an upcoming booking would fall outside the new hours), add points, edit point prices/statuses, delete points (never the station's last point, never a point with booking history) and delete stations without booking history (others are set to `closed`), and view company-scoped metrics via `Q-08`.
 - **Admin Tools (`/admin/users`, `/reports/dormant-users`):**
   Admins filter/paginate accounts, create users, toggle active status (`is_active`), change roles (blocked by `trg_user_role_lock` if an operator profile exists), delete history-free accounts, and run `Q-10` to find inactive drivers.
 - **Analytical Reports (`/reports/...`):**
+  All report pages share one report menu and show the SQL they run. `Q-07` is public; `Q-02`, `Q-03`, `Q-05` and `Q-06` are for operators and admins (an operator only sees the own company in `Q-02`, `Q-03` and `Q-05`); `Q-04` and `Q-10` are admin-only.
   - `Q-01` (`/points/available`): Available compatible charging points for a time slot
   - `Q-02` (`/reports/utilization`): Station utilization percentage over the last 30 days
   - `Q-03` (`/reports/peak-hours`): Top 3 busiest booking hours per station (`RANK()` CTE)
