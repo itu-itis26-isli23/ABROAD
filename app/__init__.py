@@ -62,6 +62,15 @@ def create_app() -> Flask:
     app.register_blueprint(operator_bp)
     app.register_blueprint(reviews_bp)
 
+    @app.get("/favicon.ico")
+    def favicon():
+        """Answer the browser's default icon request; base.html carries the icon inline.
+
+        Input: none.
+        Output: empty HTTP 204 response, so no 404 appears in the console.
+        """
+        return "", 204
+
     @app.template_global()
     def page_url(page: int) -> str:
         """Build the URL of the current page with another page number.
