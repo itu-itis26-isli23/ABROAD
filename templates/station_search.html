@@ -34,7 +34,7 @@
           <th>Şehir</th>
           <th>İlçe</th>
           <th>Çalışan / toplam nokta</th>
-          <th>Durum</th>
+          <th>Soketler</th>
           <th>Yorumlar</th>
         </tr>
       </thead>
@@ -46,7 +46,7 @@
             <td>{{ row.city }}</td>
             <td>{{ row.district }}</td>
             <td>{{ row.operational_count }} / {{ row.point_count }}</td>
-            <td>{{ row.status }}</td>
+            <td>{{ row.connectors or "—" }}</td>
             <td><a href="{{ url_for('reviews.station_reviews', station_id=row.station_id) }}">Görüntüle</a></td>
           </tr>
         {% endfor %}
