@@ -1,0 +1,28 @@
+<!-- Q-10 result: sql/queries/q10_dormant_users.sql. -->
+{% extends "base.html" %}
+{% block title %}Hareketsiz Kullanıcılar · ABROAD{% endblock %}
+{% block body %}
+  <h2>Hareketsiz kullanıcılar (Q-10)</h2>
+  <p>Son 90 günde hiç rezervasyonu olmayan aktif sürücüler. Hatırlatma göndermek için listelenir.</p>
+  {% if error %}
+    <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
+  {% elif rows %}
+    <table>
+      <thead>
+        <tr><th>#</th><th>Ad Soyad</th><th>E-posta</th><th>Kayıt tarihi</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.user_id }}</td>
+            <td>{{ row.first_name }} {{ row.last_name }}</td>
+            <td>{{ row.email }}</td>
+            <td>{{ row.created_at.strftime('%d.%m.%Y') }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Son 90 günde rezervasyonu olmayan aktif sürücü yok.</p>
+  {% endif %}
+{% endblock %}

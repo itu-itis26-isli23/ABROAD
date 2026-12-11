@@ -1,0 +1,115 @@
+<!-- Admin account list. SQL: sql/queries/flask_admin_users.sql. -->
+{% extends "base.html" %}
+{% block title %}Hesaplar · ABROAD{% endblock %}
+{% macro keep_filters() %}
+  {% if filters.role %}<input type="hidden" name="role" value="{{ filters.role }}">{% endif %}
+  {% if filters.active is not none %}<input type="hidden" name="active" value="{{ filters.active }}">{% endif %}
+  {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+  <input type="hidden" name="page" value="{{ filters.page }}">
+{% endmacro %}
+{% block body %}
+  <h2>Hesap yönetimi</h2>
+  {% include "_messages.html" %}
+
+  <form method="get" action="/admin/users">
+    <label for="f_role">Rol</label>
+    <select id="f_role" name="role">
+      <option value="">Tümü</option>
+      {% for key, label in roles.items() %}
+        <option value="{{ key }}" {% if filters.role == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <label for="f_active">Durum</label>
+    <select id="f_active" name="active">
+      <option value="">Tümü</option>
+      <option value="1" {% if filters.active == 1 %}selected{% endif %}>Aktif</option>
+      <option value="0" {% if filters.active == 0 %}selected{% endif %}>Pasif</option>
+    </select>
+    <label for="f_q">E-posta</label>
+    <input id="f_q" name="q" value="{{ filters.q or '' }}" placeholder="abroad.test">
+    <button type="submit">Filtrele</button>
+  </form>
+
+  {% if error %}
+    <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
+  {% else %}
+    <p class="muted">{{ total }} hesap · sayfa {{ filters.page }} / {{ pages }}</p>
+    {% if users %}
+      <table>
+        <thead>
+          <tr><th>#</th><th>Ad Soyad</th><th>E-posta</th><th>Rol</th><th>Durum</th><th>Bakiye</th><th>İşlem</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            {% set me = current_user and u.user_id == current_user.user_id %}
+            <tr>
+              <td>{{ u.user_id }}</td>
+              <td>{{ u.first_name }} {{ u.last_name }}{% if me %} <span class="muted">(sen)</span>{% endif %}</td>
+              <td>{{ u.email }}</td>
+              <td>
+                {{ roles[u.role] }}
+                {% if u.has_operator_profile %}<span class="muted">· profil var</span>{% endif %}
+              </td>
+              <td>{{ 'Aktif' if u.is_active else 'Pasif' }}</td>
+              <td>{{ u.balance }} TL</td>
+              <td>
+                {% if not me %}
+                  <form method="post" action="/admin/users/{{ u.user_id }}/role" class="inline">
+                    {{ keep_filters() }}
+                    <select name="new_role" aria-label="Yeni rol">
+                      {% for key, label in roles.items() %}
+                        <option value="{{ key }}" {% if u.role == key %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit">Rolü kaydet</button>
+                  </form>
+                  <form method="post" action="/admin/users/{{ u.user_id }}/active" class="inline">
+                    {{ keep_filters() }}
+                    <input type="hidden" name="set_active" value="{{ 0 if u.is_active else 1 }}">
+                    <button type="submit">{{ 'Pasifleştir' if u.is_active else 'Aktifleştir' }}</button>
+                  </form>
+                  <form method="post" action="/admin/users/{{ u.user_id }}/delete" class="inline"
+                        onsubmit="return confirm('Hesap #{{ u.user_id }} silinsin mi?');">
+                    {{ keep_filters() }}
+                    <button type="submit">Sil</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if pages > 1 %}
+        <p>
+          {% for p in range(1, pages + 1) %}
+            {% if p == filters.page %}<strong>{{ p }}</strong>{% else %}
+              <a href="{{ url_for('admin.list_users', role=filters.role, active=filters.active, q=filters.q, page=p) }}">{{ p }}</a>
+            {% endif %}
+          {% endfor %}
+        </p>
+      {% endif %}
+    {% else %}
+      <p>Bu filtreye uyan hesap yok.</p>
+    {% endif %}
+
+    <h3>Hesap aç</h3>
+    <form method="post" action="/admin/users" style="flex-wrap: wrap;">
+      {{ keep_filters() }}
+      <label for="n_first">Ad</label>
+      <input id="n_first" name="first_name" maxlength="50" size="10" required>
+      <label for="n_last">Soyad</label>
+      <input id="n_last" name="last_name" maxlength="50" size="10" required>
+      <label for="n_email">E-posta</label>
+      <input id="n_email" name="email" type="email" maxlength="100" required>
+      <label for="n_phone">Telefon</label>
+      <input id="n_phone" name="phone" size="14" placeholder="+905551234567">
+      <label for="n_role">Rol</label>
+      <select id="n_role" name="new_role">
+        {% for key, label in roles.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+      </select>
+      <label for="n_password">Geçici şifre</label>
+      <input id="n_password" name="password" type="password" minlength="8" required autocomplete="new-password">
+      <button type="submit">Hesap aç</button>
+    </form>
+  {% endif %}
+{% endblock %}
