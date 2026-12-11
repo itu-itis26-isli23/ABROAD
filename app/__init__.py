@@ -7,7 +7,7 @@ the sql/queries directory. No ORM is used.
 import sys
 from pathlib import Path
 
-from flask import Flask
+from flask import Flask, request, url_for
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -61,4 +61,31 @@ def create_app() -> Flask:
     app.register_blueprint(operator_stations_bp)
     app.register_blueprint(operator_bp)
     app.register_blueprint(reviews_bp)
+
+    @app.template_global()
+    def page_url(page: int) -> str:
+        """Build the URL of the current page with another page number.
+
+        Input: the page number.
+        Output: the same path with the other query parameters kept.
+        """
+        args = request.args.to_dict()
+        args["page"] = page
+        return url_for(request.endpoint, **(request.view_args or {}), **args)
+
+    @app.template_global()
+    def page_window(page: int, pages: int, around: int = 2) -> list[int | None]:
+        """Choose the page links to show: the first, the last and a few around the current one.
+
+        Input: current page, number of pages, links on each side of the current page.
+        Output: page numbers in order; None marks a gap shown as an ellipsis.
+        """
+        shown = sorted({1, pages, *range(max(1, page - around), min(pages, page + around) + 1)})
+        window: list[int | None] = []
+        for number in shown:
+            if window and number - window[-1] > 1:
+                window.append(None)
+            window.append(number)
+        return window
+
     return app

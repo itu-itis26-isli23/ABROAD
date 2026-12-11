@@ -23,8 +23,7 @@ import mysql.connector
 from flask import (Blueprint, flash, g, redirect, render_template, request,
                    session, url_for)
 
-from app.db import get_connection
-from app.reservations import load_statements
+from app.db import get_connection, load_statements
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -182,19 +181,28 @@ def login_required(view):
     return wrapped
 
 
-def admin_required(view):
-    """Allow only signed-in admins.
+def roles_required(*roles: str):
+    """Allow only signed-in accounts with one of the given roles.
 
-    Input: a view function.
-    Output: the wrapped view. Other roles get HTTP 403.
+    Input: role names from User.role, for example "user" and "admin".
+    Output: a decorator. Anonymous visitors go to the login page; other roles
+    get HTTP 403 with the names of the allowed roles.
     """
-    @wraps(view)
-    @login_required
-    def wrapped(*args, **kwargs):
-        if g.current_user["role"] != "admin":
-            return render_template("forbidden.html"), 403
-        return view(*args, **kwargs)
-    return wrapped
+    def decorator(view):
+        @wraps(view)
+        @login_required
+        def wrapped(*args, **kwargs):
+            if g.current_user["role"] not in roles:
+                allowed = ", ".join(ROLES[role] for role in roles)
+                return render_template("forbidden.html", allowed=allowed), 403
+            return view(*args, **kwargs)
+        return wrapped
+    return decorator
+
+
+# Drivers own vehicles, bookings, sessions, payment methods and reviews.
+driver_required = roles_required("user")
+admin_required = roles_required("admin")
 
 
 # ---------------------------------------------------------------- routes

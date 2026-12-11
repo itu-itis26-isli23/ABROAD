@@ -3,6 +3,6 @@
 {% block title %}Yetki yok · ABROAD{% endblock %}
 {% block body %}
   <h2>Bu sayfa için yetkin yok</h2>
-  <p class="error">Bu sayfayı yalnızca yönetici (admin) rolündeki hesaplar açabilir.</p>
+  <p class="error">Bu sayfayı yalnızca şu roldeki hesaplar açabilir: {{ allowed or "Yönetici" }}.</p>
   <p><a href="/profile">Profiline dön</a></p>
 {% endblock %}

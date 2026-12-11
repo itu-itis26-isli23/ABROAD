@@ -276,6 +276,30 @@
       padding: 10px 14px;
     }
     details summary { cursor: pointer; font-weight: 500; color: #d4d4dc; }
+    .pager { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 22px; font-size: 13.5px; }
+    .pager a, .pager strong {
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-decoration: none;
+    }
+    .pager strong { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+    .pager .gap { color: var(--muted); padding: 0 2px; }
+    /* Wide tables scroll inside the page instead of squeezing their cells. */
+    .table-wrap { overflow-x: auto; margin: 14px 0 22px; }
+    .table-wrap table { margin: 0; }
+    .nowrap { white-space: nowrap; }
+    button.secondary, td button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    button.danger, td button.danger {
+      background: var(--danger-soft);
+      color: #fecaca;
+      border: 1px solid var(--danger-border);
+    }
     .inline { display: inline-flex; margin: 0 4px 4px 0; }
     .stack {
       flex-direction: column;

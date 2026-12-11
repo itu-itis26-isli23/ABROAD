@@ -15,7 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.sql_exec import load_env
+from scripts.sql_exec import iter_statements, load_env
+
+QUERIES = ROOT / "sql" / "queries"
 
 
 def get_connection():
@@ -43,3 +45,12 @@ def get_connection():
     finally:
         cursor.close()
     return connection
+
+
+def load_statements(name: str) -> list[str]:
+    """Load the statements of one SQL file in sql/queries.
+
+    Input: file name, for example flask_list_reservations.sql.
+    Output: statement texts in file order, without comments or semicolons.
+    """
+    return iter_statements((QUERIES / name).read_text(encoding="utf-8"))
