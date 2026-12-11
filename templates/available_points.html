@@ -46,6 +46,7 @@
           <th>Güç (kW)</th>
           <th>Fiyat (TL/kWh)</th>
           <th>Ortalama puan</th>
+          {% if not current_user or current_user.role == 'user' %}<th></th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -57,6 +58,9 @@
             <td>{{ row.power_kw }}</td>
             <td>{{ row.price_per_kwh }}</td>
             <td>{{ row.avg_rating if row.avg_rating is not none else "—" }}</td>
+            {% if not current_user or current_user.role == 'user' %}
+              <td><a href="{{ url_for('reservations.list_reservations', point_id=row.point_id, day=form.day, start=form.start, end=form.end) }}">Rezerve et</a></td>
+            {% endif %}
           </tr>
         {% endfor %}
       </tbody>
