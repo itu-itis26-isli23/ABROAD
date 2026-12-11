@@ -34,7 +34,7 @@ EDGE = "#1f2d3d"
 #        horizontal radius, vertical radius). Fans with 8+ attributes alternate two rings.
 ENTITIES = {
     "StationOperator": (3.5, 15.0, ["operator_id", "company_name", "tax_no", "contact_phone"],
-                        150, 245, 2.3, 1.6),
+                        148, 232, 2.3, 1.6),
     "ChargingStation": (15.0, 15.0, ["station_id", "name", "address", "city", "district", "latitude",
                                      "longitude", "open_time", "close_time", "status"], 158, 22, 3.4, 1.55),
     "ChargingPoint": (26.5, 15.0, ["point_id", "point_no", "connector_type", "power_kw",
@@ -43,14 +43,14 @@ ENTITIES = {
                         "role", "balance", "is_active", "created_at"], 122, 238, 2.3, 2.5),
     "Review": (11.5, 11.2, ["review_id", "rating", "comment", "created_at"], 78, 172, 2.7, 1.75),
     "Reservation": (18.0, 7.6, ["reservation_id", "start_time", "end_time", "status", "created_at"],
-                    338, 232, 3.1, 2.3),
+                    340, 248, 3.0, 2.1),
     "ChargingSession": (26.5, 7.6, ["session_id", "start_time", "end_time", "energy_kwh", "cost",
                                     "status"], 70, -70, 2.4, 1.8),
     "Vehicle": (11.0, 3.6, ["vehicle_id", "plate", "make", "model", "battery_kwh", "connector_type"],
                 190, 350, 2.6, 1.55),
-    "PaymentMethod": (3.5, 1.4, ["method_id", "type", "label", "masked_ref", "is_default"],
+    "PaymentMethod": (3.5, 0.6, ["method_id", "type", "label", "masked_ref", "is_default"],
                       160, 300, 2.4, 1.45),
-    "Payment": (26.5, 1.4, ["payment_id", "amount", "status", "invoice_no", "paid_at"],
+    "Payment": (26.5, 0.6, ["payment_id", "amount", "status", "invoice_no", "paid_at"],
                 -100, 30, 2.4, 1.5),
 }
 
@@ -68,7 +68,7 @@ RELATIONSHIPS = [
     ("Results In", "Reservation", "1", False, "ChargingSession", "1", True, 22.3, 7.6),
     ("Paid By", "ChargingSession", "1", False, "Payment", "1", True, 26.5, 4.5),
     ("Saves", "User", "1", False, "PaymentMethod", "N", True, 3.5, 3.7),
-    ("Used In", "PaymentMethod", "1", False, "Payment", "N", True, 15.0, 1.4),
+    ("Used In", "PaymentMethod", "1", False, "Payment", "N", True, 15.0, 0.6),
 ]
 
 
@@ -197,10 +197,10 @@ def draw_legend(ax) -> None:
     Input: axes.
     Output: none.
     """
-    x0, y0 = 16.6, 2.6
-    ax.add_patch(FancyBboxPatch((x0, y0 - 2.5), 6.4, 4.8, boxstyle="round,pad=0.1",
+    x0, y0 = 17.5, 3.25
+    ax.add_patch(FancyBboxPatch((x0, y0 - 1.85), 6.4, 3.6, boxstyle="round,pad=0.1",
                                 fc="#f7f8fa", ec="#9aa4af", lw=1.0, zorder=0))
-    ax.text(x0 + 0.2, y0 + 1.95, "Notation (Chen)", fontsize=11, fontweight="bold", family=FONT,
+    ax.text(x0 + 0.2, y0 + 1.45, "Notation (Chen)", fontsize=11, fontweight="bold", family=FONT,
             va="center")
     rows = [
         ("entity", "Entity"),
@@ -211,24 +211,24 @@ def draw_legend(ax) -> None:
         ("single", "Partial participation (optional)"),
     ]
     for i, (kind, label) in enumerate(rows):
-        y = y0 + 1.35 - i * 0.62
+        y = y0 + 0.95 - i * 0.48
         cx = x0 + 0.9
         if kind == "entity":
-            ax.add_patch(FancyBboxPatch((cx - 0.55, y - 0.2), 1.1, 0.4, boxstyle="square,pad=0",
+            ax.add_patch(FancyBboxPatch((cx - 0.55, y - 0.18), 1.1, 0.36, boxstyle="square,pad=0",
                                         fc=ENTITY_FILL, ec=EDGE, lw=1.2))
         elif kind == "rel":
-            ax.add_patch(Polygon([(cx - 0.55, y), (cx, y + 0.24), (cx + 0.55, y), (cx, y - 0.24)],
+            ax.add_patch(Polygon([(cx - 0.55, y), (cx, y + 0.21), (cx + 0.55, y), (cx, y - 0.21)],
                                  closed=True, fc=REL_FILL, ec="#a0631b", lw=1.2))
         elif kind in ("pk", "attr"):
-            ax.add_patch(Ellipse((cx, y), 1.1, 0.4, fc=PK_FILL if kind == "pk" else ATTR_FILL,
+            ax.add_patch(Ellipse((cx, y), 1.1, 0.36, fc=PK_FILL if kind == "pk" else ATTR_FILL,
                                  ec=EDGE, lw=1.0))
             if kind == "pk":
                 ax.text(cx, y, "id", ha="center", va="center", fontsize=9, fontweight="bold")
-                ax.plot([cx - 0.12, cx + 0.12], [y - 0.11, y - 0.11], color=EDGE, lw=0.9)
+                ax.plot([cx - 0.12, cx + 0.12], [y - 0.10, y - 0.10], color=EDGE, lw=0.9)
         else:
             draw_line(ax, (cx - 0.55, y), (cx + 0.55, y), kind == "double")
         ax.text(x0 + 1.75, y, label, fontsize=10, va="center", family=FONT)
-    ax.text(x0 + 0.2, y0 - 2.2, "1, N = maximum cardinality", fontsize=10, va="center",
+    ax.text(x0 + 0.2, y0 - 1.65, "1, N = maximum cardinality", fontsize=10, va="center",
             family=FONT, color="#b3261e", fontweight="bold")
 
 
@@ -240,7 +240,7 @@ def main() -> None:
     """
     fig, ax = plt.subplots(figsize=(31, 20))
     ax.set_xlim(-1.2, 30.4)
-    ax.set_ylim(-1.2, 19.0)
+    ax.set_ylim(-1.8, 19.0)
     ax.set_aspect("equal")
     ax.axis("off")
     ax.text(14.7, 18.6, "ABROAD – EV Charging Station Reservation System · ER Diagram (revised for M3)",

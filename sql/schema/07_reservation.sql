@@ -26,5 +26,5 @@ CREATE TABLE Reservation (
     ON DELETE RESTRICT ON UPDATE CASCADE,
   INDEX idx_res_point_time (point_id, start_time, end_time),
   INDEX idx_res_user_start (user_id, start_time),
-  INDEX idx_res_vehicle (vehicle_id)
+  INDEX idx_res_vehicle_time (vehicle_id, start_time, end_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;

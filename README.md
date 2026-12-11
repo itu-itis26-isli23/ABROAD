@@ -318,7 +318,7 @@ python scripts/init_db.py                # küçük demo seed'ine geri döner
 | `Reservation` (39.999), `ChargingSession` (32.126) | City of Palo Alto EV charging sessions (AC) ve Dundee City Council EV usage 2025 (DC, ultra hızlı) | Gerçek oturumun haftanın günü, saati, süresi ve kWh'i 2026 takvimine taşınır. Enerji batarya ve şarj gücüyle sınırlanır. Aynı noktada ve aynı araçta çakışma yoktur. |
 | `User`, `PaymentMethod`, `Payment`, `Review` | Üretilir (Faker `tr_TR`) | Türkiye için açık kişisel, ödeme veya yorum verisi yok. Tutar = oturum ücreti; yorum yalnız o istasyonda tamamlanmış oturumdan sonra. |
 
-Bakıma alınan 22 istasyon ve 31 nokta yalnız geçmiş rezervasyon taşır. Durumları geçmiş yüklendikten sonra `11_status_updates.sql` ile değişir. Bu veride on sorgunun en yavaşı yaklaşık 105 ms sürer (NFR-05 sınırı 500 ms).
+Bakıma alınan 22 istasyon ve 31 nokta yalnız geçmiş rezervasyon taşır. Durumları geçmiş yüklendikten sonra `11_status_updates.sql` ile değişir. Bu veride on sorgunun en yavaşı yaklaşık 199 ms sürer (NFR-05 sınırı 500 ms).
 
 Dundee verisinin portalında lisans belirtilmemiştir; ders projesi kapsamında kaynak gösterilerek kullanılır.
 

@@ -223,6 +223,8 @@ def cancel_reservation(reservation_id: int):
                 "error",
             )
     except mysql.connector.Error as exc:
+        if connection is not None and connection.is_connected():
+            connection.rollback()
         flash(db_message(exc), "error")
     finally:
         if connection is not None:

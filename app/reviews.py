@@ -110,7 +110,14 @@ def my_reviews():
 def station_reviews(station_id: int):
     """Show public reviews and the average rating for one station."""
     if station_id < 1:
-        return render_template("forbidden.html"), 404
+        return render_template(
+            "station_reviews.html",
+            station=None,
+            rows=[],
+            average=None,
+            review_count=0,
+            error="İstasyon bulunamadı.",
+        ), 404
 
     connection = None
     station = None
@@ -141,7 +148,14 @@ def station_reviews(station_id: int):
             connection.close()
 
     if station is None and error is None:
-        return render_template("forbidden.html"), 404
+        return render_template(
+            "station_reviews.html",
+            station=None,
+            rows=[],
+            average=None,
+            review_count=0,
+            error="İstasyon bulunamadı.",
+        ), 404
     return render_template(
         "station_reviews.html",
         station=station,
