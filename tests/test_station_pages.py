@@ -1,18 +1,23 @@
-"""Tests for the station search, available points and operator station forms
-(FR-03, FR-04, FR-11).
+"""Tests for the station search, available points, utilization and operator pages
+(FR-03, FR-04, FR-10, FR-11).
 
-These validation tests need no database: they check the form parsing that runs
-before any SQL is sent.
+The validation tests need no database. The route tests run against the local
+MySQL server from .env on the sql/seed_large data: the class rebuilds the abroad
+database before and after, so the data is the same when the tests finish. The
+rows each test needs are chosen with SQL, so the tests do not depend on ids.
 Run: python -m unittest discover -s tests -t . -v
 """
 
 from __future__ import annotations
 
+import re
 import sys
 import unittest
 from datetime import time
 from decimal import Decimal
 from pathlib import Path
+
+from markupsafe import escape
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -94,6 +99,339 @@ class ValidationTests(unittest.TestCase):
 
         repeated = dict(STATION_FORM, point_no_2="m1")
         self.assertTrue(any("iki kez" in text for text in read_station_form(repeated)[2]))
+
+
+class StationPageTests(unittest.TestCase):
+    """Search, availability, utilization and operator pages on the seed_large data."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Rebuild the database and build the app.
+
+        Input: none.
+        Output: none.
+        """
+        from scripts import init_db
+        from app import create_app
+
+        init_db.main()
+        app = create_app()
+        app.testing = True
+        cls.app = app
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        """Restore the data for the next run.
+
+        Input: none.
+        Output: none.
+        """
+        from scripts import init_db
+
+        init_db.main()
+
+    def setUp(self) -> None:
+        """Start every test with a fresh, signed-out client.
+
+        Input: none.
+        Output: none.
+        """
+        self.client = self.app.test_client()
+
+    # ------------------------------------------------------------ helpers
+
+    def query(self, sql: str, params: tuple = ()):
+        """Read rows straight from MySQL to choose test rows and confirm what the routes wrote.
+
+        Input: SQL text and parameters.
+        Output: list of tuples.
+        """
+        from app.db import get_connection
+
+        connection = get_connection()
+        try:
+            cursor = connection.cursor()
+            cursor.execute(sql, params)
+            rows = cursor.fetchall()
+            cursor.close()
+            return rows
+        finally:
+            connection.close()
+
+    def first(self, sql: str, params: tuple = ()):
+        """Return the first row of a query, or skip the test when there is none.
+
+        Input: SQL text and parameters.
+        Output: one tuple.
+        """
+        rows = self.query(sql, params)
+        if not rows:
+            self.skipTest("the data has no row for this case")
+        return rows[0]
+
+    def operator_email(self, operator_id: int) -> str:
+        """Find the account of an operator.
+
+        Input: operator_id.
+        Output: e-mail of the operator account.
+        """
+        return self.first(
+            "SELECT u.email FROM StationOperator AS o JOIN `User` AS u ON u.user_id = o.user_id "
+            "WHERE o.operator_id = %s",
+            (operator_id,),
+        )[0]
+
+    def login(self, email: str, client=None) -> None:
+        """Sign in with the shared sample password.
+
+        Input: e-mail and an optional test client.
+        Output: none. Fails the test when the login is refused.
+        """
+        response = (client or self.client).post("/login", data={"email": email, "password": "Test1234!"})
+        self.assertEqual(response.status_code, 302)
+
+    def page(self, path: str) -> str:
+        """GET a page, follow redirects and return its HTML.
+
+        Input: path.
+        Output: decoded response body.
+        """
+        return self.client.get(path, follow_redirects=True).get_data(as_text=True)
+
+    def post(self, path: str, data: dict | None = None, client=None) -> str:
+        """POST a form, follow redirects and return the HTML.
+
+        Input: path, form data and an optional test client.
+        Output: decoded response body.
+        """
+        response = (client or self.client).post(path, data=data or {}, follow_redirects=True)
+        return response.get_data(as_text=True)
+
+    def new_station(self, name: str, latitude: str) -> int:
+        """Create a two-point station as the signed-in operator through the form.
+
+        Input: station name and a latitude that no other station uses.
+        Output: the new station_id.
+        """
+        form = dict(STATION_FORM, name=name, latitude=latitude, longitude="29.371937")
+        self.assertEqual(self.client.post("/operator/stations", data=form).status_code, 302)
+        return self.first("SELECT station_id FROM ChargingStation WHERE name = %s", (name,))[0]
+
+    # ------------------------------------------------------------ public pages
+
+    def test_search_uses_fulltext_prefix(self) -> None:
+        """'shar' finds the same active stations as MATCH ... AGAINST ('+shar*').
+
+        Input: GET /stations/search?q=shar.
+        Output: assertions on the result count.
+        """
+        expected = self.query(
+            "SELECT COUNT(*) FROM ChargingStation WHERE status = 'active' "
+            "AND MATCH (name, address) AGAINST ('+shar*' IN BOOLEAN MODE)"
+        )[0][0]
+        self.assertGreater(expected, 0)
+        self.assertIn(f"{expected} istasyon bulundu.", self.page("/stations/search?q=shar"))
+
+    def test_search_lists_active_stations_with_connectors(self) -> None:
+        """A station under maintenance is not listed; an active one shows its socket types.
+
+        Input: GET /stations/search?city=<city of a maintenance station>.
+        Output: assertions on the listed stations and the connector column.
+        """
+        city, hidden = self.first(
+            "SELECT m.city, m.name FROM ChargingStation AS m WHERE m.status = 'maintenance' "
+            "AND NOT EXISTS (SELECT 1 FROM ChargingStation AS a WHERE a.status = 'active' "
+            "AND a.city = m.city AND a.name = m.name) ORDER BY m.station_id"
+        )
+        shown, connectors = self.first(
+            "SELECT s.name, GROUP_CONCAT(DISTINCT p.connector_type ORDER BY p.connector_type SEPARATOR ', ') "
+            "FROM ChargingStation AS s JOIN ChargingPoint AS p ON p.station_id = s.station_id "
+            "WHERE s.status = 'active' AND s.city = %s GROUP BY s.station_id, s.name ORDER BY s.station_id",
+            (city,),
+        )
+        count = self.query(
+            "SELECT COUNT(*) FROM ChargingStation WHERE status = 'active' AND city = %s", (city,)
+        )[0][0]
+        html = self.page(f"/stations/search?city={city}")
+        self.assertIn(f"{count} istasyon bulundu.", html)
+        self.assertIn(str(escape(shown)), html)
+        self.assertNotIn(str(escape(hidden)), html)
+        self.assertIn(f"<td>{escape(connectors)}</td>", html)
+
+    def test_available_points_skip_overlapping_booking(self) -> None:
+        """A point booked for a slot is hidden for that slot and shown for a free slot.
+
+        Input: GET /points/available for the booked slot and for a free one-hour slot.
+        Output: assertions on the station and point in the table.
+        """
+        row = self.first(
+            "SELECT s.city, s.name, p.point_no, p.connector_type, DATE(r.start_time), "
+            "DATE_FORMAT(r.start_time, '%H:%i'), DATE_FORMAT(r.end_time, '%H:%i'), "
+            "DATE_FORMAT(r.end_time, '%H:%i'), DATE_FORMAT(r.end_time + INTERVAL 1 HOUR, '%H:%i') "
+            "FROM Reservation AS r JOIN ChargingPoint AS p ON p.point_id = r.point_id "
+            "JOIN ChargingStation AS s ON s.station_id = p.station_id "
+            "WHERE r.status = 'confirmed' AND r.start_time > NOW() "
+            "AND s.status = 'active' AND p.status = 'operational' "
+            "AND TIME(r.end_time) <= s.close_time - INTERVAL 1 HOUR "
+            "AND LOCATE('&', s.name) = 0 "
+            "AND NOT EXISTS (SELECT 1 FROM Reservation AS o WHERE o.point_id = p.point_id "
+            "  AND o.status IN ('confirmed', 'in_progress') "
+            "  AND o.start_time < r.end_time + INTERVAL 1 HOUR AND o.end_time > r.end_time) "
+            "AND (SELECT COUNT(*) FROM ChargingStation AS t WHERE t.city = s.city AND t.name = s.name) = 1 "
+            "ORDER BY r.start_time LIMIT 1"
+        )
+        city, station, point_no, connector, day, start, end, free_start, free_end = row
+        cell = re.compile(rf"<td>{re.escape(str(escape(station)))}</td>\s*<td>{re.escape(point_no)}</td>")
+        base = f"/points/available?city={city}&connector={connector}&day={day}"
+        self.assertIsNone(cell.search(self.page(f"{base}&start={start}&end={end}")))
+        self.assertIsNotNone(cell.search(self.page(f"{base}&start={free_start}&end={free_end}")))
+
+    def test_utilization_filters_by_operator(self) -> None:
+        """The operator filter lists the operator's active stations and skips those under maintenance.
+
+        Input: GET /reports/utilization?operator=<id> for an operator with both kinds of station.
+        Output: assertions on the listed stations.
+        """
+        operator_id, hidden = self.first(
+            "SELECT m.operator_id, m.name FROM ChargingStation AS m WHERE m.status = 'maintenance' "
+            "AND NOT EXISTS (SELECT 1 FROM ChargingStation AS a WHERE a.status = 'active' "
+            "AND a.operator_id = m.operator_id AND a.name = m.name) ORDER BY m.operator_id DESC"
+        )
+        shown = self.first(
+            "SELECT name FROM ChargingStation WHERE status = 'active' AND operator_id = %s "
+            "ORDER BY station_id",
+            (operator_id,),
+        )[0]
+        html = self.page(f"/reports/utilization?operator={operator_id}&days=365")
+        self.assertIn(str(escape(shown)), html)
+        self.assertNotIn(str(escape(hidden)), html)
+
+    # ------------------------------------------------------------ operator pages
+
+    def test_operator_pages_need_operator_role(self) -> None:
+        """Visitors go to login; drivers and admins get 403.
+
+        Input: GET /operator/stations as three kinds of visitor.
+        Output: assertions on the status codes.
+        """
+        response = self.client.get("/operator/stations")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/login", response.headers["Location"])
+        for role in ("user", "admin"):
+            email = self.first(
+                "SELECT email FROM `User` WHERE role = %s AND is_active ORDER BY user_id", (role,)
+            )[0]
+            self.client = self.app.test_client()
+            self.login(email)
+            self.assertEqual(self.client.get("/operator/stations").status_code, 403)
+
+    def test_station_is_saved_with_points_for_signed_in_operator(self) -> None:
+        """The station gets the operator of the account, not the operator_id typed into the form.
+
+        Input: POST /operator/stations as operator 1 with operator_id=2 in the form.
+        Output: assertions on the new rows.
+        """
+        self.login(self.operator_email(1))
+        form = dict(STATION_FORM, name="Test Üssü", latitude="41.204511", longitude="29.204511", operator_id="2")
+        self.assertEqual(self.client.post("/operator/stations", data=form).status_code, 302)
+        rows = self.query(
+            "SELECT s.operator_id, COUNT(p.point_id) FROM ChargingStation AS s "
+            "JOIN ChargingPoint AS p ON p.station_id = s.station_id "
+            "WHERE s.name = %s GROUP BY s.station_id",
+            ("Test Üssü",),
+        )
+        self.assertEqual(rows, [(1, 2)])
+
+    def test_rejected_point_rolls_back_the_station(self) -> None:
+        """MySQL rejects the second point, so the station and the first point disappear too.
+
+        Input: create_station inside a transaction with power_kw 500 on the second point.
+        Output: assertions on the error and on the rows after ROLLBACK.
+        """
+        import mysql.connector
+
+        from app.db import get_connection
+        from app.operator_stations import create_station
+
+        station = {
+            "name": "Rollback Testi", "address": "Test Sok.", "city": "Ankara",
+            "district": "Çankaya", "latitude": Decimal("39.901937"), "longitude": Decimal("32.851937"),
+            "open_time": time(8), "close_time": time(22),
+        }
+        points = [
+            {"point_no": "T1", "connector_type": "CCS2", "power_kw": Decimal("50"), "price_per_kwh": Decimal("8")},
+            {"point_no": "T2", "connector_type": "CCS2", "power_kw": Decimal("500"), "price_per_kwh": Decimal("8")},
+        ]
+        connection = get_connection()
+        cursor = connection.cursor()
+        connection.start_transaction()
+        with self.assertRaises(mysql.connector.Error) as caught:
+            create_station(cursor, 1, station, points)
+        connection.rollback()
+        cursor.close()
+        connection.close()
+        self.assertEqual(caught.exception.errno, 3819)
+        self.assertEqual(
+            self.query("SELECT COUNT(*) FROM ChargingStation WHERE name = 'Rollback Testi'"), [(0,)]
+        )
+
+    def test_last_point_cannot_be_deleted(self) -> None:
+        """A new station has M1 and M2 without bookings: M1 goes, M2 stays.
+
+        Input: two delete requests as the station's operator.
+        Output: assertions on the messages and rows.
+        """
+        self.login(self.operator_email(1))
+        station_id = self.new_station("Son Nokta Testi", "41.301937")
+        m1, m2 = (
+            self.first("SELECT point_id FROM ChargingPoint WHERE station_id = %s AND point_no = %s", (station_id, no))[0]
+            for no in ("M1", "M2")
+        )
+        self.assertIn("M1 silindi.", self.post(f"/operator/stations/{station_id}/points/{m1}/delete"))
+        html = self.post(f"/operator/stations/{station_id}/points/{m2}/delete")
+        self.assertIn("son noktası, silinemez", html)
+        self.assertEqual(
+            self.query("SELECT point_no FROM ChargingPoint WHERE station_id = %s", (station_id,)), [("M2",)]
+        )
+
+    def test_point_with_reservations_is_kept(self) -> None:
+        """A point with booking history is kept by fk_res_point (1451).
+
+        Input: delete request for such a point as its operator.
+        Output: assertions on the message and the row.
+        """
+        station_id, point_id = self.first(
+            "SELECT s.station_id, p.point_id FROM ChargingPoint AS p "
+            "JOIN ChargingStation AS s ON s.station_id = p.station_id "
+            "WHERE s.operator_id = 1 AND EXISTS (SELECT 1 FROM Reservation AS r WHERE r.point_id = p.point_id) "
+            "AND (SELECT COUNT(*) FROM ChargingPoint AS q WHERE q.station_id = s.station_id) > 1 "
+            "ORDER BY p.point_id"
+        )
+        self.login(self.operator_email(1))
+        html = self.post(f"/operator/stations/{station_id}/points/{point_id}/delete")
+        self.assertIn("rezervasyon geçmişi var", html)
+        self.assertEqual(self.query("SELECT COUNT(*) FROM ChargingPoint WHERE point_id = %s", (point_id,)), [(1,)])
+
+    def test_operator_cannot_change_another_operators_point(self) -> None:
+        """Operator 1 cannot update a point of operator 2, through either station id.
+
+        Input: update requests through the other operator's station and through an own station.
+        Output: assertions on the unchanged price and status.
+        """
+        other_station, point_id = self.first(
+            "SELECT s.station_id, p.point_id FROM ChargingPoint AS p "
+            "JOIN ChargingStation AS s ON s.station_id = p.station_id WHERE s.operator_id = 2 ORDER BY p.point_id"
+        )
+        own_station = self.first("SELECT station_id FROM ChargingStation WHERE operator_id = 1 ORDER BY station_id")[0]
+        self.login(self.operator_email(1))
+        sql = "SELECT price_per_kwh, status FROM ChargingPoint WHERE point_id = %s"
+        before = self.query(sql, (point_id,))
+        for station_id in (other_station, own_station):
+            self.client.post(
+                f"/operator/stations/{station_id}/points/{point_id}",
+                data={"price_per_kwh": "1", "status": "maintenance"},
+            )
+        self.assertEqual(before, self.query(sql, (point_id,)))
 
 
 if __name__ == "__main__":
