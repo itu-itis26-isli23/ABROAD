@@ -1,0 +1,301 @@
+station_id,osm_ref,operator,name,city,district,latitude,longitude,open_time,close_time,status
+1,node/7077989448,Sharz.net,SHARZ Seyhan İstasyonu Yapsan Gaz,Adana,Seyhan,36.997469,35.248967,00:00:00,23:59:59,active
+2,node/7077989422,Sharz.net,SHARZ Bera Akaryakıt,Adıyaman,Adıyaman Merkez,37.742814,38.245649,00:00:00,23:59:59,active
+3,node/5724401117,Voltrun,Voltrun Afyonkarahisar Merkez,Afyonkarahisar,Afyonkarahisar Merkez,38.781977,30.600440,00:00:00,23:59:59,active
+4,node/6810660546,ZES,ZES - Afyon Kolaylı DCv,Afyonkarahisar,Afyonkarahisar Merkez,38.789426,30.458154,00:00:00,23:59:59,active
+5,node/6810660551,ZES,ZES - Afyon Akrones Otel,Afyonkarahisar,Afyonkarahisar Merkez,38.790449,30.458657,00:00:00,23:59:59,active
+6,node/6810660553,ZES,ZES - NG Afyon Otel,Afyonkarahisar,Afyonkarahisar Merkez,38.784574,30.477745,00:00:00,23:59:59,active
+7,node/6810660554,ZES,ZES - Afyon Etçi Baba Restaurant,Afyonkarahisar,Afyonkarahisar Merkez,38.783600,30.479035,00:00:00,23:59:59,active
+8,node/13556771620,Tesla,Afyonkarahisar Supercharger,Afyonkarahisar,Afyonkarahisar Merkez,38.754960,30.556132,00:00:00,23:59:59,active
+9,node/6745035546,ZES,ZES - Adalya Dinlenme Tesisleri,Afyonkarahisar,Sandıklı,38.523037,30.221299,00:00:00,23:59:59,maintenance
+10,node/6814092910,ZES,ZES - Sultandağı Yaşar Petrol,Afyonkarahisar,Sultandağı,38.552076,31.229680,00:00:00,23:59:59,active
+11,way/1482680019,Trugo,Trugo Altındağ,Ankara,Altındağ,39.960026,32.846876,00:00:00,23:59:59,active
+12,node/14408566495,WAT Mobilite,Wat,Ankara,Altındağ,40.003261,32.905400,00:00:00,23:59:59,active
+13,node/14408566496,WAT Mobilite,Wat,Ankara,Altındağ,40.003100,32.905386,00:00:00,23:59:59,active
+14,node/14408566497,WAT Mobilite,Wat,Ankara,Altındağ,40.003323,32.905579,00:00:00,23:59:59,active
+15,node/14408566498,WAT Mobilite,Wat,Ankara,Altındağ,40.003216,32.905410,00:00:00,23:59:59,active
+16,node/14408566499,WAT Mobilite,Wat,Ankara,Altındağ,40.003336,32.905640,00:00:00,23:59:59,active
+17,node/14408566500,WAT Mobilite,Wat,Ankara,Altındağ,40.003134,32.905395,00:00:00,23:59:59,active
+18,node/7077989411,Sharz.net,SHARZ İncek Aliağa,Ankara,Gölbaşı,39.828803,32.743740,00:00:00,23:59:59,active
+19,way/1486519257,ZES,ZES Keçiören,Ankara,Keçiören,39.970315,32.823720,00:00:00,23:59:59,active
+20,way/1486519262,ZES,ZES Keçiören,Ankara,Keçiören,39.969971,32.823851,00:00:00,23:59:59,active
+21,way/1496587483,Astor Enerji,Astor Enerji Keçiören,Ankara,Keçiören,39.980938,32.822226,00:00:00,23:59:59,active
+22,node/5859898392,Eşarj,"Arkas Otomotiv, Ankara",Ankara,Mamak,39.889727,32.931334,09:00:00,18:00:00,active
+23,node/7077989413,Sharz.net,SHARZ Petco,Ankara,Mamak,39.894888,32.923978,00:00:00,23:59:59,active
+24,node/11263928771,Astor Enerji,Astorşarj,Ankara,Mamak,39.886319,32.933397,00:00:00,23:59:59,active
+25,node/7077989388,Sharz.net,SHARZ Kartaltepe AVM,Ankara,Polatlı,39.582143,32.158999,00:00:00,23:59:59,maintenance
+26,way/1482678563,Eşarj,Eşarj Yenimahalle,Ankara,Yenimahalle,39.954787,32.831232,00:00:00,23:59:59,active
+27,way/1498544871,Astor Enerji,Astor Enerji Yenimahalle,Ankara,Yenimahalle,39.969420,32.742867,00:00:00,23:59:59,active
+28,node/5859448454,Eşarj,Eşarj Aytemiz Yenimahalle,Ankara,Yenimahalle,39.970960,32.771593,00:00:00,23:59:59,active
+29,node/10142854157,Tesla,Ankara Supercharger,Ankara,Yenimahalle,39.949602,32.832928,00:00:00,23:59:59,active
+30,node/10826668405,Togg,Togg Trugo,Ankara,Yenimahalle,39.911746,32.807702,00:00:00,23:59:59,active
+31,node/7077951373,Sharz.net,SHARZ T.C. Sanayi ve Teknoloji Bakanlığı,Ankara,Çankaya,39.909547,32.780331,00:00:00,23:59:59,active
+32,node/7077989464,Sharz.net,SHARZ Güvenay Business Hotel,Ankara,Çankaya,39.933674,32.839897,00:00:00,23:59:59,active
+33,node/8826301573,ZES,ZES Çankaya,Ankara,Çankaya,39.864760,32.853764,00:00:00,23:59:59,closed
+34,node/13015323273,Tesla,Cankaya Ankara Supercharger,Ankara,Çankaya,39.909956,32.777363,00:00:00,23:59:59,active
+35,node/13913044030,Tesla,Ankara Supercharger,Ankara,Çankaya,39.883260,32.808326,00:00:00,23:59:59,active
+36,node/7077989444,Sharz.net,SHARZ Ayka Tp,Ankara,Çubuk,40.185271,33.023944,00:00:00,23:59:59,active
+37,node/7077989403,Sharz.net,SHARZ Tuz Gölü Dinlenme Tesisi,Ankara,Şereflikoçhisar,39.075965,33.408900,00:00:00,23:59:59,active
+38,node/7077989437,Sharz.net,SHARZ Efecan Opet,Antalya,Aksu,36.946820,30.852076,00:00:00,23:59:59,active
+39,node/7077989427,Sharz.net,SHARZ Göçmentürk,Antalya,Alanya,36.556987,31.981679,00:00:00,23:59:59,closed
+40,node/5724401322,Voltrun,Voltrun Döşemealtı,Antalya,Döşemealtı,36.957343,30.623825,00:00:00,23:59:59,active
+41,node/7077951381,Sharz.net,SHARZ Yeniköy Döşemealtı Petrol,Antalya,Döşemealtı,37.009081,30.627472,00:00:00,23:59:59,active
+42,way/1590472098,Tesla,Antalya Supercharger,Antalya,Konyaaltı,36.834038,30.596003,00:00:00,23:59:59,active
+43,node/13891263701,acropol,acropol Konyaaltı,Antalya,Konyaaltı,36.856030,30.610494,00:00:00,23:59:59,active
+44,node/7077951377,Sharz.net,SHARZ Taşağıl Petrol,Antalya,Manavgat,36.891101,31.250447,00:00:00,23:59:59,active
+45,node/7077989465,Sharz.net,SHARZ Lara Bozkan,Antalya,Muratpaşa,36.867691,30.725227,00:00:00,23:59:59,active
+46,node/12881041350,Tesla,Muratpaşa Antalya Supercharger,Antalya,Muratpaşa,36.893138,30.704271,10:00:00,22:00:00,active
+47,node/7077989425,Sharz.net,SHARZ Livane Petrol,Artvin,Artvin Merkez,41.240729,41.779376,00:00:00,23:59:59,active
+48,node/7077989430,Sharz.net,SHARZ Kuşadası Avm,Aydın,Kuşadası,37.808125,27.277884,00:00:00,23:59:59,maintenance
+49,node/7077951382,Sharz.net,SHARZ Priene AVM,Aydın,Söke,37.707417,27.384277,00:00:00,23:59:59,active
+50,node/13015335446,Tesla,Aydin Supercharger,Aydın,Söke,37.798507,27.469860,00:00:00,23:59:59,active
+51,node/8417944558,Sharz.net,Sharz,Balıkesir,Bandırma,40.343313,27.981060,10:00:00,22:00:00,active
+52,node/12729601398,Sharz.net,Lumicle Şarj İstasyonu - Miraplar,Balıkesir,Bandırma,40.341948,27.980714,00:00:00,23:59:59,active
+53,node/12729693403,ZES,ZES - Grand Asya Hotel,Balıkesir,Bandırma,40.349476,27.974359,00:00:00,23:59:59,active
+54,node/12729693404,ZES,ZES - Hotel Eken Prestige,Balıkesir,Bandırma,40.351293,27.966746,00:00:00,23:59:59,active
+55,node/12729693405,Trugo,Trugo,Balıkesir,Bandırma,40.350337,27.965645,00:00:00,23:59:59,active
+56,node/12729693406,Tunçmatik,Tunçmatik - Grand Serenay Otel,Balıkesir,Bandırma,40.352890,27.971376,00:00:00,23:59:59,active
+57,node/12729693407,Eşarj,EŞARJ - Bandırma Basketbol Spor Salonu,Balıkesir,Bandırma,40.344388,27.952545,00:00:00,23:59:59,active
+58,node/12729693408,Powerşarj,Powerşarj - TECO Banban Petrol,Balıkesir,Bandırma,40.352321,27.943004,00:00:00,23:59:59,active
+59,node/12729693410,Otopratik,Otopratik Arslan Otomotiv,Balıkesir,Bandırma,40.320918,28.007360,00:00:00,23:59:59,active
+60,node/12729693429,WAT Mobilite,Wat Mobilite Opet Et usta,Balıkesir,Bandırma,40.331371,27.891977,00:00:00,23:59:59,active
+61,node/12729693430,Eşarj,EŞARJ - Toyota Plaza Altan,Balıkesir,Bandırma,40.299058,28.029987,00:00:00,23:59:59,active
+62,node/12729693484,Shell Recharge,Shell Edincik,Balıkesir,Bandırma,40.327621,27.869537,00:00:00,23:59:59,active
+63,node/12729693486,ZES,ZES - Pınar Otel,Balıkesir,Erdek,40.387806,27.856921,00:00:00,23:59:59,active
+64,node/12729693487,ZES,ZES - Aymış Zeytincilik,Balıkesir,Erdek,40.437101,27.765029,00:00:00,23:59:59,active
+65,node/12729693488,Tunçmatik,Tunçmatik - Çetin Prestige Resort Hotel,Balıkesir,Erdek,40.448805,27.754113,00:00:00,23:59:59,closed
+66,node/8638131115,Sharz.net,SHARZ - Akbaba Dinlenme Tesisleri,Balıkesir,Gönen,40.296671,27.546172,00:00:00,23:59:59,maintenance
+67,node/12729693485,solarşarj,Gönen OSB - solarşarj,Balıkesir,Gönen,40.204414,27.727135,00:00:00,23:59:59,active
+68,node/7077951359,Sharz.net,SHARZ Yaylada AVM,Balıkesir,Karesi,39.657102,27.906228,00:00:00,23:59:59,active
+69,node/12881063114,Tesla,Balıkesir - Izmir Bound Supercharger,Balıkesir,Karesi,39.757739,27.963019,00:00:00,23:59:59,active
+70,node/12963969048,Tesla,Balıkesir - Istanbul Bound Supercharger,Balıkesir,Karesi,39.756509,27.960215,00:00:00,23:59:59,active
+71,node/6745035829,ZES,ZES - Festival Outlet,Balıkesir,Susurluk,39.840737,28.142974,00:00:00,23:59:59,active
+72,node/8910552431,ZES,ZES - TP Ramanlılar Petrol,Batman,Batman Merkez,37.885215,41.139482,00:00:00,23:59:59,active
+73,node/8910552433,ZES,ZES - TP FSM Petrol,Batman,Batman Merkez,37.868489,41.163814,00:00:00,23:59:59,active
+74,way/1236451650,Sharz.net,SHARZ Koçoğlu Akaryakıt Tesisleri,Bilecik,Bozüyük,39.889677,30.111199,00:00:00,23:59:59,active
+75,way/1590472990,Tesla,Bolu Supercharger,Bolu,Bolu Merkez,40.736509,31.568131,00:00:00,23:59:59,active
+76,node/5859448455,Eşarj,Eşarj Highway Outlet,Bolu,Bolu Merkez,40.723114,31.466893,10:00:00,22:00:00,closed
+77,node/5859448457,ZES,ZES - Bolu Highway Outlet,Bolu,Bolu Merkez,40.724142,31.464286,00:00:00,23:59:59,active
+78,node/10276639436,Tesla,Bolu Supercharger,Bolu,Bolu Merkez,40.724038,31.464931,00:00:00,23:59:59,active
+79,node/6839378365,Sharz.net,SHARZ - Türkiye Petrolleri,Bolu,Gerede,40.609412,32.253706,00:00:00,23:59:59,active
+80,node/7077989440,Sharz.net,SHARZ Kayalar Tp,Bolu,Gerede,40.611367,32.253119,00:00:00,23:59:59,active
+81,node/6839378366,ZES,ZES - Abant Palace Bolu,Bolu,Mudurnu,40.610991,31.275398,00:00:00,23:59:59,active
+82,node/12568201512,Tesla,Gemlik Istanbul Bound Supercharger,Bursa,Gemlik,40.389494,29.141535,00:00:00,23:59:59,active
+83,node/12881054939,Tesla,Gemlik Izmir Bound Supercharger,Bursa,Gemlik,40.389050,29.139764,00:00:00,23:59:59,active
+84,node/6642219043,Sharz.net,Sharz - Opet Mudanya,Bursa,Mudanya,40.356432,28.914256,00:00:00,23:59:59,active
+85,node/6642218997,Sharz.net,Sharz - Nilüfer,Bursa,Nilüfer,40.273482,28.941868,00:00:00,23:59:59,active
+86,node/7077951365,Sharz.net,SHARZ Özdilek Park Bursa Nilüfer Avm,Bursa,Nilüfer,40.212630,28.918074,00:00:00,23:59:59,active
+87,node/7077989420,Sharz.net,SHARZ Karya 29 Sosyal Yaşam Ve Eğlence Merkezi,Bursa,Nilüfer,40.220082,28.910878,00:00:00,23:59:59,active
+88,node/7077989431,Sharz.net,SHARZ Mehmet Hüzmen,Bursa,Nilüfer,40.212728,28.994299,00:00:00,23:59:59,active
+89,node/7077989443,Sharz.net,SHARZ CemCan Akaryakıt,Bursa,Nilüfer,40.234676,28.975390,00:00:00,23:59:59,active
+90,node/7077989446,Sharz.net,SHARZ Ata Bulvarı,Bursa,Nilüfer,40.230255,28.964706,00:00:00,23:59:59,active
+91,node/5724400299,Voltrun,Kent Meydanı AVM Voltrun Şarj İstasyonu,Bursa,Osmangazi,40.197143,29.059862,10:00:00,22:00:00,active
+92,node/6642219040,ZES,ZES - Oksijen O86 İzmir Yönü,Bursa,Osmangazi,40.283332,28.996359,00:00:00,23:59:59,active
+93,node/7077989426,Sharz.net,SHARZ Özdilek Park Bursa AVM,Bursa,Osmangazi,40.227487,29.060419,00:00:00,23:59:59,active
+94,node/7077989390,Sharz.net,SHARZ İmotiv Mobilya Avm,Bursa,İnegöl,40.113510,29.452914,00:00:00,23:59:59,active
+95,node/12881051690,Tesla,Denizli Supercharger,Denizli,Merkezefendi,37.819862,29.056340,00:00:00,23:59:59,active
+96,node/7077989395,Sharz.net,SHARZ Colossae Otel Spa,Denizli,Pamukkale,37.955288,29.111267,00:00:00,23:59:59,active
+97,node/7077989402,Sharz.net,SHARZ Kocabaylar PO,Denizli,Sarayköy,37.894058,28.964774,00:00:00,23:59:59,active
+98,node/7077989466,Sharz.net,SHARZ İnca Petrol Ürünler San ve Tic. A.ş.,Denizli,Tavas,37.596200,29.116656,00:00:00,23:59:59,active
+99,node/5724401105,Voltrun,Petrol Ofisi Düzce Kuzey,Düzce,Kaynaşlı,40.791410,31.238390,00:00:00,23:59:59,active
+100,node/5724401106,Voltrun,Petrol Ofisi Düzce Güney,Düzce,Kaynaşlı,40.789652,31.243079,00:00:00,23:59:59,active
+101,node/6741511951,ZES,ZES - Edirne Erasta AVM,Edirne,Edirne Merkez,41.667128,26.571698,10:00:00,22:00:00,active
+102,node/9570085732,ZES,ZES - Arda Bağcılık,Edirne,Edirne Merkez,41.750532,26.655034,00:00:00,23:59:59,closed
+103,node/10787187655,Tesla,Edirne Supercharger,Edirne,Edirne Merkez,41.680606,26.582046,00:00:00,23:59:59,active
+104,node/14229520057,Trugo,Trugo,Edirne,Edirne Merkez,41.712469,26.369550,00:00:00,23:59:59,active
+105,node/6741511937,Sharz.net,SHARZ - Havsa Energy,Edirne,Havsa,41.540912,26.831626,00:00:00,23:59:59,active
+106,node/5724401332,Voltrun,VOLTRUN e-Power Keşan,Edirne,Keşan,40.874567,26.663126,00:00:00,23:59:59,active
+107,node/6741564483,Sharz.net,SHARZ - Korudağı Enerji,Edirne,Keşan,40.752913,26.714679,00:00:00,23:59:59,active
+108,node/6839378453,Eşarj,EŞARJ - Aytemiz Polatcan Petrol Keşan,Edirne,Keşan,40.874909,26.642239,00:00:00,23:59:59,active
+109,node/11979588554,ZES,ZES - Torunlar dinlenme tesisleri 4x 180 Kw DC,Edirne,Keşan,40.874344,26.673435,00:00:00,23:59:59,active
+110,node/13556759033,Tesla,Keşan Supercharger,Edirne,Keşan,40.874187,26.641494,00:00:00,23:59:59,active
+111,node/7077989463,Sharz.net,SHARZ ENS Akaryakıt İnşaat Turz. Nak Otom.San ve Tic .A.ş,Elâzığ,Elâzığ Merkez,38.669639,39.196587,00:00:00,23:59:59,active
+112,node/6950011682,Sharz.net,SHARZ - Sivrihisar Bena Tesisleri,Eskişehir,Sivrihisar,39.439060,31.562962,00:00:00,23:59:59,active
+113,node/6950011718,ZES,ZES - TŞOF Sivrihisar,Eskişehir,Sivrihisar,39.437278,31.558850,00:00:00,23:59:59,active
+114,node/13556765452,Tesla,Eskişehir Supercharger,Eskişehir,Sivrihisar,39.444387,31.568961,00:00:00,23:59:59,active
+115,node/7077989389,Sharz.net,SHARZ Divan Expres,Eskişehir,Tepebaşı,39.783767,30.497057,00:00:00,23:59:59,active
+116,node/7077989408,Sharz.net,SHARZ Tuğcan Otel,Gaziantep,Şahinbey,37.062202,37.371194,00:00:00,23:59:59,active
+117,node/7077951374,Sharz.net,SHARZ Turkay Petrol,Gaziantep,Şehitkamil,37.092499,37.368012,00:00:00,23:59:59,active
+118,node/7077989415,Sharz.net,SHARZ Karpet,Giresun,Tirebolu,41.006302,38.839759,00:00:00,23:59:59,active
+119,node/8910552469,ZES - Kadoil Özek Petrol,ZES - Kadoil Özek Petrol,Hakkâri,Hakkari Merkez,37.570133,43.743643,00:00:00,23:59:59,active
+120,node/7077989417,Sharz.net,SHARZ Hypco Hatay Akaryakıt,Hatay,Belen,36.478162,36.258878,00:00:00,23:59:59,active
+121,node/6805201711,ZES,ZES - Centrum Garden,Isparta,Isparta Merkez,37.782443,30.564571,00:00:00,23:59:59,active
+122,node/6805201722,Sharz.net,SHARZ - Total Emin Oto,Isparta,Isparta Merkez,37.798922,30.539917,00:00:00,23:59:59,active
+123,node/7077951363,Sharz.net,SHARZ Çelik Petrol,Isparta,Keçiborlu,37.920478,30.301854,00:00:00,23:59:59,active
+124,node/13647657654,Tesla,Isparta Supercharger,Isparta,Keçiborlu,37.910229,30.311181,00:00:00,23:59:59,active
+125,node/6059542785,Sharz.net,SHARZ - Almer,Kayseri,Kocasinan,38.723138,35.486065,00:00:00,23:59:59,active
+126,node/6819749522,Sharz.net,SHARZ - RP Akaryakıt,Kayseri,Kocasinan,38.758857,35.481953,00:00:00,23:59:59,active
+127,node/7077989394,Sharz.net,SHARZ Almer Alışveriş Merkezi,Kayseri,Kocasinan,38.723059,35.486097,00:00:00,23:59:59,active
+128,node/7077989433,Sharz.net,SHARZ Rp Havaalanı Moil,Kayseri,Kocasinan,38.758558,35.482306,00:00:00,23:59:59,active
+129,node/5859587517,Renault,Renault Gülpar,Kayseri,Melikgazi,38.754313,35.345688,00:00:00,23:59:59,active
+130,node/5859587518,Renault,Renault Gülpar,Kayseri,Melikgazi,38.754328,35.345487,00:00:00,23:59:59,active
+131,node/6819749511,Sharz.net,SHARZ - Lukoil,Kayseri,Melikgazi,38.734208,35.576482,00:00:00,23:59:59,active
+132,node/6819749607,Sharz.net,Yeşilhisar SHARZ,Kayseri,Yeşilhisar,38.341588,35.090343,00:00:00,23:59:59,active
+133,node/7077951371,Sharz.net,SHARZ Bilisim Vadisi,Kocaeli,Gebze,40.790341,29.447585,00:00:00,23:59:59,active
+134,node/7077951372,Sharz.net,SHARZ Gebze Tubitak Martek,Kocaeli,Gebze,40.790306,29.462906,00:00:00,23:59:59,active
+135,node/8638284463,ZES,ZES - Bilişim Vadisi,Kocaeli,Gebze,40.792180,29.511319,00:00:00,23:59:59,active
+136,node/8638284513,Sharz.net,SHARZ - Gebze Katlı Otopark,Kocaeli,Gebze,40.797238,29.430352,00:00:00,23:59:59,active
+137,node/8638284530,Eşarj,EŞARJ - ASF Otomotiv Gebze,Kocaeli,Gebze,40.787001,29.416992,00:00:00,23:59:59,active
+138,node/5724401025,Voltrun,Doğuş Oto Şekerpınar,Kocaeli,Çayırova,40.866162,29.396123,08:00:00,17:00:00,active
+139,node/7077951364,Sharz.net,SHARZ Doğuş Otomotiv Şekerpınar,Kocaeli,Çayırova,40.865917,29.396182,00:00:00,23:59:59,active
+140,node/13556776229,Tesla,İzmit Supercharger,Kocaeli,İzmit,40.754968,29.947023,00:00:00,23:59:59,active
+141,node/6814092975,Sharz.net,SHARZ - Lukoil Yılmaz Petrolv,Konya,Karatay,37.933849,32.537084,00:00:00,23:59:59,active
+142,node/6814092991,Renault,Renault - Çelik A.Ş.,Konya,Karatay,37.924183,32.527205,00:00:00,23:59:59,active
+143,node/7077951370,Sharz.net,SHARZ Kulluk Lukoil 2,Konya,Karatay,37.906448,32.528659,00:00:00,23:59:59,active
+144,node/7077989419,Sharz.net,SHARZ Kulluk Lukoil,Konya,Karatay,37.933186,32.536800,00:00:00,23:59:59,maintenance
+145,node/7077989452,Sharz.net,SHARZ Bayırpetrol 1,Konya,Karatay,37.930787,32.533743,00:00:00,23:59:59,active
+146,node/6814092994,Sharz.net,SHARZ - Lukoil Yılmaz Petrol (Not Active Yet),Konya,Meram,37.863524,32.470588,00:00:00,23:59:59,active
+147,node/5724401108,Voltrun,UNILEVER VECTOR,Konya,Selçuklu,37.970303,32.639265,08:00:00,18:00:00,active
+148,node/6814092992,Dedeman Otel,Dedeman Otel Konya,Konya,Selçuklu,37.893713,32.476023,00:00:00,23:59:59,active
+149,node/13252465691,Tesla,Kütahya Supercharger,Kütahya,Kütahya Merkez,39.358570,30.056511,00:00:00,23:59:59,closed
+150,node/7077951383,Sharz.net,SHARZ Karamesutlu Enerji,Kırklareli,Babaeski,41.474500,27.098643,00:00:00,23:59:59,active
+151,node/6636331190,ZES,ZES - Zorluteks Lüleburgaz,Kırklareli,Lüleburgaz,41.281695,27.589893,00:00:00,23:59:59,active
+152,node/8714081102,ZES,ZES - Lüleburgaz Bakucha Otel,Kırklareli,Lüleburgaz,41.535359,27.297048,00:00:00,23:59:59,closed
+153,node/7077989451,Sharz.net,SHARZ CCS Petrol,Kırıkkale,Kırıkkale Merkez,39.820412,33.478158,00:00:00,23:59:59,active
+154,node/6814092858,Sharz.net,SHARZ - Kırşehir,Kırşehir,Kırşehir Merkez,39.257884,34.121743,00:00:00,23:59:59,active
+155,node/7077989404,Sharz.net,SHARZ Gök Petrol,Kırşehir,Kırşehir Merkez,39.257879,34.121746,00:00:00,23:59:59,active
+156,node/14095583204,Tesla,Kırşehir Supercharger,Kırşehir,Mucur,39.066980,34.370304,00:00:00,23:59:59,active
+157,node/7077989398,Sharz.net,SHARZ Mira Tütün Petrol,Malatya,Doğanşehir,38.013569,37.942166,00:00:00,23:59:59,active
+158,node/6745035736,ZES,ZES - Akhisar Novada AVM,Manisa,Akhisar,38.942994,27.833506,10:00:00,22:45:00,closed
+159,node/6745035624,ZES,ZES - Suresto,Manisa,Salihli,38.477089,28.112712,00:00:00,23:59:59,active
+160,node/6745035636,Sharz.net,SHARZ - Köfteci Ramiz Turgutlu,Manisa,Turgutlu,38.492346,27.675155,00:00:00,23:59:59,active
+161,node/7077989467,Sharz.net,SHARZ Özhas,Manisa,Turgutlu,38.490948,27.679772,00:00:00,23:59:59,active
+162,node/6745035658,ZES,ZES - Manisa Zorpet,Manisa,Yunusemre,38.613722,27.380246,00:00:00,23:59:59,active
+163,node/7077989472,Sharz.net,SHARZ Ercoş Manisa,Manisa,Yunusemre,38.623720,27.406714,00:00:00,23:59:59,active
+164,node/6745035677,Renault,Renault Ordu A.Ş. (Sadece Renault.),Manisa,Şehzadeler,38.625843,27.435856,00:00:00,23:59:59,active
+165,node/6745035704,Sharz.net,SHARZ - Ercos,Manisa,Şehzadeler,38.623168,27.431601,00:00:00,23:59:59,active
+166,node/8910552447,ZES,ZES - ENS Otomotiv Bosch Araç Servisi,Mardin,Kızıltepe,37.260949,40.670727,00:00:00,23:59:59,active
+167,node/8910552448,ZES,ZES - Mardin Matiat Otel,Mardin,Midyat,37.436860,41.306634,00:00:00,23:59:59,maintenance
+168,node/7077989412,Sharz.net,SHARZ Zirve Petrol,Mersin,Erdemli,36.529624,34.218996,00:00:00,23:59:59,active
+169,node/7077989442,Sharz.net,SHARZ Kayıkçıoğlu,Mersin,Erdemli,36.642771,34.355117,00:00:00,23:59:59,active
+170,node/7077989441,Sharz.net,SHARZ Kayıkçıoğlu 2,Mersin,Silifke,36.371785,33.917855,00:00:00,23:59:59,closed
+171,node/7077989410,Sharz.net,SHARZ Kurutaş Otopark,Muğla,Bodrum,37.036442,27.435142,00:00:00,23:59:59,active
+172,node/7077989436,Sharz.net,SHARZ Mico Petrol,Muğla,Bodrum,37.042546,27.430366,00:00:00,23:59:59,active
+173,node/7077951361,Sharz.net,SHARZ Zeytinli Evleri Datça,Muğla,Datça,36.727492,27.680937,00:00:00,23:59:59,active
+174,node/7077989400,Sharz.net,SHARZ Toksoy Akaryakıt,Muğla,Marmaris,36.857408,28.272790,00:00:00,23:59:59,active
+175,node/5724401331,Voltrun,e-POWer,Muğla,Milas,37.163933,27.589360,00:00:00,23:59:59,active
+176,node/7077951360,Sharz.net,SHARZ Atler Akaryakıt Hypco,Muğla,Ortaca,36.825397,28.788168,00:00:00,23:59:59,active
+177,node/14095534372,Tesla,Muğla Supercharger,Muğla,Yatağan,37.322682,28.165081,00:00:00,23:59:59,maintenance
+178,node/5859588570,Eşarj 22KVA,Kapadokya Hill Hotel & Spa - Electric Car Charge Point,Nevşehir,Nevşehir Merkez,38.594111,34.718244,00:00:00,23:59:59,active
+179,node/6819749570,Sharz.net,SHARZ - Ürgüp Lukoil,Nevşehir,Ürgüp,38.621700,34.913658,00:00:00,23:59:59,active
+180,node/7077989423,Sharz.net,SHARZ Riada Hotel,Sakarya,Adapazarı,40.770978,30.395071,00:00:00,23:59:59,active
+181,node/5859448469,Renault Ernaz Sakarya,Gersan 63A Eşarj 32A,Sakarya,Erenler,40.759915,30.421282,00:00:00,23:59:59,active
+182,node/7077989462,Sharz.net,SHARZ-Orhan Acar Petrol,Samsun,Atakum,41.347020,36.241057,00:00:00,23:59:59,active
+183,node/7077989424,Sharz.net,SHARZ Lovelet,Samsun,Canik,41.265275,36.379278,00:00:00,23:59:59,active
+184,node/6839372139,Renault,Renault - Aziz Atik,Samsun,Tekkeköy,41.236325,36.413278,00:00:00,23:59:59,active
+185,node/13556790654,Tesla,Tekkeköy Samsun Supercharger,Samsun,Tekkeköy,41.224813,36.430312,00:00:00,23:59:59,active
+186,node/7077951358,Sharz.net,SHARZ Yalçın Küçükbaş Petrol,Sinop,Boyabat,41.504079,34.764393,00:00:00,23:59:59,active
+187,node/6819749452,Sharz.net,SHARZ - Sivas,Sivas,Sivas Merkez,39.741601,37.034815,00:00:00,23:59:59,active
+188,node/7077989401,Sharz.net,SHARZ Demal Otogaz,Sivas,Sivas Merkez,39.741707,37.034663,00:00:00,23:59:59,active
+189,node/12333493109,MyCharge,MyCharge Velimeşe,Tekirdağ,Ergene,41.247324,27.873323,00:00:00,23:59:59,active
+190,node/14134309110,Eşarj,"EŞARJ - Trakman Otomotiv, Tekirdağ",Tekirdağ,Ergene,41.197871,27.829595,00:00:00,23:59:59,active
+191,node/7213235950,ZES,ZES Cornerpark Çerkezköy,Tekirdağ,Kapaklı,41.318917,27.979322,00:00:00,23:59:59,active
+192,node/7814312254,ZES,ZES - Krempark AVM,Tekirdağ,Kapaklı,41.320916,27.967091,00:00:00,23:59:59,active
+193,node/6741511915,Sharz.net,SHARZ Energy Marmara Ereğlisi,Tekirdağ,Marmaraereğlisi,40.970861,27.882714,00:00:00,23:59:59,active
+194,node/9351671653,Sharz.net,Sharz - Hypco Marmaraereğlisi,Tekirdağ,Marmaraereğlisi,40.982768,27.961935,00:00:00,23:59:59,active
+195,node/5782198120,Renault,Renault Buhari Oto Tekirdağ,Tekirdağ,Süleymanpaşa,40.988150,27.594786,08:30:00,18:00:00,active
+196,node/5782198902,DMA,DMA- Köşk Et Lokantası,Tekirdağ,Süleymanpaşa,40.946606,27.465627,00:00:00,23:59:59,active
+197,node/6741564509,Sharz.net,SHARZ (Bucak Turizm),Tekirdağ,Süleymanpaşa,40.989896,27.603370,00:00:00,23:59:59,maintenance
+198,node/7077989387,Sharz.net,SHARZ Tekpark Tekirdağ BB,Tekirdağ,Süleymanpaşa,40.977991,27.511988,00:00:00,23:59:59,active
+199,node/10028568132,Sharz.net,SHARZ - Özcanlar Köfte Beyazköy,Tekirdağ,Süleymanpaşa,40.989685,27.602919,00:00:00,23:59:59,active
+200,node/10028568163,Des Otel,VOLTRUN - Des Otel,Tekirdağ,Süleymanpaşa,40.972815,27.502313,00:00:00,23:59:59,active
+201,node/13252465688,Tesla,Edirne Supercharger,Tekirdağ,Süleymanpaşa,40.988883,27.577212,00:00:00,23:59:59,active
+202,node/6427056407,Sharz.net,Sharz Çerkezköy Energy,Tekirdağ,Çerkezköy,41.307673,27.999632,00:00:00,23:59:59,active
+203,node/9351671667,Dorset Çelik,Dorset Çelik Şarj İstasyonu,Tekirdağ,Çerkezköy,41.256538,27.909916,00:00:00,23:59:59,active
+204,node/10815930889,ZES,ZES Golden Palace Otel,Tekirdağ,Çerkezköy,41.295566,27.997159,00:00:00,23:59:59,active
+205,node/10816010841,ZES,ZES Çerkezköy Ticaret ve Sanayi Odası,Tekirdağ,Çerkezköy,41.281688,27.998081,00:00:00,23:59:59,active
+206,node/10816010842,ZES,ZES Eses Garaj Oto,Tekirdağ,Çerkezköy,41.282052,27.996267,00:00:00,23:59:59,active
+207,node/11582513181,Tunçmatik,Tunçmatik 180 kW İrmet Hospital,Tekirdağ,Çerkezköy,41.293844,27.995112,00:00:00,23:59:59,active
+208,node/11582579349,Eşarj,Eşarj,Tekirdağ,Çerkezköy,41.297116,28.000808,00:00:00,23:59:59,active
+209,node/5782194046,Borusan Otomotiv,Borusan BMW Çorlu,Tekirdağ,Çorlu,41.142279,27.863025,08:30:00,18:00:00,active
+210,node/5782198064,Renault,Renault Buhari Otomotiv Çorlu,Tekirdağ,Çorlu,41.143190,27.860926,08:00:00,19:00:00,active
+211,node/9128142312,Eşarj,EŞARJ - Otopratik Çorlu,Tekirdağ,Çorlu,41.148170,27.838383,00:00:00,23:59:59,active
+212,node/11979615374,ZES,ZES - TP Şarköy Maraş Petrol,Tekirdağ,Şarköy,40.618109,27.099089,00:00:00,23:59:59,active
+213,node/7077989397,Sharz.net,SHARZ Dersim Petrol,Tunceli,Tunceli Merkez,39.071112,39.530193,00:00:00,23:59:59,active
+214,node/6745035547,ZES,ZES Uşak Merkez,Uşak,Uşak Merkez,38.677953,29.440651,00:00:00,23:59:59,active
+215,node/13647646763,Tesla,Uşak Supercharger,Uşak,Uşak Merkez,38.670878,29.424319,00:00:00,23:59:59,active
+216,node/8910552488,ZES,ZES - TP Menzil Petrol,Van,Edremit,38.477538,43.356234,00:00:00,23:59:59,active
+217,node/8910552478,ZES,ZES - TP İbrahim Kaya Petrol,Van,İpekyolu,38.506048,43.386669,00:00:00,23:59:59,active
+218,node/8638172187,ZES,ZES - Yalova Atakent Hastanesi,Yalova,Yalova Merkez,40.642580,29.258896,00:00:00,23:59:59,active
+219,node/8638172188,Sharz.net,SHARZ - NCC Petrol,Yalova,Yalova Merkez,40.658992,29.300184,00:00:00,23:59:59,active
+220,node/7077989428,Sharz.net,SHARZ Arkoçlar Çanakkale,Çanakkale,Çanakkale Merkez,39.949317,26.292827,00:00:00,23:59:59,active
+221,node/6839378305,Sharz.net,SHARZ,Çankırı,Atkaracalar,40.809605,33.083952,00:00:00,23:59:59,active
+222,node/12881055378,Tesla,Ilgaz Çankırı Supercharger,Çankırı,Ilgaz,40.906644,33.644930,00:00:00,23:59:59,active
+223,node/5859898393,Eşarj,AHL Park AVM,Çorum,Çorum Merkez,40.544054,34.947741,10:00:00,22:00:00,active
+224,node/7077951380,Sharz.net,SHARZ Avlu34 AVM,İstanbul,Arnavutköy,41.183480,28.734636,00:00:00,23:59:59,active
+225,node/5724401022,Voltrun,Garaj Oto,İstanbul,Ataşehir,40.978918,29.120177,07:00:00,22:00:00,active
+226,node/7077951368,Sharz.net,SHARZ Ferhatpaşa Lukoil,İstanbul,Ataşehir,40.990034,29.176047,00:00:00,23:59:59,active
+227,node/7077989418,Sharz.net,SHARZ Watergarden AVM,İstanbul,Ataşehir,40.997737,29.099472,00:00:00,23:59:59,active
+228,node/13868950653,ZES,ZES,İstanbul,Avcılar,40.994603,28.706292,00:00:00,23:59:59,active
+229,node/7077951369,Sharz.net,SHARZ Aqua Florya,İstanbul,Bakırköy,40.965546,28.798068,00:00:00,23:59:59,active
+230,node/5724400304,Voltrun,Oasis Designer Outlet Voltrun Şarj İstasyonu,İstanbul,Bağcılar,41.039806,28.810629,10:00:00,22:00:00,maintenance
+231,node/7077989458,Sharz.net,SHARZ Edirnepet Akaryakıt 1,İstanbul,Bağcılar,41.053982,28.852935,00:00:00,23:59:59,active
+232,node/7077989460,Sharz.net,SHARZ Beş Canlar Petrol,İstanbul,Bağcılar,41.045949,28.827695,00:00:00,23:59:59,active
+233,node/5724400303,Voltrun,Nidapark Başakşehir Voltrun Şarj İstasyonu,İstanbul,Başakşehir,41.093121,28.775094,00:00:00,23:59:59,active
+234,node/7077989473,Sharz.net,SHARZ Zengin Petrol San ve Tic A.ş.,İstanbul,Başakşehir,41.099817,28.766472,00:00:00,23:59:59,active
+235,node/7077989453,Sharz.net,SHARZ Beykoz Konakları,İstanbul,Beykoz,41.115557,29.120936,00:00:00,23:59:59,active
+236,node/5724400302,Voltrun,Alpet Gürpınar Voltrun Şarj İstasyonu,İstanbul,Beylikdüzü,40.996354,28.625235,00:00:00,23:59:59,maintenance
+237,node/6642219088,Sharz.net,Sharz - Energy Beylikdüzü,İstanbul,Beylikdüzü,40.993328,28.630447,00:00:00,23:59:59,active
+238,node/5724400318,Voltrun,İSO Odakule,İstanbul,Beyoğlu,41.032110,28.974917,08:00:00,18:00:00,active
+239,node/7077951362,Sharz.net,SHARZ Kasımpaşa Deniz Otopark,İstanbul,Beyoğlu,41.042799,28.949285,00:00:00,23:59:59,active
+240,node/12881053315,Tesla,Istanbul Supercharger,İstanbul,Beşiktaş,41.067396,29.017226,00:00:00,23:59:59,active
+241,node/6642219158,Sharz.net,Sharz - Shell Mimarsinan,İstanbul,Büyükçekmece,41.017348,28.562470,00:00:00,23:59:59,active
+242,node/6642219159,Sharz.net,Sharz - Sinanoba,İstanbul,Büyükçekmece,41.014438,28.546009,00:00:00,23:59:59,active
+243,node/11688942475,Beeful,Beeful,İstanbul,Büyükçekmece,41.075506,28.622410,00:00:00,23:59:59,active
+244,node/13606480122,Tesla,İstanbul Gurpinar Supercharger,İstanbul,Büyükçekmece,41.019901,28.627934,00:00:00,23:59:59,active
+245,node/5724400301,Voltrun,Park Inn By Radisson Voltrun Şarj İstasyonu,İstanbul,Eyüpsultan,41.237080,28.854612,00:00:00,23:59:59,active
+246,node/7077989454,Sharz.net,SHARZ Bağcılar TP NFM,İstanbul,Eyüpsultan,41.041916,28.917447,00:00:00,23:59:59,active
+247,node/9192119141,Eşarj,Eşarj,İstanbul,Eyüpsultan,41.196148,28.826088,00:00:00,23:59:59,active
+248,node/9192119142,ZES,ZES - ICA Fenertepe Dinlenme Tesisi,İstanbul,Eyüpsultan,41.195692,28.825559,00:00:00,23:59:59,active
+249,node/9192119143,ZES,ZES - ICA Fenertepe Dinlenme Tesisi,İstanbul,Eyüpsultan,41.197978,28.822488,00:00:00,23:59:59,active
+250,node/9192119144,Eşarj,ESARJ - Shell Bi' Mola Fenertepe,İstanbul,Eyüpsultan,41.198725,28.822542,00:00:00,23:59:59,active
+251,node/6428835365,Eşarj,Asf Otomotiv,İstanbul,Kartal,40.917419,29.178312,00:00:00,23:59:59,active
+252,node/5724400307,Voltrun,Güney Plaza Voltrun Şarj İstasyonu,İstanbul,Kâğıthane,41.085245,28.980504,00:00:00,23:59:59,active
+253,node/7077989450,Sharz.net,SHARZ Çağlayan Otopark,İstanbul,Kâğıthane,41.071113,28.983224,00:00:00,23:59:59,active
+254,node/6428844105,Eşarj,Maltepe Park Avm,İstanbul,Maltepe,40.919465,29.164548,00:00:00,23:59:59,active
+255,node/6428835364,Eşarj,Pendorya Alışveriş Merkezi,İstanbul,Pendik,40.865806,29.275292,00:00:00,23:59:59,active
+256,node/7077989461,Sharz.net,SHARZ Babaeski Petrol 1,İstanbul,Pendik,40.894355,29.259436,00:00:00,23:59:59,active
+257,node/13537340902,Eşarj,Eşarj,İstanbul,Pendik,40.891590,29.263034,00:00:00,23:59:59,active
+258,node/13537340903,Otopriz,Otopriz,İstanbul,Pendik,40.891039,29.262761,00:00:00,23:59:59,active
+259,node/13537353256,Trugo,Trugo,İstanbul,Pendik,40.875227,29.254540,00:00:00,23:59:59,active
+260,node/13537357941,Trugo,Trugo,İstanbul,Pendik,40.880755,29.254878,00:00:00,23:59:59,active
+261,node/13537357955,Checkpoint,Checkpoint,İstanbul,Pendik,40.883170,29.245433,00:00:00,23:59:59,active
+262,node/13584556130,ZES,ZES Pendik,İstanbul,Pendik,40.897016,29.253743,00:00:00,23:59:59,active
+263,node/13584556140,Rst ChargePoint,Rst ChargePoint Pendik,İstanbul,Pendik,40.885036,29.235728,00:00:00,23:59:59,active
+264,node/13584612675,U-Şarj,U-Şarj Pendik,İstanbul,Pendik,40.879865,29.229667,00:00:00,23:59:59,active
+265,node/13584612698,Rst ChargePoint,Rst ChargePoint Pendik,İstanbul,Pendik,40.879253,29.220278,00:00:00,23:59:59,active
+266,node/13461892232,Tesla,İstanbul North Supercharger,İstanbul,Sancaktepe,40.988128,29.195444,00:00:00,23:59:59,active
+267,way/1492245458,AOS Technology,AOS Technology Sarıyer,İstanbul,Sarıyer,41.101794,29.025748,00:00:00,23:59:59,active
+268,way/1512637124,AOS Technology,AOS Technology Sarıyer,İstanbul,Sarıyer,41.106827,29.021423,00:00:00,23:59:59,active
+269,node/5724400300,Voltrun,Zekeriyaköy Garaj Voltrun Şarj İstasyonu,İstanbul,Sarıyer,41.208600,29.022675,00:00:00,23:59:59,active
+270,node/5724400305,Voltrun,Seba Office Boulevard Voltrun Şarj İstasyonu,İstanbul,Sarıyer,41.109409,28.992512,08:00:00,22:00:00,active
+271,node/5724400306,Voltrun,Nidapark Seyrantepe Voltrun Şarj İstasyonu,İstanbul,Sarıyer,41.106640,28.999620,00:00:00,23:59:59,active
+272,node/9253327342,Voltrun,Voltrun Şarj İstasyonu,İstanbul,Sarıyer,41.105488,28.991656,00:00:00,23:59:59,active
+273,node/9253327343,Sharz.net,Sharz.net Charging Station,İstanbul,Sarıyer,41.105729,28.990903,00:00:00,23:59:59,active
+274,node/6642219169,Energy Petrol Selimpaşa,Sharz - Selimpaşa Energy (Istanbul Yönü),İstanbul,Silivri,41.049744,28.390791,00:00:00,23:59:59,active
+275,node/7077989392,Sharz.net,SHARZ Çantaköy Enerji,İstanbul,Silivri,41.084701,28.037318,00:00:00,23:59:59,active
+276,node/7077989456,Sharz.net,SHARZ Selimpaşa Petrol,İstanbul,Silivri,41.049890,28.390704,00:00:00,23:59:59,active
+277,node/7077989457,Sharz.net,SHARZ Lüleburgaz Petrol,İstanbul,Sultangazi,41.097492,28.902216,00:00:00,23:59:59,active
+278,node/8367077960,ZES,ZES - Oğuşlar Otomotiv Bosch 22kw AC,İstanbul,Ümraniye,41.011985,29.106868,00:00:00,23:59:59,maintenance
+279,node/12754215986,Tesla,Ümraniye İstanbul Supercharger,İstanbul,Ümraniye,41.026523,29.127645,06:00:00,23:59:00,active
+280,node/5724400319,Voltrun,Emaar Square Residence Voltrun Şarj Noktası,İstanbul,Üsküdar,41.004172,29.072195,08:00:00,18:00:00,active
+281,node/5724400320,Voltrun,Emaar Square Mall Voltrun Şarj Noktası,İstanbul,Üsküdar,41.004810,29.072236,10:00:00,22:00:00,active
+282,node/7077951357,Sharz.net,SHARZ Nakkaş Kebap,İstanbul,Üsküdar,41.032630,29.040380,00:00:00,23:59:59,active
+283,node/10276639438,Tesla,Istanbul Asia Supercharger,İstanbul,Üsküdar,41.003740,29.071252,10:00:00,22:00:00,active
+284,node/5724400308,Voltrun,Nidakule Levent Voltrun Şarj İstasyonu,İstanbul,Şişli,41.079596,29.010456,00:00:00,23:59:59,active
+285,node/5724400309,Voltrun,MetroCity Residence Voltrun Şarj İstasyonu,İstanbul,Şişli,41.076163,29.011143,00:00:00,23:59:59,active
+286,node/5724400317,Voltrun,Nurol Tower Voltrun Şarj İstasyonu,İstanbul,Şişli,41.068002,28.986472,00:00:00,23:59:59,active
+287,node/7077989414,Sharz.net,SHARZ Özdilek Park İstanbul AVM,İstanbul,Şişli,41.077361,29.011635,00:00:00,23:59:59,active
+288,node/7077989447,Sharz.net,Sharz.net Şarj İstasyonu,İstanbul,Şişli,41.069212,29.010405,00:00:00,23:59:59,active
+289,node/7077989459,Sharz.net,SHARZ Keşan Petrol (Fulya),İstanbul,Şişli,41.060942,28.999028,00:00:00,23:59:59,active
+290,node/7077989470,Sharz.net,SHARZ West Park otoban 2,İzmir,Bayraklı,38.480880,27.183603,00:00:00,23:59:59,active
+291,node/7077989471,Sharz.net,SHARZ West Park otoban 1,İzmir,Bayraklı,38.480724,27.176954,00:00:00,23:59:59,active
+292,node/7077989468,Sharz.net,SHARZ Kipa,İzmir,Bornova,38.458670,27.238798,00:00:00,23:59:59,maintenance
+293,node/7077989445,Sharz.net,SHARZ Tankar Yeşillik Karabağlar BP,İzmir,Karabağlar,38.387686,27.134239,00:00:00,23:59:59,active
+294,node/7077989469,Sharz.net,SHARZ Üçyol Opet Tankar Enerji,İzmir,Karabağlar,38.401944,27.122699,00:00:00,23:59:59,active
+295,node/7077951375,Sharz.net,SHARZ Alptekin Butik Otel,İzmir,Seferihisar,38.080178,26.967466,00:00:00,23:59:59,active
+296,node/7077989432,Sharz.net,SHARZ Karahanlar Opet,İzmir,Selçuk,37.943251,27.366440,00:00:00,23:59:59,active
+297,node/7077951367,Sharz.net,SHARZ Altın Yunus Termal Otel,İzmir,Çeşme,38.323346,26.342771,00:00:00,23:59:59,active
+298,node/7077989396,Sharz.net,SHARZ Alaçatı,İzmir,Çeşme,38.302720,26.365126,00:00:00,23:59:59,active
+299,node/8910552460,ZES,ZES - TP Haydaroğulları Petrol,Şırnak,Cizre,37.330840,42.205628,00:00:00,23:59:59,maintenance
+300,node/8910552449,ZES,ZES - TP Miroğlu Petrol & Otel,Şırnak,İdil,37.332192,41.875500,00:00:00,23:59:59,active
