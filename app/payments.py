@@ -626,7 +626,7 @@ def invoice(payment_id: int):
                 "       m.label AS method_label, m.masked_ref, "
                 "       s.session_id, s.start_time, s.end_time, s.energy_kwh, s.status AS session_status, "
                 "       cp.point_no, cp.connector_type, cp.price_per_kwh, "
-                "       st.name AS station_name, st.address, st.city, "
+                "       st.name AS station_name, st.address, st.district, st.city, "
                 "       so.company_name, "
                 "       CONCAT(u.first_name, ' ', u.last_name) AS customer, v.plate "
                 "FROM Payment AS p "

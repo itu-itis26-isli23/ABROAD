@@ -9,7 +9,7 @@
     <table>
       <tr><th>Müşteri</th><td>{{ inv.customer }} · {{ inv.plate }}</td></tr>
       <tr><th>Operatör</th><td>{{ inv.company_name }}</td></tr>
-      <tr><th>İstasyon</th><td>{{ inv.station_name }}, {{ inv.address }}, {{ inv.city }}</td></tr>
+      <tr><th>İstasyon</th><td>{{ inv.station_name }}, {{ inv.address }}{% if inv.city not in inv.address %}, {{ inv.district }} / {{ inv.city }}{% endif %}</td></tr>
       <tr><th>Nokta</th><td>{{ inv.point_no }} · {{ inv.connector_type }} · {{ inv.price_per_kwh }} TL/kWh</td></tr>
       <tr><th>Oturum</th><td>#{{ inv.session_id }} · {{ inv.start_time }} – {{ inv.end_time }} · {{ inv.session_status }}</td></tr>
       <tr><th>Enerji</th><td>{{ inv.energy_kwh }} kWh</td></tr>
@@ -18,5 +18,9 @@
       <tr><th>Ödeme zamanı</th><td>{{ inv.paid_at or '—' }}</td></tr>
     </table>
   </div>
-  <p><a href="{{ url_for('payments.list_payments') }}">Ödemelere dön</a></p>
+  <p class="no-print">
+    <button type="button" onclick="window.print()">Yazdır</button>
+    <a href="{{ url_for('payments.list_payments') }}">Ödemelere dön</a>
+  </p>
+  <style>@media print { header, .pay-nav, .no-print { display: none; } }</style>
 {% endblock %}
