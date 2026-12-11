@@ -9,7 +9,7 @@
     <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
   {% else %}
     <h2>{{ station.name }}</h2>
-    <p>{{ station.address }} · {{ station.district }} / {{ station.city }} · Açık: {{ station.open_time }}–{{ station.close_time }}</p>
+    <p>{{ station.address }} · {{ station.district }} / {{ station.city }} · Açık: {{ opens }}–{{ closes }}</p>
 
     <form method="post" action="/operator/stations/{{ station.station_id }}/status">
       <label for="station_status">İstasyon durumu</label>

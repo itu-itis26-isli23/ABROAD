@@ -340,6 +340,16 @@ def add_operator_station():
 
 # ---------------------------------------------------------------- point management
 
+def clock(value) -> str:
+    """Format a MySQL TIME value for the page.
+
+    Input: the timedelta that mysql.connector returns for a TIME column.
+    Output: HH:MM text, for example 08:00. 23:59:59 is shown as 23:59.
+    """
+    seconds = int(value.total_seconds())
+    return f"{seconds // 3600:02d}:{seconds % 3600 // 60:02d}"
+
+
 def station_page(station_id: int):
     """Redirect to one station page.
 
@@ -390,10 +400,14 @@ def station_detail(station_id: int):
             connection.close()
     if station is None and error is None:
         return station_not_found()
+    opens = clock(station["open_time"]) if station else ""
+    closes = clock(station["close_time"]) if station else ""
     return render_template(
         "operator_station.html",
         operator=g.operator,
         station=station,
+        opens=opens,
+        closes=closes,
         points=points,
         connectors=CONNECTORS,
         station_statuses=STATION_STATUSES,
