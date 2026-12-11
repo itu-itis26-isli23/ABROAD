@@ -1,4 +1,4 @@
-<!-- Shared page shell for the ABROAD demo. -->
+<!-- Shared page shell for the ABROAD demo: menu, sign-in state and page body. -->
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -14,14 +14,47 @@
     table { width: 100%; border-collapse: collapse; background: #fff; }
     th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #ddd; }
     form { display: flex; gap: 8px; align-items: center; margin: 16px 0; }
-    select, button { font: inherit; padding: 6px 8px; }
+    select, button, input { font: inherit; padding: 6px 8px; }
     .error { background: #fff4f0; border: 1px solid #e0b0a4; padding: 12px; }
+    .ok { background: #eef8f0; border: 1px solid #a9d5b6; padding: 12px; }
+    .muted { color: #666; font-size: 14px; }
+    .stack { flex-direction: column; align-items: flex-start; max-width: 360px; }
+    .stack input { width: 100%; box-sizing: border-box; }
+    .inline { display: inline-flex; margin: 0 4px 4px 0; }
+    .site-nav { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 8px 0 4px; font-size: 15px; }
+    .site-nav a { color: #0b5cad; text-decoration: none; }
+    .site-nav .account { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+    .site-nav .account form { margin: 0; }
+    .site-nav .account button { padding: 2px 8px; }
   </style>
 </head>
 <body>
   <header>
     <h1>ABROAD</h1>
     <p>Şarj istasyonu rezervasyon sistemi. Bu sayfa ham SQL çalıştırır.</p>
+    <nav class="site-nav" aria-label="Ana menü">
+      <a href="/stations">İstasyonlar</a>
+      <a href="/stations/search">Arama</a>
+      <a href="/points/available">Boş noktalar</a>
+      <a href="/reservations">Rezervasyonlar</a>
+      <a href="/payment-methods">Ödeme</a>
+      <a href="/reports/utilization">Raporlar</a>
+      <span class="account">
+        {% if current_user %}
+          <span>{{ current_user.first_name }} · {{ role_labels[current_user.role] }}</span>
+          <a href="/profile">Profil</a>
+          <a href="/vehicles">Araçlarım</a>
+          {% if current_user.role == 'admin' %}
+            <a href="/admin/users">Hesaplar</a>
+            <a href="/reports/dormant-users">Q-10</a>
+          {% endif %}
+          <form method="post" action="/logout"><button type="submit">Çıkış</button></form>
+        {% else %}
+          <a href="/login">Giriş</a>
+          <a href="/register">Kayıt ol</a>
+        {% endif %}
+      </span>
+    </nav>
   </header>
   <main>
     {% block body %}{% endblock %}
