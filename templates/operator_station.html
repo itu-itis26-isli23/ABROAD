@@ -52,8 +52,9 @@
               </form>
             </td>
             <td>
+              {# tojson writes a safe JavaScript string, so a quote in point_no cannot break the script. #}
               <form method="post" action="/operator/stations/{{ station.station_id }}/points/{{ point.point_id }}/delete" class="inline"
-                    onsubmit="return confirm('{{ point.point_no }} silinsin mi?');">
+                    onsubmit='return confirm({{ (point.point_no ~ " silinsin mi?")|tojson }});'>
                 <button type="submit">Sil</button>
               </form>
             </td>
