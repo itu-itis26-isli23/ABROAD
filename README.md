@@ -10,7 +10,7 @@ ORM yok. SQLite yok. Veritabanı MySQL 8.0.16 veya daha yeni, InnoDB, `utf8mb4` 
 
 Bir sürücü hesabı açar, aracını kaydeder, şehirdeki uygun şarj noktasını görür ve saat aralığı ayırır. İstasyon bir operatöre aittir. Rezervasyon başlayınca şarj oturumu açılır. Oturum bitince enerji ve tutar kayda geçer, ödeme ve fatura satırı yazılır. Sürücü, tamamlanmış bir oturumu olan istasyona bir kez yorum bırakır.
 
-Uygulama bugün tek sayfa gösterir: aktif istasyonlar ve şehir filtresi. Kayıt, giriş, rezervasyon ve ödeme formları 11 Aralık planındadır. Kurallar şimdiden veritabanındadır. Uygulama onları sonradan atlayamaz.
+Uygulamada kayıt, giriş, profil, araç, yönetici, istasyon arama, boş nokta, rezervasyon, şarj oturumu, ödeme ve rapor sayfaları vardır. Kurallar veritabanındadır. Uygulama onları atlayamaz.
 
 ## Nasıl çalışır
 
@@ -82,6 +82,7 @@ mysqladmin --protocol=TCP -h 127.0.0.1 -P 3306 -u root -p shutdown
 | `python scripts/init_db.py` | `abroad` veritabanını silip şema, rutin ve örnek veriyle yeniden kurar. Bittiğinde `Loaded database abroad with 10 tables.` yazar. |
 | `python run.py` | Flask geliştirme sunucusunu `127.0.0.1:5000` üzerinde açar. Dosya değişince süreç yeniden yüklenir. |
 | `python scripts/test_sql_split.py` | SQL ayırıcısını MySQL olmadan dener. Tetikleyici gövdesindeki noktalı virgülün yanlış kesilmediğini kontrol eder. |
+| `python -m unittest discover -s tests -v` | Hesap, araç ve yönetici sayfalarını yerel MySQL üzerinde dener. Başta ve sonda `init_db.py` çalışır, seed aynı kalır. |
 | `mysqladmin ... shutdown` | Çalışan sunucuya kapanma emri gönderir. |
 
 Flask, `.env` dosyasını kendi yüklemez. Bağlantı `scripts/sql_exec.py` içindeki `load_env` ile okunur. Konsoldaki `Install python-dotenv` uyarısı bu yüzden çıkar. Ek paket gerekmez.
@@ -101,7 +102,8 @@ Flask, `.env` dosyasını kendi yüklemez. Bağlantı `scripts/sql_exec.py` içi
 | `scripts/seed_model.py` | Örnek satırları ve tetikleyici kurallarını Python'da üretir. |
 | `scripts/test_sql_split.py` | Ayırıcının birim testi. |
 | `app/` | Flask uygulaması ve MySQL bağlantısı. |
-| `templates/` | İstasyon sayfasının HTML şablonu. |
+| `templates/` | Sayfaların Jinja şablonları. `base.html` ortak menüyü ve giriş durumunu taşır. |
+| `tests/` | Hesap, araç ve yönetici sayfalarının testleri. |
 | `run.py` | Uygulamayı başlatır. |
 | `.env.example` | Ayar şablonu. Repoda durur. |
 | `.env` | Yerel sır. Repoda durmaz. |
@@ -266,6 +268,30 @@ Sahibi Tuna. Giriş henüz yok, bu yüzden sayfa işlemi yapan kullanıcıyı li
 | `GET /reports/cancel-rate` | Q-04 sonucunu gösterir. |
 
 Demo: `/reservations` sayfasında Elif Yılmaz seçilir, Zorlu A2'ye şu anki saati kapsayan bir rezervasyon açılır, şarj başlatılır, birkaç saniye sonra 12.5 kWh ile bitirilir. Tutar 123.75 TL çıkar.
+
+## Hesap, araç ve yönetici sayfaları
+
+Sahibi Tufan. Giriş `auth_user_id` oturum anahtarını yazar. Aynı id ödeme sayfalarının okuduğu `user_id` anahtarına da yazılır. Rol ve aktiflik her istekte MySQL'den yeniden okunur. Pasifleştirilen hesap bir sonraki istekte oturumdan düşer.
+
+| Adres | Kim | Ne yapar | SQL |
+|---|---|---|---|
+| `GET/POST /register` | Herkes | Sürücü hesabı açar, şifreyi bcrypt ile saklar, e-postayı küçük harfe çevirir. Aynı e-posta `uq_user_email` ile reddedilir. | `flask_auth.sql` |
+| `GET/POST /login` | Herkes | E-posta ve bcrypt özetini karşılaştırır. Pasif hesap girmez. Yanlış e-posta ve yanlış şifre aynı mesajı verir. | `flask_auth.sql` |
+| `POST /logout` | Giriş yapan | Oturumu temizler. | — |
+| `GET/POST /profile` | Giriş yapan | Ad, soyad ve telefonu günceller. | `flask_profile.sql` |
+| `POST /profile/password` | Giriş yapan | Mevcut şifre doğruysa yenisini yazar. | `flask_profile.sql` |
+| `GET/POST /vehicles` | Giriş yapan | Araçları listeler, araç ekler. Aynı sayfada Q-09 araç başına şarj özeti. | `flask_vehicles.sql`, `q09_vehicle_activity.sql` |
+| `POST /vehicles/<id>/edit` | Aracın sahibi | Marka, model, batarya, soket. Yaklaşan rezervasyonu olan aracın soketi değişmez. | `flask_vehicles.sql` |
+| `POST /vehicles/<id>/delete` | Aracın sahibi | Rezervasyon geçmişi olan araç `fk_res_vehicle` ile korunur. | `flask_vehicles.sql` |
+| `GET/POST /admin/users` | Yönetici | Rol, durum ve e-posta filtresi, 10'arlı sayfa. Seçilen rolle hesap açar. | `flask_admin_users.sql` |
+| `POST /admin/users/<id>/role` | Yönetici | Rol değiştirir. Operatör profili varsa `trg_user_role_lock` reddeder. | `flask_admin_users.sql` |
+| `POST /admin/users/<id>/active` | Yönetici | Hesabı aktifleştirir veya pasifleştirir. Geçmiş satırlar durur. | `flask_admin_users.sql` |
+| `POST /admin/users/<id>/delete` | Yönetici | Geçmişi olmayan hesabı siler. Araç, ödeme yöntemi ve yorum `CASCADE` ile gider. Rezervasyonu olan hesap silinmez. | `flask_admin_users.sql` |
+| `GET /reports/dormant-users` | Yönetici | Q-10: son 90 günde rezervasyonu olmayan aktif sürücüler. | `q10_dormant_users.sql` |
+
+Yönetici kendi rolünü değiştiremez, kendini pasifleştiremez, kendini silemez. Sürücü yönetici sayfasında 403 alır. Giriş yapmamış ziyaretçi girişe yönlendirilir, girişten sonra istediği sayfaya döner.
+
+Demo: `ayse.admin@abroad.test` ile giriş, `/admin/users?role=operator`, Deniz'in rolünü `Sürücü` yapmayı dene, tetikleyici reddeder. Sonra `elif.yilmaz@abroad.test` ile giriş, `/vehicles`, Q-09 tablosunda iki araç görünür.
 
 ## 11 Aralık
 
