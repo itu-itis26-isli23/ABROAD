@@ -419,32 +419,38 @@
         <p class="brand-sub">Şarj istasyonu rezervasyon sistemi · Ham SQL</p>
       </div>
       <nav class="site-nav" aria-label="Ana menü">
-        <a href="/stations" class="{% if request.path in ('/', '/stations') %}active{% endif %}">İstasyonlar</a>
-        <a href="/stations/search" class="{% if request.path.startswith('/stations/search') %}active{% endif %}">Arama</a>
-        <a href="/points/available" class="{% if request.path.startswith('/points/available') %}active{% endif %}">Boş noktalar</a>
-        <a href="/reservations" class="{% if request.path.startswith('/reservations') %}active{% endif %}">Rezervasyonlar</a>
-        <a href="/payment-methods" class="{% if request.path.startswith('/payment') or request.path.startswith('/payments') %}active{% endif %}">Ödeme</a>
-        <a href="/reports/utilization" class="{% if request.path.startswith('/reports/') and request.path not in ('/reports/top-stations', '/reports/dormant-users') %}active{% endif %}">Raporlar</a>
-        <a href="/reports/top-stations" class="{% if request.path == '/reports/top-stations' %}active{% endif %}">Q-07</a>
+        {% set role = current_user.role if current_user else None %}
+        {% set path = request.path %}
+        <a href="/stations" class="{% if path in ('/', '/stations') %}active{% endif %}">İstasyonlar</a>
+        <a href="/stations/search" class="{% if path.startswith('/stations/search') %}active{% endif %}">Arama</a>
+        <a href="/points/available" class="{% if path.startswith('/points/available') %}active{% endif %}">Boş noktalar</a>
+        <a href="/reports/top-stations" class="{% if path == '/reports/top-stations' %}active{% endif %}">En iyi istasyonlar</a>
+        {% if role == 'user' %}
+          <a href="/reservations" class="{% if path.startswith('/reservations') %}active{% endif %}">Rezervasyonlarım</a>
+          <a href="/payment-methods" class="{% if path.startswith('/payment') %}active{% endif %}">Ödeme</a>
+        {% endif %}
+        {% if role in ('operator', 'admin') %}
+          <a href="/reports/utilization" class="{% if path.startswith('/reports/') and path != '/reports/top-stations' %}active{% endif %}">Raporlar</a>
+        {% endif %}
         <span class="account">
           {% if current_user %}
-            <span class="user-pill">{{ current_user.first_name }} · {{ role_labels[current_user.role] }}</span>
-            <a href="/profile" class="{% if request.path.startswith('/profile') %}active{% endif %}">Profil</a>
-            <a href="/vehicles" class="{% if request.path.startswith('/vehicles') %}active{% endif %}">Araçlarım</a>
-            {% if current_user.role == 'operator' %}
-              <a href="/operator/stations" class="{% if request.path.startswith('/operator/stations') %}active{% endif %}">İstasyonlarım</a>
-              <a href="/operator/profile" class="{% if request.path.startswith('/operator/profile') %}active{% endif %}">Şirket profili</a>
-              <a href="/operator/dashboard" class="{% if request.path == '/operator/dashboard' %}active{% endif %}">Q-08</a>
+            <span class="user-pill">{{ current_user.first_name }} · {{ role_labels[role] }}</span>
+            {% if role == 'user' %}
+              <a href="/vehicles" class="{% if path.startswith('/vehicles') %}active{% endif %}">Araçlarım</a>
+              <a href="/reviews" class="{% if path == '/reviews' %}active{% endif %}">Yorumlarım</a>
+            {% elif role == 'operator' %}
+              <a href="/operator/stations" class="{% if path.startswith('/operator/stations') %}active{% endif %}">İstasyonlarım</a>
+              <a href="/operator/dashboard" class="{% if path == '/operator/dashboard' %}active{% endif %}">Panel</a>
+              <a href="/operator/profile" class="{% if path.startswith('/operator/profile') %}active{% endif %}">Şirket</a>
+            {% elif role == 'admin' %}
+              <a href="/admin/users" class="{% if path.startswith('/admin') %}active{% endif %}">Hesaplar</a>
+              <a href="/payments" class="{% if path.startswith('/payments') %}active{% endif %}">İadeler</a>
             {% endif %}
-            <a href="/reviews" class="{% if request.path == '/reviews' %}active{% endif %}">Yorumlarım</a>
-            {% if current_user.role == 'admin' %}
-              <a href="/admin/users" class="{% if request.path.startswith('/admin') %}active{% endif %}">Hesaplar</a>
-              <a href="/reports/dormant-users" class="{% if request.path == '/reports/dormant-users' %}active{% endif %}">Q-10</a>
-            {% endif %}
+            <a href="/profile" class="{% if path.startswith('/profile') %}active{% endif %}">Profil</a>
             <form method="post" action="/logout"><button type="submit">Çıkış</button></form>
           {% else %}
-            <a href="/login" class="{% if request.path == '/login' %}active{% endif %}">Giriş</a>
-            <a href="/register" class="{% if request.path == '/register' %}active{% endif %}">Kayıt ol</a>
+            <a href="/login" class="{% if path == '/login' %}active{% endif %}">Giriş</a>
+            <a href="/register" class="{% if path == '/register' %}active{% endif %}">Kayıt ol</a>
           {% endif %}
         </span>
       </nav>
