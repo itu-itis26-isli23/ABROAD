@@ -1,7 +1,8 @@
 -- Q-01 Available points for a city, a vehicle connector, and a time slot.
 -- CCS2 vehicles may use CCS2 and Type2. CCS1 vehicles may use CCS1 and Type1.
--- Expected on the sample seed for 28 Dec 2026 12:00-13:00 in İstanbul:
--- C1, then A1, A2, A3, then B1, B2. Point A2 is booked only at 10:00-11:00.
+-- Expected on sql/seed_large for 28 Dec 2026 12:00-13:00 in İstanbul: 140 free
+-- CCS2 or Type2 points, starting with SHARZ Aqua Florya AC1 and AOS Technology
+-- Sarıyer DC1 and DC2 (average rating 5.00).
 -- Owner: Muhammed Emin Adıyaman.
 
 SET NAMES utf8mb4 COLLATE utf8mb4_turkish_ci;

@@ -1,5 +1,6 @@
 -- Q-07 Five highest-rated stations in each city, requiring at least 5 reviews.
--- Expected on the sample seed: Zorlu Center Şarj, then Kadıköy Rıhtım Şarj.
+-- Expected on sql/seed_large: 77 rows; Afyonkarahisar starts with
+-- Afyonkarahisar Supercharger (4.32, 28 reviews).
 -- Owner: Muhammed Eymen Aydın.
 
 WITH station_rating AS (

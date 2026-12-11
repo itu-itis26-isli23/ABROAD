@@ -1,7 +1,7 @@
 -- Q-06 Share of completed payments by method type.
 -- The window total is the completed payment count, so the percentages sum to 100.
--- Expected on the sample seed: credit_card 13 / 65.00, debit_card 5 / 25.00,
--- wallet 2 / 10.00.
+-- Expected on sql/seed_large: debit_card 10541 / 33.84, wallet 10520 / 33.77,
+-- credit_card 10092 / 32.39.
 -- Owner: Mert Arda Duran.
 
 SET NAMES utf8mb4 COLLATE utf8mb4_turkish_ci;

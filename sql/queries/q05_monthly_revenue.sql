@@ -1,8 +1,8 @@
 -- Q-05 Monthly completed-payment revenue per operator.
--- Refunded and failed payments are excluded. July's only payment is refunded,
--- so the sample result is October and November 2026.
--- Expected on the sample seed: Zorlu Enerji 2026-10 210.00, 2026-11 2947.35;
--- Eşarj 2026-11 250.70; Voltrun 2026-11 312.60.
+-- Refunded and failed payments are excluded.
+-- Expected on sql/seed_large: 223 rows for 32 operators from 2026-06 to 2026-12,
+-- 10,627,513.59 TRY in total; the first rows are Sharz.net 2026-06 42828.11 and
+-- Voltrun 2026-06 21214.58.
 -- Owner: Mert Arda Duran.
 
 SET NAMES utf8mb4 COLLATE utf8mb4_turkish_ci;

@@ -1,6 +1,7 @@
 -- Q-04 Users whose cancellation or no-show rate is above 30 percent,
 -- among users with at least 5 reservations.
--- Expected on the sample seed: Hakan Çelik, 4 bad rows out of 6.
+-- Expected on sql/seed_large: 4 drivers, led by Duruöz Ertaş (3 of 8 bookings,
+-- 0.38) and Mevlüdiye Arsoy (2 of 6, 0.33).
 -- Owner: Tuna Yıldız.
 
 SELECT u.user_id,
