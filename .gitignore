@@ -5,9 +5,11 @@ venv/
 __pycache__/
 *.pyc
 
-# Course handouts that do not belong in the implementation repo.
+# Ignore stray documents outside milestones/.
 *.pdf
 *.docx
+!milestones/*.pdf
+!milestones/*.docx
 
 # Downloaded public datasets (≈120 MB); scripts/download_datasets.py fetches them again.
 data/raw/
