@@ -79,36 +79,35 @@
           {% endfor %}
         </tbody>
       </table>
-      {% if pages > 1 %}
-        <p>
-          {% for p in range(1, pages + 1) %}
-            {% if p == filters.page %}<strong>{{ p }}</strong>{% else %}
-              <a href="{{ url_for('admin.list_users', role=filters.role, active=filters.active, q=filters.q, page=p) }}">{{ p }}</a>
-            {% endif %}
-          {% endfor %}
-        </p>
-      {% endif %}
+      {% set page = filters.page %}
+      {% include "_pager.html" %}
     {% else %}
       <p>Bu filtreye uyan hesap yok.</p>
     {% endif %}
 
     <h3>Hesap aç</h3>
-    <form method="post" action="/admin/users" style="flex-wrap: wrap;">
+    {# Each label sits above its field, so a label never splits from its input. #}
+    <style>
+      .account-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 14px; align-items: end; }
+      .account-form .field { display: flex; flex-direction: column; gap: 4px; }
+      .account-form input, .account-form select { width: 100%; }
+    </style>
+    <form method="post" action="/admin/users" class="account-form">
       {{ keep_filters() }}
-      <label for="n_first">Ad</label>
-      <input id="n_first" name="first_name" maxlength="50" size="10" required>
-      <label for="n_last">Soyad</label>
-      <input id="n_last" name="last_name" maxlength="50" size="10" required>
-      <label for="n_email">E-posta</label>
-      <input id="n_email" name="email" type="email" maxlength="100" required>
-      <label for="n_phone">Telefon</label>
-      <input id="n_phone" name="phone" size="14" placeholder="+905551234567">
-      <label for="n_role">Rol</label>
-      <select id="n_role" name="new_role">
-        {% for key, label in roles.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
-      </select>
-      <label for="n_password">Geçici şifre</label>
-      <input id="n_password" name="password" type="password" minlength="8" required autocomplete="new-password">
+      <div class="field"><label for="n_first">Ad</label>
+        <input id="n_first" name="first_name" maxlength="50" required></div>
+      <div class="field"><label for="n_last">Soyad</label>
+        <input id="n_last" name="last_name" maxlength="50" required></div>
+      <div class="field"><label for="n_email">E-posta</label>
+        <input id="n_email" name="email" type="email" maxlength="100" placeholder="ad@abroad.test" required></div>
+      <div class="field"><label for="n_phone">Telefon</label>
+        <input id="n_phone" name="phone" placeholder="+905551234567"></div>
+      <div class="field"><label for="n_role">Rol</label>
+        <select id="n_role" name="new_role">
+          {% for key, label in roles.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+        </select></div>
+      <div class="field"><label for="n_password">Geçici şifre</label>
+        <input id="n_password" name="password" type="password" minlength="8" placeholder="en az 8 karakter" required autocomplete="new-password"></div>
       <button type="submit">Hesap aç</button>
     </form>
   {% endif %}
