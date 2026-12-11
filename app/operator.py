@@ -8,10 +8,10 @@ from app.db import get_connection
 from app.operator_stations import operator_required
 from app.reservations import db_message, load_statements
 
-eymen_bp = Blueprint("eymen", __name__)
+operator_bp = Blueprint("operator", __name__)
 
 
-@eymen_bp.route("/operator/profile", methods=["GET", "POST"])
+@operator_bp.route("/operator/profile", methods=["GET", "POST"])
 @login_required
 def operator_profile():
     """Create or update the signed-in operator's company profile."""
@@ -47,7 +47,7 @@ def operator_profile():
                     )
                     connection.commit()
                     flash("Operatör profili güncellendi.", "ok")
-                    return redirect(url_for("eymen.operator_profile"))
+                    return redirect(url_for("operator.operator_profile"))
                 elif len(tax_no) not in (10, 11) or not tax_no.isdigit():
                     error = "Vergi numarası 10 veya 11 rakam olmalı."
                 else:
@@ -62,7 +62,7 @@ def operator_profile():
                     )
                     connection.commit()
                     flash("Operatör profili oluşturuldu.", "ok")
-                    return redirect(url_for("eymen.operator_profile"))
+                    return redirect(url_for("operator.operator_profile"))
         finally:
             cursor.close()
     except mysql.connector.Error as exc:
@@ -81,7 +81,7 @@ def operator_profile():
     return render_template("operator_profile.html", profile=profile, error=error)
 
 
-@eymen_bp.get("/operator/dashboard")
+@operator_bp.get("/operator/dashboard")
 @operator_required
 def operator_dashboard():
     """Show Q-08 metrics scoped to the signed-in operator."""

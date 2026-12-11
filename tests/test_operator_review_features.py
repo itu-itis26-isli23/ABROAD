@@ -7,7 +7,7 @@ from unittest.mock import patch
 from flask import Flask
 
 from app.auth import auth_bp
-from app.eymen import eymen_bp
+from app.operator import operator_bp
 from app.reviews import reviews_bp
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,12 +65,12 @@ class FakeConnection:
         pass
 
 
-class EymenFeatureTests(unittest.TestCase):
+class OperatorReviewFeatureTests(unittest.TestCase):
     def setUp(self):
         self.app = Flask(__name__, template_folder=str(ROOT / "templates"))
         self.app.config.update(TESTING=True, SECRET_KEY="test-secret")
         self.app.register_blueprint(auth_bp)
-        self.app.register_blueprint(eymen_bp)
+        self.app.register_blueprint(operator_bp)
         self.app.register_blueprint(reviews_bp)
 
     @staticmethod
@@ -108,7 +108,7 @@ class EymenFeatureTests(unittest.TestCase):
                 return_value=FakeConnection(operator_cursor),
             ),
             patch(
-                "app.eymen.get_connection",
+                "app.operator.get_connection",
                 return_value=FakeConnection(dashboard_cursor),
             ),
             self.app.test_client() as client,

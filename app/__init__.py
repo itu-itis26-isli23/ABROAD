@@ -35,7 +35,7 @@ def create_app() -> Flask:
     from app.profile import profile_bp
     from app.charging_sessions import charging_sessions_bp
     from app.operator_stations import operator_stations_bp
-    from app.eymen import eymen_bp
+    from app.operator import operator_bp
     from app.reviews import reviews_bp
     from app.reports import reports_bp
     from app.reservations import reservations_bp
@@ -59,6 +59,6 @@ def create_app() -> Flask:
     app.register_blueprint(vehicles_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(operator_stations_bp)
-    app.register_blueprint(eymen_bp)
+    app.register_blueprint(operator_bp)
     app.register_blueprint(reviews_bp)
     return app
