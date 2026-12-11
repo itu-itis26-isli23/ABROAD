@@ -1,9 +1,11 @@
 -- Q-09 Charging activity per vehicle for one user.
 -- Vehicles with no completed session still appear, with zero energy and spend.
--- Try @user_id = 12 to see that case. The default is Elif Yılmaz, who has two cars.
+-- The default is Egenur Bilgin (user 38), who has two cars with sessions, as in
+-- the Milestone 3 report. Try @user_id = 153 (Serda Şener): both cars have no
+-- completed session and show zero energy and spend.
 -- Owner: Tufan Kaan İsli.
 
-SET @user_id = 6;
+SET @user_id = 38;
 
 SELECT v.vehicle_id,
        v.plate,
