@@ -6,9 +6,10 @@ Pages:
   POST     /logout     clear the signed-in account
 
 The signed-in account id is kept in the Flask session under "auth_user_id".
-The same id is also written to "user_id", the key the payment pages already
-read for the active user. Role and active flag are reloaded from MySQL on
-every request, so a deactivated account or a changed role takes effect at once.
+Every page that reads or changes a user's own rows takes the id from
+g.current_user, never from the form or the URL. Role and active flag are
+reloaded from MySQL on every request, so a deactivated account or a changed
+role takes effect at once.
 All SQL is in sql/queries/flask_auth.sql and runs with parameters.
 """
 
@@ -119,7 +120,6 @@ def sign_in(user_id: int) -> None:
     """
     session.clear()
     session["auth_user_id"] = user_id
-    session["user_id"] = user_id
 
 
 @auth_bp.before_app_request

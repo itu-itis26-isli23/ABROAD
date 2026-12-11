@@ -1,4 +1,4 @@
-<!-- Links, user picker and messages shared by the payment pages. -->
+<!-- Links and messages shared by the payment pages. The account is the signed-in one. -->
 <style>
   .pay-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
   .pay-nav a {
@@ -30,6 +30,8 @@
   }
   .card h2 { font-size: 17px; margin: 0 0 10px; }
   .inline { display: inline; margin: 0; }
+  label.check { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-height: 38px; }
+  label.check input { min-height: 0; margin: 0; }
   .tag {
     font-size: 12px;
     font-weight: 600;
@@ -46,25 +48,13 @@
   .tag.pending { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
 </style>
 <nav class="pay-nav">
-  <a href="{{ url_for('payments.list_methods') }}" {% if active == 'methods' %}class="on"{% endif %}>Ödeme yöntemleri ve cüzdan</a>
-  <a href="{{ url_for('payments.list_payments') }}" {% if active == 'payments' %}class="on"{% endif %}>Ödemeler ve faturalar</a>
-  <a href="/reports/monthly-revenue" {% if active == 'q05' %}class="on"{% endif %}>Q-05 Aylık gelir</a>
-  <a href="/reports/payment-share" {% if active == 'q06' %}class="on"{% endif %}>Q-06 Yöntem payı</a>
-  <a href="/stations">İstasyonlar</a>
+  {% if current_user and current_user.role == 'user' %}
+    <a href="{{ url_for('payments.list_methods') }}" {% if active == 'methods' %}class="on"{% endif %}>Ödeme yöntemleri ve cüzdan</a>
+    <a href="{{ url_for('payments.list_payments') }}" {% if active == 'payments' %}class="on"{% endif %}>Ödemeler ve faturalar</a>
+  {% else %}
+    <a href="{{ url_for('payments.list_payments') }}" {% if active == 'payments' %}class="on"{% endif %}>Ödemeler ve iadeler</a>
+  {% endif %}
 </nav>
-{% if users is defined %}
-<form method="get" action="">
-  <label for="user_id">Aktif kullanıcı</label>
-  <select id="user_id" name="user_id" onchange="this.form.submit()">
-    <option value="">Seç</option>
-    {% for u in users %}
-      <option value="{{ u.user_id }}" {% if u.user_id == user_id %}selected{% endif %}>{{ u.user_id }} · {{ u.full_name }}</option>
-    {% endfor %}
-  </select>
-  <noscript><button type="submit">Seç</button></noscript>
-  <span class="muted">Giriş sistemi gelene kadar kullanıcı buradan seçilir.</span>
-</form>
-{% endif %}
 {% with messages = get_flashed_messages(with_categories=true) %}
   {% for category, text in messages %}<p class="msg {{ category }}">{{ text }}</p>{% endfor %}
 {% endwith %}

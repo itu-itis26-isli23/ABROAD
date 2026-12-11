@@ -1,4 +1,4 @@
-<!-- Payment history, unpaid sessions and failed payments of one user (FR-07). -->
+<!-- Payment history, unpaid sessions and failed payments of the signed-in driver, or of one driver for an admin (FR-07). -->
 {% extends "base.html" %}
 {% block title %}Ödemeler · ABROAD{% endblock %}
 {% block body %}
@@ -13,9 +13,19 @@
     </select>
   {% endmacro %}
 
-  {% if account %}
-    <p>{{ account.full_name }} · Cüzdan bakiyesi: <strong>{{ account.balance }} TL</strong></p>
+  {% if is_admin %}
+    {# Admins look up one driver; there is no list of every account. #}
+    <form method="get" action="{{ url_for('payments.list_payments') }}">
+      <label for="user">Kullanıcı no veya e-posta</label>
+      <input id="user" name="user" value="{{ lookup }}" placeholder="ör. 206 veya ad@abroad.test" size="28" required>
+      <button type="submit">Ödemeleri göster</button>
+    </form>
+  {% endif %}
 
+  {% if account %}
+    <p>{{ account.full_name }}{% if is_admin %} · {{ account.email }} · #{{ account.user_id }}{% endif %} · Cüzdan bakiyesi: <strong>{{ account.balance }} TL</strong></p>
+
+    {% if not is_admin %}
     <div class="card">
       <h2>Ödenmemiş oturumlar</h2>
       {% if unpaid %}
@@ -44,33 +54,35 @@
         <p class="muted">Ödenmemiş bitmiş oturum yok. Oturum bitince burada görünür.</p>
       {% endif %}
     </div>
+    {% endif %}
 
     <div class="card">
       <h2>Ödeme geçmişi ve faturalar</h2>
       {% if history %}
+        <div class="table-wrap">
         <table>
           <thead><tr><th>Fatura</th><th>İstasyon</th><th>Oturum bitişi</th><th>Enerji</th><th>Tutar</th><th>Yöntem</th><th>Durum</th><th>Ödeme zamanı</th><th></th></tr></thead>
           <tbody>
           {% for p in history %}
             <tr>
-              <td><a href="{{ url_for('payments.invoice', payment_id=p.payment_id) }}">{{ p.invoice_no }}</a></td>
+              <td class="nowrap"><a href="{{ url_for('payments.invoice', payment_id=p.payment_id) }}">{{ p.invoice_no }}</a></td>
               <td>{{ p.station_name }} · {{ p.point_no }}</td>
-              <td>{{ p.end_time }}</td>
-              <td>{{ p.energy_kwh }} kWh</td>
-              <td>{{ p.amount }} TL</td>
+              <td class="nowrap">{{ p.end_time.strftime('%d.%m.%Y %H:%M') if p.end_time else '—' }}</td>
+              <td class="nowrap">{{ p.energy_kwh }} kWh</td>
+              <td class="nowrap">{{ p.amount }} TL</td>
               <td>{{ p.method_label }}</td>
               <td><span class="tag {{ p.status }}">{{ p.status }}</span></td>
-              <td>{{ p.paid_at or '—' }}</td>
-              <td>
-                {% if p.status == 'failed' %}
+              <td class="nowrap">{{ p.paid_at.strftime('%d.%m.%Y %H:%M') if p.paid_at else '—' }}</td>
+              <td class="nowrap">
+                {% if p.status == 'failed' and not is_admin %}
                   <form class="inline" method="post" action="{{ url_for('payments.retry_payment', payment_id=p.payment_id) }}">
                     {{ method_select('method_id') }}
                     <button type="submit">Yeniden dene</button>
                   </form>
-                {% elif p.status == 'completed' %}
+                {% elif p.status == 'completed' and is_admin %}
                   <form class="inline" method="post" action="{{ url_for('payments.refund_payment', payment_id=p.payment_id) }}"
-                        onsubmit="return confirm('{{ p.invoice_no }} iade edilsin mi?');">
-                    <button type="submit">İade et</button>
+                        onsubmit='return confirm({{ (p.invoice_no ~ " iade edilsin mi?")|tojson }});'>
+                    <button type="submit" class="danger">İade et</button>
                   </form>
                 {% endif %}
               </td>
@@ -78,12 +90,13 @@
           {% endfor %}
           </tbody>
         </table>
-        <p class="muted">Başarısız ödeme yeni satır açmadan aynı satırda yeniden denenir (uq_payment_session). İade, M2'de yönetici işlemidir; rol kontrolü giriş sistemiyle eklenecek.</p>
+        </div>
+        <p class="muted">Başarısız ödeme yeni satır açmadan aynı satırda yeniden denenir (uq_payment_session). İadeyi yalnızca yönetici yapar; cüzdanla ödenen tutar sürücünün bakiyesine döner.</p>
       {% else %}
         <p>Ödeme yok.</p>
       {% endif %}
     </div>
-  {% elif not error %}
-    <p>Ödemeleri görmek için bir kullanıcı seç.</p>
+  {% elif is_admin and not lookup %}
+    <p class="muted">İade için önce sürücünün numarasını veya e-postasını yaz.</p>
   {% endif %}
 {% endblock %}

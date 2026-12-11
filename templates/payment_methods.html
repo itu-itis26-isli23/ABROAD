@@ -34,8 +34,8 @@
               <td>{{ m.used_in }}</td>
               <td>
                 <form class="inline" method="post" action="{{ url_for('payments.delete_method', method_id=m.method_id) }}"
-                      onsubmit="return confirm('{{ m.label }} silinsin mi?');">
-                  <button type="submit">Sil</button>
+                      onsubmit='return confirm({{ (m.label ~ " silinsin mi?")|tojson }});'>
+                  <button type="submit" class="danger">Sil</button>
                 </form>
               </td>
             </tr>
@@ -59,12 +59,10 @@
         <input id="label" name="label" type="text" maxlength="50" placeholder="ör. Garanti Bonus" required>
         <label for="last4">Kartın son 4 hanesi</label>
         <input id="last4" name="last4" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1234">
-        <label><input type="checkbox" name="is_default"> Varsayılan yap</label>
+        <label class="check"><input type="checkbox" name="is_default"> Varsayılan yap</label>
         <button type="submit">Kaydet</button>
       </form>
       <p class="muted">Tam kart numarası istenmez ve saklanmaz; tabloya yalnızca <code>**** **** **** 1234</code> yazılır. Cüzdan için son 4 hane boş bırakılır.</p>
     </div>
-  {% elif not error %}
-    <p>Ödeme yöntemlerini görmek için bir kullanıcı seç.</p>
   {% endif %}
 {% endblock %}

@@ -12,9 +12,11 @@ Pages:
   POST /payments/<id>/refund                refund a completed payment
   GET  /payments/<id>/invoice               invoice of one payment
 
-Login is not part of the app yet. Until it is, the page asks which user is
-active and keeps that id in the Flask session under "user_id", the key the
-login route will set. Every query is scoped to that id.
+Access: methods, wallet, paying and retrying need a signed-in driver and act
+for g.current_user only; no user id is read from the form. A refund is an
+admin operation (M2 CRUD table, FR-12). An admin may open /payments?user=<id
+or e-mail> to see one driver's payments and refund them. An invoice opens for
+its owner and for admins.
 
 All SQL is raw and parameterized. Writes run in one transaction; on any error
 the transaction is rolled back and the page shows the reason. The database
@@ -28,9 +30,9 @@ import re
 from decimal import Decimal, InvalidOperation
 
 import mysql.connector
-from flask import (Blueprint, flash, redirect, render_template, request,
-                   session, url_for)
+from flask import Blueprint, flash, g, redirect, render_template, request, url_for
 
+from app.auth import admin_required, driver_required, roles_required
 from app.db import get_connection
 
 payments_bp = Blueprint("payments", __name__)
@@ -47,16 +49,13 @@ ER_CHECK = 3819
 
 # ---------------------------------------------------------------- helpers
 
-def _user_id() -> int | None:
-    """Return the active user id.
+def _user_id() -> int:
+    """Return the id of the signed-in account.
 
-    Input: optional user_id in the query string or form; otherwise the Flask session.
-    Output: the id as int, or None when no user is chosen yet.
+    Input: none. The routes that call it are wrapped in driver_required.
+    Output: g.current_user["user_id"].
     """
-    raw = request.values.get("user_id", "").strip()
-    if raw.isdigit():
-        session["user_id"] = int(raw)
-    return session.get("user_id")
+    return g.current_user["user_id"]
 
 
 def _db_message(exc: mysql.connector.Error) -> str:
@@ -95,31 +94,32 @@ def _amount(text: str) -> Decimal | None:
         return None
 
 
-def _users(cursor) -> list[dict]:
-    """Active drivers for the user picker.
-
-    Input: an open dictionary cursor.
-    Output: user_id and full name of every active user with role 'user'.
-    """
-    cursor.execute(
-        "SELECT user_id, CONCAT(first_name, ' ', last_name) AS full_name "
-        "FROM `User` WHERE role = 'user' AND is_active = TRUE ORDER BY user_id"
-    )
-    return cursor.fetchall()
-
-
 def _account(cursor, user_id: int) -> dict | None:
-    """Name and wallet balance of the active user.
+    """Name, e-mail and wallet balance of one account.
 
     Input: an open dictionary cursor and the user id.
     Output: one row, or None when the id does not exist.
     """
     cursor.execute(
-        "SELECT user_id, CONCAT(first_name, ' ', last_name) AS full_name, balance "
+        "SELECT user_id, CONCAT(first_name, ' ', last_name) AS full_name, email, role, balance "
         "FROM `User` WHERE user_id = %s",
         (user_id,),
     )
     return cursor.fetchone()
+
+
+def _find_account(cursor, text: str) -> dict | None:
+    """Find the account an admin typed in the payment lookup.
+
+    Input: an open dictionary cursor and a user id or an e-mail address.
+    Output: the _account row, or None when nothing matches.
+    """
+    text = text.strip()
+    if text.isdigit():
+        return _account(cursor, int(text))
+    cursor.execute("SELECT user_id FROM `User` WHERE email = %s", (text.lower(),))
+    row = cursor.fetchone()
+    return _account(cursor, row["user_id"]) if row else None
 
 
 def _methods(cursor, user_id: int) -> list[dict]:
@@ -174,19 +174,6 @@ def _run(work) -> bool:
     return False
 
 
-def _need_user():
-    """Redirect target when no user is chosen.
-
-    Input: none.
-    Output: (user_id, None) or (None, redirect response).
-    """
-    user_id = _user_id()
-    if user_id is None:
-        flash("Önce bir kullanıcı seç.", "error")
-        return None, redirect(url_for("payments.list_methods"))
-    return user_id, None
-
-
 def _next_invoice_no(cursor) -> str:
     """Next invoice number of the current year.
 
@@ -237,23 +224,22 @@ def _charge(cursor, user_id: int, method_id: int, amount: Decimal) -> tuple[bool
 # ---------------------------------------------------------------- FR-08 methods
 
 @payments_bp.get("/payment-methods")
+@driver_required
 def list_methods():
-    """Show the active user's saved methods, wallet balance and forms.
+    """Show the signed-in driver's saved methods, wallet balance and forms.
 
-    Input: optional user_id query parameter.
+    Input: none.
     Output: rendered payment_methods.html.
     """
     user_id = _user_id()
-    users, account, methods, error = [], None, [], None
+    account, methods, error = None, [], None
     connection = None
     try:
         connection = get_connection()
         cursor = connection.cursor(dictionary=True)
         try:
-            users = _users(cursor)
-            if user_id is not None:
-                account = _account(cursor, user_id)
-                methods = _methods(cursor, user_id)
+            account = _account(cursor, user_id)
+            methods = _methods(cursor, user_id)
         finally:
             cursor.close()
     except Exception as exc:
@@ -263,12 +249,13 @@ def list_methods():
             connection.close()
     return render_template(
         "payment_methods.html",
-        users=users, user_id=user_id, account=account, methods=methods,
+        account=account, methods=methods,
         method_types=METHOD_TYPES, max_top_up=MAX_TOP_UP, error=error,
     )
 
 
 @payments_bp.post("/payment-methods")
+@driver_required
 def add_method():
     """Save a new payment method for the active user.
 
@@ -276,9 +263,7 @@ def add_method():
     Output: redirect to the list with a success or error message.
     Only the last four digits are accepted; the masked reference is built here.
     """
-    user_id, stop = _need_user()
-    if stop:
-        return stop
+    user_id = _user_id()
     method_type = request.form.get("type", "")
     label = request.form.get("label", "").strip()
     last4 = request.form.get("last4", "").strip()
@@ -320,15 +305,14 @@ def add_method():
 
 
 @payments_bp.post("/payment-methods/<int:method_id>/default")
+@driver_required
 def make_default(method_id: int):
     """Make one method the active user's only default.
 
     Input: method id in the URL.
     Output: redirect to the list.
     """
-    user_id, stop = _need_user()
-    if stop:
-        return stop
+    user_id = _user_id()
 
     def work(cursor):
         cursor.execute(
@@ -354,6 +338,7 @@ def make_default(method_id: int):
 
 
 @payments_bp.post("/payment-methods/<int:method_id>/delete")
+@driver_required
 def delete_method(method_id: int):
     """Delete a method that no payment uses.
 
@@ -362,9 +347,7 @@ def delete_method(method_id: int):
     a used method. When the default is deleted, the oldest remaining method
     becomes the default so the user keeps exactly one.
     """
-    user_id, stop = _need_user()
-    if stop:
-        return stop
+    user_id = _user_id()
 
     def work(cursor):
         cursor.execute(
@@ -392,15 +375,14 @@ def delete_method(method_id: int):
 
 
 @payments_bp.post("/wallet/top-up")
+@driver_required
 def top_up():
     """Add money to the active user's simulated wallet.
 
     Input: form field amount, more than 0 and at most 5,000 TRY.
     Output: redirect to the list. The user row is locked while the balance changes.
     """
-    user_id, stop = _need_user()
-    if stop:
-        return stop
+    user_id = _user_id()
     amount = _amount(request.form.get("amount", ""))
 
     def work(cursor):
@@ -450,27 +432,35 @@ UNPAID_SQL = (
 
 
 @payments_bp.get("/payments")
+@roles_required("user", "admin")
 def list_payments():
-    """Show the active user's invoices, unpaid sessions and failed payments.
+    """Show invoices, unpaid sessions and failed payments.
 
-    Input: optional user_id query parameter.
+    Input: for a driver nothing, the page shows the driver's own payments.
+    For an admin the optional query parameter user (user id or e-mail) chooses
+    the driver whose payments are shown, read-only except the refund button.
     Output: rendered payments.html.
     """
-    user_id = _user_id()
-    users, account, methods, history, unpaid, error = [], None, [], [], [], None
+    is_admin = g.current_user["role"] == "admin"
+    lookup = request.args.get("user", "").strip() if is_admin else ""
+    account, methods, history, unpaid, error = None, [], [], [], None
     connection = None
     try:
         connection = get_connection()
         cursor = connection.cursor(dictionary=True)
         try:
-            users = _users(cursor)
-            if user_id is not None:
-                account = _account(cursor, user_id)
-                methods = _methods(cursor, user_id)
-                cursor.execute(HISTORY_SQL, (user_id,))
-                history = cursor.fetchall()
-                cursor.execute(UNPAID_SQL, (user_id,))
+            if is_admin:
+                account = _find_account(cursor, lookup) if lookup else None
+                if lookup and account is None:
+                    flash("Bu numara veya e-postayla bir hesap yok.", "error")
+            else:
+                account = _account(cursor, _user_id())
+                methods = _methods(cursor, account["user_id"])
+                cursor.execute(UNPAID_SQL, (account["user_id"],))
                 unpaid = cursor.fetchall()
+            if account is not None:
+                cursor.execute(HISTORY_SQL, (account["user_id"],))
+                history = cursor.fetchall()
         finally:
             cursor.close()
     except Exception as exc:
@@ -480,12 +470,13 @@ def list_payments():
             connection.close()
     return render_template(
         "payments.html",
-        users=users, user_id=user_id, account=account, methods=methods,
+        is_admin=is_admin, lookup=lookup, account=account, methods=methods,
         history=history, unpaid=unpaid, method_types=METHOD_TYPES, error=error,
     )
 
 
 @payments_bp.post("/payments")
+@driver_required
 def pay_session():
     """Pay a finished session and create its invoice.
 
@@ -495,9 +486,7 @@ def pay_session():
     (card, or wallet with enough balance) or 'failed' (wallet without balance).
     trg_payment_bi checks owner, finished session and amount again.
     """
-    user_id, stop = _need_user()
-    if stop:
-        return stop
+    user_id = _user_id()
     session_id = request.form.get("session_id", type=int)
     method_id = request.form.get("method_id", type=int)
 
@@ -538,6 +527,7 @@ def pay_session():
 
 
 @payments_bp.post("/payments/<int:payment_id>/retry")
+@driver_required
 def retry_payment(payment_id: int):
     """Retry a failed payment on the same row.
 
@@ -545,9 +535,7 @@ def retry_payment(payment_id: int):
     Output: redirect to the payment list. session_id is UNIQUE, so the retry
     updates the failed row (failed -> completed) instead of inserting a new one.
     """
-    user_id, stop = _need_user()
-    if stop:
-        return stop
+    user_id = _user_id()
     method_id = request.form.get("method_id", type=int)
 
     def work(cursor):
@@ -577,31 +565,31 @@ def retry_payment(payment_id: int):
 
 
 @payments_bp.post("/payments/<int:payment_id>/refund")
+@admin_required
 def refund_payment(payment_id: int):
-    """Refund a completed payment.
+    """Refund a completed payment (admin only, M2 CRUD table).
 
     Input: payment id in the URL.
-    Output: redirect to the payment list. completed -> refunded; a wallet
-    payment also returns the amount to the balance in the same transaction.
-    In M2 this is an admin operation; the role check comes with login.
+    Output: redirect to the payment list of the driver who paid.
+    completed -> refunded; a wallet payment also returns the amount to that
+    driver's balance in the same transaction.
     """
-    user_id, stop = _need_user()
-    if stop:
-        return stop
+    owner = {}
 
     def work(cursor):
         cursor.execute(
-            "SELECT p.amount, p.invoice_no, m.type FROM Payment AS p "
+            "SELECT p.amount, p.invoice_no, m.type, r.user_id FROM Payment AS p "
             "JOIN PaymentMethod AS m ON m.method_id = p.method_id "
             "JOIN ChargingSession AS s ON s.session_id = p.session_id "
             "JOIN Reservation AS r ON r.reservation_id = s.reservation_id "
-            "WHERE p.payment_id = %s AND r.user_id = %s AND p.status = 'completed' "
+            "WHERE p.payment_id = %s AND p.status = 'completed' "
             "FOR UPDATE",
-            (payment_id, user_id),
+            (payment_id,),
         )
         row = cursor.fetchone()
         if row is None:
             raise ValueError("İade edilecek tamamlanmış bir ödeme bulunamadı.")
+        user_id = owner["user_id"] = row["user_id"]
         cursor.execute(
             "UPDATE Payment SET status = 'refunded' WHERE payment_id = %s AND status = 'completed'",
             (payment_id,),
@@ -615,19 +603,20 @@ def refund_payment(payment_id: int):
         return f"{row['invoice_no']} iade edildi."
 
     _run(work)
-    return redirect(url_for("payments.list_payments"))
+    return redirect(url_for("payments.list_payments", user=owner.get("user_id")))
 
 
 @payments_bp.get("/payments/<int:payment_id>/invoice")
+@roles_required("user", "admin")
 def invoice(payment_id: int):
-    """Show one invoice of the active user.
+    """Show one invoice to its owner or to an admin.
 
     Input: payment id in the URL.
-    Output: rendered invoice.html, or a redirect when the invoice is not the user's.
+    Output: rendered invoice.html, or a redirect when a driver opens another
+    driver's invoice (the WHERE clause does not find it).
     """
-    user_id, stop = _need_user()
-    if stop:
-        return stop
+    # NULL lets an admin open every invoice; a driver only matches the own ones.
+    user_id = None if g.current_user["role"] == "admin" else _user_id()
     connection = get_connection()
     try:
         cursor = connection.cursor(dictionary=True)
@@ -649,8 +638,8 @@ def invoice(payment_id: int):
                 "JOIN ChargingPoint AS cp ON cp.point_id = r.point_id "
                 "JOIN ChargingStation AS st ON st.station_id = cp.station_id "
                 "JOIN StationOperator AS so ON so.operator_id = st.operator_id "
-                "WHERE p.payment_id = %s AND r.user_id = %s",
-                (payment_id, user_id),
+                "WHERE p.payment_id = %s AND (%s IS NULL OR r.user_id = %s)",
+                (payment_id, user_id, user_id),
             )
             row = cursor.fetchone()
         finally:
