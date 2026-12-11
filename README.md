@@ -98,6 +98,8 @@ Flask, `.env` dosyasını kendi yüklemez. Bağlantı `scripts/sql_exec.py` içi
 | `sql/procedures/` | `CREATE PROCEDURE`. Çakışma kontrolü ve ortak kontroller. |
 | `sql/triggers/` | `CREATE TRIGGER`. Satır yazılırken çalışan kurallar. |
 | `sql/seed/` | Toplantı verisi. `INSERT` listesi elle değiştirilmez. |
+| `sql/seed_large/` | Açık kaynaklardan üretilen büyük veri (`--seed large`). Elle değiştirilmez. |
+| `data/processed/` | Seçilen istasyon ve noktaların OSM kimlikleriyle CSV dökümü. |
 | `sql/queries/` | On analitik sorgu ve Flask'ın istasyon sorgusu. |
 | `sql/crud/` | Her üyenin kendi tabloları için ham SQL örneği. |
 | `scripts/init_db.py` | Veritabanını baştan kuran yükleyici. |
@@ -295,6 +297,30 @@ Sahibi Tufan. Giriş `auth_user_id` oturum anahtarını yazar. Aynı id ödeme s
 Yönetici kendi rolünü değiştiremez, kendini pasifleştiremez, kendini silemez. Sürücü yönetici sayfasında 403 alır. Giriş yapmamış ziyaretçi girişe yönlendirilir, girişten sonra istediği sayfaya döner.
 
 Demo: `ayse.admin@abroad.test` ile giriş, `/admin/users?role=operator`, Deniz'in rolünü `Sürücü` yapmayı dene, tetikleyici reddeder. Sonra `elif.yilmaz@abroad.test` ile giriş, `/vehicles`, Q-09 tablosunda iki araç görünür.
+
+## Büyük veri seti (açık kaynaklardan)
+
+Varsayılan seed küçük ve elle doğrulanmış 152 satırdır; testler ve demo onu kullanır. M2 planındaki hacim `sql/seed_large/` altındadır: 111.710 satır.
+
+```powershell
+python scripts/download_datasets.py      # kaynakları data/raw/ altına indirir (git'e girmez)
+python scripts/build_large_dataset.py    # dönüştürür, eşler, kuralları denetler, sql/seed_large/ yazar
+python scripts/init_db.py --seed large   # büyük veriyi gerçek tetikleyicilerden geçirerek yükler (~17 s)
+python scripts/init_db.py                # küçük demo seed'ine geri döner
+```
+
+| Tablo | Kaynak | Ne alındı, ne değişti |
+|---|---|---|
+| `ChargingStation` (300) | OpenStreetMap, Türkiye `amenity=charging_station` (© OpenStreetMap katkıcıları, ODbL 1.0) | Konum, ad, operatör, çalışma saati, adres. İl ve ilçe OSM idari sınırlarından. Operatörü olmayan veya özel erişimli istasyon alınmaz. İstanbul, Ankara ve İzmir önceliklidir. |
+| `StationOperator` (32) | OSM `operator` etiketi | Şirket adı gerçek (ZES, Eşarj, Sharz.net, Tesla, Trugo…). Vergi no ve telefon üretilir. |
+| `ChargingPoint` (662) | OSM `socket:type2_combo`, `socket:type2`, `socket:chademo` ve `:output` | Soket sayısı ve kW gerçek. Soket etiketi olmayan istasyonda `capacity` ile varsayılan CCS2/Type2 karışımı. Tarife AC 10,49 / DC 14,99 / ≥150 kW 16,49 TL varsayımdır. |
+| `Vehicle` (1.351) | Washington DOL EV Population (Kaggle) + EV Specs Dataset 2025 (ev-database.org, CC BY 4.0) | Marka/model sıklığı WA tam elektrikli araçlarından, batarya ve soket özellik verisinden. Nissan Leaf ve Togg T10X üretici değerleriyle eklenir; Togg payı Türkiye pazarı için %15'tir. Plaka üretilir. |
+| `Reservation` (39.999), `ChargingSession` (32.126) | City of Palo Alto EV charging sessions (AC) ve Dundee City Council EV usage 2025 (DC, ultra hızlı) | Gerçek oturumun haftanın günü, saati, süresi ve kWh'i 2026 takvimine taşınır. Enerji batarya ve şarj gücüyle sınırlanır. Aynı noktada ve aynı araçta çakışma yoktur. |
+| `User`, `PaymentMethod`, `Payment`, `Review` | Üretilir (Faker `tr_TR`) | Türkiye için açık kişisel, ödeme veya yorum verisi yok. Tutar = oturum ücreti; yorum yalnız o istasyonda tamamlanmış oturumdan sonra. |
+
+Bakıma alınan 22 istasyon ve 31 nokta yalnız geçmiş rezervasyon taşır. Durumları geçmiş yüklendikten sonra `11_status_updates.sql` ile değişir. Bu veride on sorgunun en yavaşı yaklaşık 105 ms sürer (NFR-05 sınırı 500 ms).
+
+Dundee verisinin portalında lisans belirtilmemiştir; ders projesi kapsamında kaynak gösterilerek kullanılır.
 
 ## 11 Aralık
 
