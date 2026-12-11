@@ -6,6 +6,7 @@ Pages:
   GET  /operator/stations/<id>                    one station with its points
   POST /operator/stations/<id>/status             change the station status
   POST /operator/stations/<id>/hours              change the opening hours
+  POST /operator/stations/<id>/delete             delete a station without booking history
   POST /operator/stations/<id>/points             add a point
   POST /operator/stations/<id>/points/<pid>       change the price and status of a point
   POST /operator/stations/<id>/points/<pid>/delete  delete a point, never the last one
@@ -530,6 +531,52 @@ def update_station_hours(station_id: int):
             connection.close()
     flash(f"Açılış saatleri {open_time:%H:%M}–{close_time:%H:%M} yapıldı.", "ok")
     return station_page(station_id)
+
+
+@operator_stations_bp.post("/operator/stations/<int:station_id>/delete")
+@operator_required
+def delete_station(station_id: int):
+    """Delete a station of the operator that has no booking history.
+
+    Input: station_id in the URL.
+    Output: redirect to the station list. The points and reviews go with the
+    station (ON DELETE CASCADE). A station whose points have reservations is
+    kept by fk_res_point (error 1451); it can be set to closed instead.
+    """
+    statements = load_statements(POINT_SQL)
+    operator_id = g.operator["operator_id"]
+    connection = None
+    try:
+        connection = get_connection()
+        cursor = connection.cursor(dictionary=True)
+        try:
+            connection.start_transaction()
+            cursor.execute(statements[0], (station_id, operator_id))
+            station = cursor.fetchone()
+            if station is None:
+                connection.rollback()
+                return station_not_found()
+            cursor.execute(statements[10], (station_id, operator_id))
+            connection.commit()
+        finally:
+            cursor.close()
+    except mysql.connector.Error as exc:
+        if connection is not None and connection.is_connected():
+            connection.rollback()
+        if exc.errno == ER_ROW_IS_REFERENCED:
+            flash(
+                "Bu istasyonun noktalarında rezervasyon geçmişi var, istasyon silinemez. "
+                "Kullanımdan kaldırmak için durumunu closed yap.",
+                "error",
+            )
+        else:
+            flash(db_error_text(exc), "error")
+        return station_page(station_id)
+    finally:
+        if connection is not None:
+            connection.close()
+    flash(f"{station['name']} noktalarıyla birlikte silindi.", "ok")
+    return redirect(url_for("operator_stations.list_operator_stations"))
 
 
 @operator_stations_bp.post("/operator/stations/<int:station_id>/points")

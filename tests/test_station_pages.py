@@ -470,6 +470,37 @@ class StationPageTests(unittest.TestCase):
         )
         self.assertEqual(self.query(sql, (free,)), [original])
 
+    def test_station_delete_needs_no_booking_history(self) -> None:
+        """A new station is deleted with its points; a station with bookings is kept (1451).
+
+        Input: delete requests as operator 1, and as operator 2 for operator 1's station.
+        Output: assertions on the messages and rows.
+        """
+        self.login(self.operator_email(1))
+        station_id = self.new_station("Silinecek Üs", "41.401937")
+
+        other = self.app.test_client()
+        self.login(self.operator_email(2), other)
+        self.post(f"/operator/stations/{station_id}/delete", client=other)
+        self.assertEqual(
+            self.query("SELECT COUNT(*) FROM ChargingStation WHERE station_id = %s", (station_id,)), [(1,)]
+        )
+
+        booked = self.first(
+            "SELECT s.station_id FROM ChargingStation AS s WHERE s.operator_id = 1 AND EXISTS ("
+            "SELECT 1 FROM Reservation AS r JOIN ChargingPoint AS p ON p.point_id = r.point_id "
+            "WHERE p.station_id = s.station_id) ORDER BY s.station_id"
+        )[0]
+        html = self.post(f"/operator/stations/{booked}/delete")
+        self.assertIn("rezervasyon geçmişi var, istasyon silinemez", html)
+        self.assertEqual(self.query("SELECT COUNT(*) FROM ChargingStation WHERE station_id = %s", (booked,)), [(1,)])
+
+        html = self.post(f"/operator/stations/{station_id}/delete")
+        self.assertIn("Silinecek Üs noktalarıyla birlikte silindi.", html)
+        self.assertEqual(
+            self.query("SELECT COUNT(*) FROM ChargingPoint WHERE station_id = %s", (station_id,)), [(0,)]
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

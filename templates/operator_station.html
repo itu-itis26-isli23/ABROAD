@@ -89,5 +89,12 @@
       <input id="price_per_kwh" name="price_per_kwh" inputmode="decimal" size="6" required>
       <button type="submit">Ekle</button>
     </form>
+
+    <h3>İstasyonu sil</h3>
+    <p class="muted">Yalnız hiç rezervasyonu olmayan istasyon silinir; noktaları ve yorumları da silinir. Rezervasyon geçmişi olan istasyonu kullanımdan kaldırmak için durumunu closed yap.</p>
+    <form method="post" action="/operator/stations/{{ station.station_id }}/delete"
+          onsubmit='return confirm({{ (station.name ~ " noktalarıyla birlikte silinsin mi?")|tojson }});'>
+      <button type="submit">İstasyonu sil</button>
+    </form>
   {% endif %}
 {% endblock %}

@@ -5,14 +5,16 @@
 -- of a point, 6. delete a point, 7. update the station status,
 -- 8. count upcoming active bookings of the station or of one point,
 -- 9. count upcoming active bookings outside new opening hours,
--- 10. update the opening hours.
--- Statements 1, 2, 3, 7 and 10 match operator_id, so an operator cannot open
+-- 10. update the opening hours, 11. delete a station.
+-- Statements 1, 2, 3, 7, 10 and 11 match operator_id, so an operator cannot open
 -- or change another operator's station by typing its id into the URL.
 -- Statement 3 locks the points with FOR UPDATE before 4, 5, 6 and 10 run, so two
 -- deletes at the same moment cannot both pass the "keep at least one point" check,
 -- and a booking made at the same moment cannot fall outside the new hours.
 -- Statement 6 fails with error 1451 when a reservation references the point
 -- (fk_res_point ON DELETE RESTRICT). Such a point is set to out_of_service instead.
+-- Statement 11 removes the points and reviews through ON DELETE CASCADE. It fails
+-- with error 1451 when any point has a reservation; such a station is set to closed.
 -- Owner: Muhammed Emin Adıyaman.
 
 SELECT station_id, name, address, city, district, open_time, close_time, status
@@ -68,4 +70,7 @@ WHERE p.station_id = %s
 
 UPDATE ChargingStation
 SET open_time = %s, close_time = %s
+WHERE station_id = %s AND operator_id = %s;
+
+DELETE FROM ChargingStation
 WHERE station_id = %s AND operator_id = %s;
