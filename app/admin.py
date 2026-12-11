@@ -23,6 +23,7 @@ from flask import Blueprint, flash, g, redirect, render_template, request, url_f
 from app.auth import (MIN_PASSWORD, ROLES, admin_required, clean_email,
                       clean_name, clean_phone, hash_password)
 from app.db import get_connection
+from app.report_access import select_text
 from app.reports import run_query_file
 from app.reservations import load_statements
 
@@ -285,4 +286,7 @@ def dormant_users():
     Output: rendered report page, or the page with a database error.
     """
     rows, error = run_query_file("q10_dormant_users.sql")
-    return render_template("report_dormant_users.html", rows=rows, error=error)
+    return render_template(
+        "report_dormant_users.html", rows=rows, error=error,
+        sql=select_text("q10_dormant_users.sql"), sql_file="sql/queries/q10_dormant_users.sql",
+    )

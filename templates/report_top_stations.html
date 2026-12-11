@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Q-07 · ABROAD{% endblock %}
+{% block title %}En İyi İstasyonlar · ABROAD{% endblock %}
 {% block body %}
-  <h2>Şehirlerin en yüksek puanlı istasyonları</h2>
+  {% include "_reports_nav.html" %}
+  <h2>Şehirlerin en yüksek puanlı istasyonları (Q-07)</h2>
   <p>En az beş yorumu olan istasyonlar şehir başına sıralanır.</p>
   {% if error %}
     <p class="error">{{ error }}</p>
@@ -21,4 +22,5 @@
   {% else %}
     <p>Koşulları karşılayan istasyon yok.</p>
   {% endif %}
+  {% include "_report_sql.html" %}
 {% endblock %}

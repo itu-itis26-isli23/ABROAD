@@ -2,13 +2,27 @@
 {% extends "base.html" %}
 {% block title %}{% if report == 'q05' %}Q-05 Aylık Gelir{% else %}Q-06 Yöntem Payı{% endif %} · ABROAD{% endblock %}
 {% block body %}
-  {% set active = report %}
-  {% include "_payment_nav.html" %}
+  {% include "_reports_nav.html" %}
+  {% include "_messages.html" %}
+  {% if error %}<p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>{% endif %}
 
   {% if report == 'q05' %}
     <h2>Q-05 · Operatörün aylık tamamlanmış tahsilatı</h2>
     <p class="muted">Yalnızca <code>completed</code> ödemeler sayılır; iade ve başarısız ödeme gelir değildir. Ay, ödemenin yapıldığı aydır (<code>paid_at</code>).</p>
+    {% if operators %}
+      <form method="get" action="/reports/monthly-revenue">
+        <label for="operator">Operatör</label>
+        <select id="operator" name="operator">
+          <option value="">Tümü</option>
+          {% for op in operators %}
+            <option value="{{ op.operator_id }}" {% if op.operator_id == operator_id %}selected{% endif %}>{{ op.company_name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Göster</button>
+      </form>
+    {% endif %}
     {% if rows %}
+      <p class="muted">{{ row_count }} satır · sayfa {{ page }} / {{ pages }} · toplam tüm sayfalar içindir.</p>
       <table>
         <thead><tr><th>Operatör</th><th>Şirket</th><th>Ay</th><th>Gelir (TL)</th></tr></thead>
         <tbody>
@@ -18,6 +32,7 @@
           <tr><th colspan="3">Toplam</th><th>{{ total }}</th></tr>
         </tbody>
       </table>
+      {% include "_pager.html" %}
     {% elif not error %}<p>Tamamlanmış ödeme yok.</p>{% endif %}
   {% else %}
     <h2>Q-06 · Tamamlanmış ödemelerin yöntem türüne göre payı</h2>
@@ -38,8 +53,5 @@
     {% elif not error %}<p>Tamamlanmış ödeme yok.</p>{% endif %}
   {% endif %}
 
-  <details>
-    <summary>Çalışan SQL ({% if report == 'q05' %}sql/queries/q05_monthly_revenue.sql{% else %}sql/queries/q06_payment_share.sql{% endif %})</summary>
-    <pre class="code-block">{{ sql }}</pre>
-  </details>
+  {% include "_report_sql.html" %}
 {% endblock %}

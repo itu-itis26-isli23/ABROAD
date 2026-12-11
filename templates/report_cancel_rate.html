@@ -2,6 +2,7 @@
 {% extends "base.html" %}
 {% block title %}İptal Oranı · ABROAD{% endblock %}
 {% block body %}
+  {% include "_reports_nav.html" %}
   <h2>Sık iptal eden kullanıcılar (Q-04)</h2>
   <p>En az beş rezervasyonu olan ve rezervasyonlarının yüzde 30'undan fazlasını iptal eden ya da gelmeyen (no_show) kullanıcılar.</p>
   {% if error %}
@@ -30,4 +31,5 @@
   {% else %}
     <p>Bu kurala uyan kullanıcı yok.</p>
   {% endif %}
+  {% include "_report_sql.html" %}
 {% endblock %}

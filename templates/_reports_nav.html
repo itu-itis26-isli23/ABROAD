@@ -1,0 +1,28 @@
+{# Links between the analytical reports. Each link shows only to the roles that may open it (app/report_access.py). #}
+{% set role = current_user.role if current_user else None %}
+{% if role in ('operator', 'admin') %}
+  <style>
+    .report-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
+    .report-nav a {
+      color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border); font-size: 13.5px;
+    }
+    .report-nav a:hover { color: var(--text); border-color: var(--border-strong); }
+    .report-nav a.on { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); font-weight: 600; }
+  </style>
+  <nav class="report-nav" aria-label="Raporlar">
+    {% set links = [
+      ('/reports/utilization', 'Q-02 Doluluk', ('operator', 'admin')),
+      ('/reports/peak-hours', 'Q-03 Yoğun saatler', ('operator', 'admin')),
+      ('/reports/cancel-rate', 'Q-04 İptal oranı', ('admin',)),
+      ('/reports/monthly-revenue', 'Q-05 Aylık gelir', ('operator', 'admin')),
+      ('/reports/payment-share', 'Q-06 Ödeme yöntemi payı', ('operator', 'admin')),
+      ('/reports/top-stations', 'Q-07 En iyi istasyonlar', ('operator', 'admin')),
+      ('/operator/dashboard', 'Q-08 Operatör paneli', ('operator',)),
+      ('/reports/dormant-users', 'Q-10 Hareketsiz sürücüler', ('admin',)),
+    ] %}
+    {% for href, label, roles in links if role in roles %}
+      <a href="{{ href }}" {% if request.path == href %}class="on"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+{% endif %}

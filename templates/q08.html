@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Operatör panosu · ABROAD{% endblock %}
 {% block body %}
+  {% include "_reports_nav.html" %}
   <h2>Operatör istasyon özeti · {{ operator.company_name }}</h2>
   {% if error %}
     <p class="error">{{ error }}</p>

@@ -3,13 +3,16 @@
 GET /reports/utilization runs the SELECT of sql/queries/q02_utilization.sql.
 The form sets @days and @operator_id, the variables that the file uses,
 so the report page and Q-02 share one query.
+Operators and admins only. An operator always sees the own stations; an admin
+may choose one operator or all of them.
 """
 
 from pathlib import Path
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, g, render_template, request
 
 from app.db import get_connection
+from app.report_access import chosen_operator, select_text, staff_required
 from scripts.sql_exec import iter_statements
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,11 +42,13 @@ def _q02_select() -> str:
 
 
 @utilization_bp.get("/reports/utilization")
+@staff_required
 def utilization_report():
     """Show the utilization of active stations for one period.
 
-    Input: optional query parameters operator (operator_id, empty for all)
-    and days (one of PERIODS, 30 by default).
+    Input: optional query parameters operator (operator_id, empty for all;
+    admins only, an operator always gets the own operator_id) and days (one
+    of PERIODS, 30 by default).
     Output: rendered report with the Q-02 rows and a total line, a form
     message, or a database error.
     """
@@ -51,17 +56,14 @@ def utilization_report():
     operator_text = request.args.get("operator", "").strip()
     message = None
     days = 30
-    operator_id = None
     # Check the form in Python first, so a bad value never reaches MySQL.
     if days_text.isdigit() and int(days_text) in PERIODS:
         days = int(days_text)
     else:
         message = "Listeden bir dönem seç."
-    if operator_text:
-        if operator_text.isdigit():
-            operator_id = int(operator_text)
-        else:
-            message = "Listeden bir operatör seç."
+    operator_id = chosen_operator(operator_text)
+    if g.operator is None and operator_text and operator_id is None:
+        message = "Listeden bir operatör seç."
 
     rows = []
     operators = []
@@ -105,7 +107,7 @@ def utilization_report():
     return render_template(
         "utilization.html",
         rows=rows,
-        operators=operators,
+        operators=operators if g.operator is None else [],
         periods=PERIODS,
         days=days,
         operator_id=operator_id,
@@ -115,4 +117,6 @@ def utilization_report():
         total_pct=total_pct,
         message=message,
         error=error,
+        sql=select_text("q02_utilization.sql"),
+        sql_file="sql/queries/q02_utilization.sql",
     )

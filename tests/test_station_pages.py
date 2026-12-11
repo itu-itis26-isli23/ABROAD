@@ -289,7 +289,7 @@ class StationPageTests(unittest.TestCase):
     def test_utilization_filters_by_operator(self) -> None:
         """The operator filter lists the operator's active stations and skips those under maintenance.
 
-        Input: GET /reports/utilization?operator=<id> for an operator with both kinds of station.
+        Input: GET /reports/utilization?operator=<id> as an admin, for an operator with both kinds of station.
         Output: assertions on the listed stations.
         """
         operator_id, hidden = self.first(
@@ -302,6 +302,7 @@ class StationPageTests(unittest.TestCase):
             "ORDER BY station_id",
             (operator_id,),
         )[0]
+        self.login(self.first("SELECT email FROM `User` WHERE role = 'admin' AND is_active ORDER BY user_id")[0])
         html = self.page(f"/reports/utilization?operator={operator_id}&days=365")
         self.assertIn(str(escape(shown)), html)
         self.assertNotIn(str(escape(hidden)), html)

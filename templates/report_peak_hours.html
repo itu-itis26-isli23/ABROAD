@@ -2,11 +2,25 @@
 {% extends "base.html" %}
 {% block title %}Yoğun Saatler · ABROAD{% endblock %}
 {% block body %}
+  {% include "_reports_nav.html" %}
   <h2>İstasyonların en yoğun saatleri (Q-03)</h2>
   <p>Her istasyonda, rezervasyonların en çok başladığı üç saat. İptal ve gelinmeyen rezervasyonlar sayılmaz. Eşit sayıda önce erken saat gelir.</p>
+  {% if operators %}
+    <form method="get" action="/reports/peak-hours">
+      <label for="operator">Operatör</label>
+      <select id="operator" name="operator">
+        <option value="">Tümü</option>
+        {% for op in operators %}
+          <option value="{{ op.operator_id }}" {% if op.operator_id == operator_id %}selected{% endif %}>{{ op.company_name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Göster</button>
+    </form>
+  {% endif %}
   {% if error %}
     <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
   {% elif stations %}
+    <p class="muted">{{ station_count }} istasyon · sayfa {{ page }} / {{ pages }}</p>
     <table>
       <thead>
         <tr>
@@ -29,7 +43,9 @@
         {% endfor %}
       </tbody>
     </table>
+    {% include "_pager.html" %}
   {% else %}
     <p>Sayılacak rezervasyon yok.</p>
   {% endif %}
+  {% include "_report_sql.html" %}
 {% endblock %}

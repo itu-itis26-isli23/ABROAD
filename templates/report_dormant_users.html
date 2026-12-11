@@ -2,6 +2,7 @@
 {% extends "base.html" %}
 {% block title %}Hareketsiz Kullanıcılar · ABROAD{% endblock %}
 {% block body %}
+  {% include "_reports_nav.html" %}
   <h2>Hareketsiz kullanıcılar (Q-10)</h2>
   <p>Son 90 günde hiç rezervasyonu olmayan aktif sürücüler. Hatırlatma göndermek için listelenir.</p>
   {% if error %}
@@ -25,4 +26,5 @@
   {% else %}
     <p>Son 90 günde rezervasyonu olmayan aktif sürücü yok.</p>
   {% endif %}
+  {% include "_report_sql.html" %}
 {% endblock %}

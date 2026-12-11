@@ -2,14 +2,18 @@
 {% extends "base.html" %}
 {% block title %}Doluluk Raporu · ABROAD{% endblock %}
 {% block body %}
+  {% include "_reports_nav.html" %}
+  <h2>İstasyon doluluk oranı (Q-02)</h2>
   <form method="get" action="/reports/utilization" style="flex-wrap: wrap;">
-    <label for="operator">Operatör</label>
-    <select id="operator" name="operator">
-      <option value="">Tümü</option>
-      {% for op in operators %}
-        <option value="{{ op.operator_id }}" {% if op.operator_id == operator_id %}selected{% endif %}>{{ op.company_name }}</option>
-      {% endfor %}
-    </select>
+    {% if operators %}
+      <label for="operator">Operatör</label>
+      <select id="operator" name="operator">
+        <option value="">Tümü</option>
+        {% for op in operators %}
+          <option value="{{ op.operator_id }}" {% if op.operator_id == operator_id %}selected{% endif %}>{{ op.company_name }}</option>
+        {% endfor %}
+      </select>
+    {% endif %}
     <label for="days">Dönem</label>
     <select id="days" name="days">
       {% for period in periods %}
@@ -54,4 +58,5 @@
     <p>{{ operator_name }} için aktif istasyon yok.</p>
   {% endif %}
   <p>Doluluk = dönemdeki şarj oturumlarının toplam süresi ÷ (çalışan nokta sayısı × istasyonun günlük açık süresi × gün sayısı). Bakımdaki ya da kapalı istasyonlar ve çalışmayan noktalar hesaba girmez.</p>
+  {% include "_report_sql.html" %}
 {% endblock %}

@@ -1,0 +1,7 @@
+{# The SQL a report runs, closed by default. Needs sql (text) and sql_file (path). #}
+{% if sql %}
+  <details>
+    <summary>Çalışan SQL ({{ sql_file }})</summary>
+    <pre class="code-block">{{ sql }}</pre>
+  </details>
+{% endif %}
