@@ -52,7 +52,7 @@ ABROAD/
 │   ├── download_datasets.py# Downloads public datasets into data/raw/
 │   ├── build_large_dataset.py # Cleans, validates, and builds sql/seed_large/ (111,710 rows)
 │   └── test_sql_split.py   # Offline SQL splitter & seed_large check
-├── tests/                  # 19 automated integration & validation unit tests
+├── tests/                  # 35 automated integration & validation unit tests
 └── docs/er/                # Chen ER diagram (PNG, SVG, draw_er.py)
 ```
 
@@ -107,7 +107,7 @@ Open your browser to: **http://127.0.0.1:5000**
 ### Step 5: Running Tests & Stopping MySQL
 ```powershell
 python scripts/test_sql_split.py          # offline SQL & seed_large check
-python -m unittest discover -s tests -v   # 19 Flask & DB tests
+python -m unittest discover -s tests -v   # 35 Flask & DB tests
 ```
 
 To shut down standalone MySQL cleanly:
@@ -131,7 +131,7 @@ All seeded accounts share the password **`Test1234!`**:
 
 ### Main Pages & Flows
 - **Browse & Search Stations (`/`, `/stations`, `/stations/search`, `/points/available`):**
-  Filter active charging stations by city, district, or keyword, or run `Q-01` to find connector-compatible free charging points for a chosen date and time window (`CCS2` matches `CCS2` and `Type2`; `CCS1` matches `CCS1` and `Type1`).
+  Filter active charging stations by city, district, or keyword (FULLTEXT prefix search on name and address; the list shows operational/total points and socket types), or run `Q-01` to find connector-compatible free charging points for a chosen date and time window (`CCS2` matches `CCS2` and `Type2`; `CCS1` matches `CCS1` and `Type1`).
 - **Account & Vehicles (`/register`, `/login`, `/profile`, `/vehicles`):**
   Drivers sign up (bcrypt password hashing), update contact info/passwords, and manage EVs (plate normalization, battery capacity checks, connector lock when an active upcoming booking exists, plus per-vehicle charging totals via `Q-09`).
 - **Reservations & Charging Sessions (`/reservations`, `/sessions/<id>/finish`):**
@@ -141,7 +141,7 @@ All seeded accounts share the password **`Test1234!`**:
 - **Reviews (`/reviews`, `/stations/<id>/reviews`):**
   Drivers can write, edit, or delete 1–5 star reviews **only** for stations where they have at least one completed charging session (enforced by database triggers).
 - **Operator Tools (`/operator/profile`, `/operator/stations`, `/operator/dashboard`):**
-  Operators manage company details, add stations together with their initial charging points in one atomic transaction, edit point prices/statuses (guarded against deleting a station's last point or points with history), and view company-scoped metrics via `Q-08`.
+  Operators manage company details, add stations together with their initial charging points in one atomic transaction, change station status and opening hours (refused while an upcoming booking would fall outside the new hours), add points, edit point prices/statuses, delete points (never the station's last point, never a point with booking history) and delete stations without booking history (others are set to `closed`), and view company-scoped metrics via `Q-08`.
 - **Admin Tools (`/admin/users`, `/reports/dormant-users`):**
   Admins filter/paginate accounts, create users, toggle active status (`is_active`), change roles (blocked by `trg_user_role_lock` if an operator profile exists), delete history-free accounts, and run `Q-10` to find inactive drivers.
 - **Analytical Reports (`/reports/...`):**
