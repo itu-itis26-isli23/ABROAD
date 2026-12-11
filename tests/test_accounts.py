@@ -183,7 +183,7 @@ class AccountRouteTests(unittest.TestCase):
         Output: none.
         """
         duplicate = self.client.post("/register", data={
-            "first_name": "A", "last_name": "B", "email": "elif.yilmaz@abroad.test",
+            "first_name": "A", "last_name": "B", "email": "egenur.bilgin@abroad.test",
             "password": "Abroad2026!", "password2": "Abroad2026!",
         })
         self.assertEqual(duplicate.status_code, 400)
@@ -201,7 +201,7 @@ class AccountRouteTests(unittest.TestCase):
         Input: seed account with a wrong password.
         Output: none.
         """
-        response = self.login("elif.yilmaz@abroad.test", "wrong-pass")
+        response = self.login("egenur.bilgin@abroad.test", "wrong-pass")
         self.assertEqual(response.status_code, 401)
         self.assertEqual(self.client.get("/vehicles").status_code, 302)
 
@@ -214,7 +214,7 @@ class AccountRouteTests(unittest.TestCase):
         response = self.client.get("/vehicles")
         self.assertEqual(response.status_code, 302)
         self.assertIn("/login?next=/vehicles", response.headers["Location"])
-        self.login("elif.yilmaz@abroad.test")
+        self.login("egenur.bilgin@abroad.test")
         self.assertEqual(self.client.get("/admin/users").status_code, 403)
         self.assertEqual(self.client.get("/reports/dormant-users").status_code, 403)
 
@@ -223,16 +223,16 @@ class AccountRouteTests(unittest.TestCase):
     def test_profile_update_and_password_change(self) -> None:
         """Name and phone are updated; the password changes only with the right current one.
 
-        Input: Selin Aydın (user 8).
+        Input: Zelha Akçay (user 40).
         Output: none.
         """
-        self.login("selin.aydin@abroad.test")
+        self.login("zelha.akcay@abroad.test")
         self.client.post("/profile", data={
-            "first_name": "Selin", "last_name": "Aydın Kaya", "phone": "+905559998877",
+            "first_name": "Zelha", "last_name": "Akçay Kaya", "phone": "+905559998877",
         })
         self.assertEqual(
-            self.query("SELECT last_name, phone FROM `User` WHERE user_id = 8")[0],
-            ("Aydın Kaya", "+905559998877"),
+            self.query("SELECT last_name, phone FROM `User` WHERE user_id = 40")[0],
+            ("Akçay Kaya", "+905559998877"),
         )
         wrong = self.client.post("/profile/password", data={
             "current_password": "nope-nope", "new_password": "Yeni2026!!", "new_password2": "Yeni2026!!",
@@ -242,18 +242,18 @@ class AccountRouteTests(unittest.TestCase):
             "current_password": "Test1234!", "new_password": "Yeni2026!!", "new_password2": "Yeni2026!!",
         })
         self.client.post("/logout")
-        self.assertEqual(self.login("selin.aydin@abroad.test", "Test1234!").status_code, 401)
-        self.assertEqual(self.login("selin.aydin@abroad.test", "Yeni2026!!").status_code, 302)
+        self.assertEqual(self.login("zelha.akcay@abroad.test", "Test1234!").status_code, 401)
+        self.assertEqual(self.login("zelha.akcay@abroad.test", "Yeni2026!!").status_code, 302)
 
     # ---------------------------------------------------------- vehicles
 
     def test_vehicle_add_duplicate_edit_delete(self) -> None:
         """Full vehicle CRUD for one driver.
 
-        Input: Derya Uçar (user 12), who has one car and no bookings.
+        Input: Nili Durmuş (user 44), who has no bookings.
         Output: none.
         """
-        self.login("derya.ucar@abroad.test")
+        self.login("nili.durmus@abroad.test")
         self.client.post("/vehicles", data={
             "plate": "34 der 777", "make": "Hyundai", "model": "Kona",
             "battery_kwh": "64,8", "connector_type": "CCS2",
@@ -261,10 +261,10 @@ class AccountRouteTests(unittest.TestCase):
         rows = self.query("SELECT vehicle_id, user_id, battery_kwh FROM Vehicle WHERE plate = '34DER777'")
         self.assertEqual(len(rows), 1)
         vehicle_id, owner, battery = rows[0]
-        self.assertEqual((owner, battery), (12, Decimal("64.80")))
+        self.assertEqual((owner, battery), (44, Decimal("64.80")))
 
         duplicate = self.client.post("/vehicles", data={
-            "plate": "34ELF001", "make": "X", "model": "Y", "battery_kwh": "50", "connector_type": "CCS2",
+            "plate": "32AUJ52", "make": "X", "model": "Y", "battery_kwh": "50", "connector_type": "CCS2",
         }, follow_redirects=True)
         self.assertIn("Bu plaka ile kayıtlı bir araç var.", duplicate.get_data(as_text=True))
 
@@ -282,49 +282,49 @@ class AccountRouteTests(unittest.TestCase):
         """History blocks delete; an upcoming booking blocks a connector change;
         another driver's car cannot be touched.
 
-        Input: Elif (user 6, car 1 has history) and Nazlı (user 14, car 9 has
-        the 28 Dec 2026 booking).
+        Input: Egenur (user 38, car 1 has history), Nihan (user 39, car 3),
+        and Özalpsan (user 263, car 327 has the 25 Dec 2026 booking).
         Output: none.
         """
-        self.login("elif.yilmaz@abroad.test")
+        self.login("egenur.bilgin@abroad.test")
         blocked = self.client.post("/vehicles/1/delete", follow_redirects=True)
         self.assertIn("rezervasyon geçmişi var", blocked.get_data(as_text=True))
         self.assertEqual(self.query("SELECT COUNT(*) FROM Vehicle WHERE vehicle_id = 1")[0][0], 1)
-        foreign = self.client.post("/vehicles/9/delete", follow_redirects=True)
+        foreign = self.client.post("/vehicles/3/delete", follow_redirects=True)
         self.assertIn("Araç bulunamadı.", foreign.get_data(as_text=True))
         self.client.post("/logout")
 
-        self.login("nazli.er@abroad.test")
-        refused = self.client.post("/vehicles/9/edit", data={
-            "make": "Tesla", "model": "Model Y", "battery_kwh": "78.10", "connector_type": "Type2",
+        self.login("ozalpsan.akgunduz@abroad.test")
+        refused = self.client.post("/vehicles/327/edit", data={
+            "make": "Volkswagen", "model": "ID.4 Pure", "battery_kwh": "52.00", "connector_type": "Type2",
         }, follow_redirects=True)
         self.assertIn("yaklaşan rezervasyonu var", refused.get_data(as_text=True))
-        self.assertEqual(self.query("SELECT connector_type FROM Vehicle WHERE vehicle_id = 9")[0][0], "CCS2")
+        self.assertEqual(self.query("SELECT connector_type FROM Vehicle WHERE vehicle_id = 327")[0][0], "CCS2")
 
     def test_q09_on_vehicles_page(self) -> None:
-        """The vehicles page shows Q-09 totals for both of Elif's cars.
+        """The vehicles page shows Q-09 totals for both of Egenur's cars.
 
-        Input: Elif (user 6).
+        Input: Egenur (user 38).
         Output: none.
         """
-        self.login("elif.yilmaz@abroad.test")
+        self.login("egenur.bilgin@abroad.test")
         html = self.page("/vehicles")
         self.assertIn("Q-09", html)
-        self.assertIn("34ELF001", html)
-        self.assertIn("34ELF002", html)
+        self.assertIn("32AUJ52", html)
+        self.assertIn("73P3286", html)
 
     # ---------------------------------------------------------- admin
 
     def test_admin_list_filter_and_create(self) -> None:
         """Role filter narrows the list; a new operator account is created.
 
-        Input: admin Ayşe Demir.
+        Input: admin Işin Duran (user 1).
         Output: none.
         """
-        self.login("ayse.admin@abroad.test")
+        self.login("isin.duran@abroad.test")
         operators = self.page("/admin/users?role=operator")
-        self.assertIn("deniz.acar@zorlu.test", operators)
-        self.assertNotIn("elif.yilmaz@abroad.test", operators)
+        self.assertIn("ozokcu.akar@abroad.test", operators)
+        self.assertNotIn("egenur.bilgin@abroad.test", operators)
         self.client.post("/admin/users", data={
             "first_name": "Yeni", "last_name": "Operatör", "email": "yeni.op@abroad.test",
             "new_role": "operator", "password": "Gecici2026!",
@@ -336,24 +336,24 @@ class AccountRouteTests(unittest.TestCase):
     def test_admin_rules(self) -> None:
         """Trigger, RESTRICT and self-protection rules hold through the admin page.
 
-        Input: admin Ayşe (user 1), operator Deniz (user 3), driver Okan (user 11).
+        Input: admin Işin (user 1), operator Özokçu (user 6), driver Erseç (user 41).
         Output: none.
         """
-        self.login("ayse.admin@abroad.test")
-        role = self.client.post("/admin/users/3/role", data={"new_role": "user"}, follow_redirects=True)
+        self.login("isin.duran@abroad.test")
+        role = self.client.post("/admin/users/6/role", data={"new_role": "user"}, follow_redirects=True)
         self.assertIn("operatör profili var", role.get_data(as_text=True))
-        self.assertEqual(self.query("SELECT role FROM `User` WHERE user_id = 3")[0][0], "operator")
+        self.assertEqual(self.query("SELECT role FROM `User` WHERE user_id = 6")[0][0], "operator")
 
         own = self.client.post("/admin/users/1/active", data={"set_active": "0"}, follow_redirects=True)
         self.assertIn("Kendi hesabını pasifleştiremezsin.", own.get_data(as_text=True))
 
-        history = self.client.post("/admin/users/11/delete", follow_redirects=True)
+        history = self.client.post("/admin/users/41/delete", follow_redirects=True)
         self.assertIn("silinemez", history.get_data(as_text=True))
-        self.assertEqual(self.query("SELECT COUNT(*) FROM `User` WHERE user_id = 11")[0][0], 1)
+        self.assertEqual(self.query("SELECT COUNT(*) FROM `User` WHERE user_id = 41")[0][0], 1)
 
-        self.client.post("/admin/users/11/active", data={"set_active": "0"})
+        self.client.post("/admin/users/41/active", data={"set_active": "0"})
         self.client.post("/logout")
-        self.assertEqual(self.login("okan.polat@abroad.test").status_code, 403)
+        self.assertEqual(self.login("ersec.ocalan@abroad.test").status_code, 403)
 
     def test_admin_deletes_account_without_history(self) -> None:
         """An account with no reservations is deleted; its vehicle goes by CASCADE.
@@ -370,21 +370,21 @@ class AccountRouteTests(unittest.TestCase):
         })
         user_id = self.query("SELECT user_id FROM `User` WHERE email = 'sil.beni@abroad.test'")[0][0]
         self.client.post("/logout")
-        self.login("ayse.admin@abroad.test")
+        self.login("isin.duran@abroad.test")
         self.client.post(f"/admin/users/{user_id}/delete")
         self.assertEqual(self.query("SELECT COUNT(*) FROM `User` WHERE user_id = %s", (user_id,))[0][0], 0)
         self.assertEqual(self.query("SELECT COUNT(*) FROM Vehicle WHERE plate = '35SIL001'")[0][0], 0)
 
     def test_q10_report(self) -> None:
-        """Q-10 lists Derya and Cem for an admin.
+        """Q-10 lists dormant drivers for an admin.
 
-        Input: admin Ayşe.
+        Input: admin Işin.
         Output: none.
         """
-        self.login("ayse.admin@abroad.test")
+        self.login("isin.duran@abroad.test")
         html = self.page("/reports/dormant-users")
-        self.assertIn("derya.ucar@abroad.test", html)
-        self.assertIn("cem.aslan@abroad.test", html)
+        self.assertIn("izel.arsoy@abroad.test", html)
+        self.assertIn("cihan.safak@abroad.test", html)
 
 
 if __name__ == "__main__":

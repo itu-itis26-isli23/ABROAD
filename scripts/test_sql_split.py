@@ -29,22 +29,38 @@ def test_split_keeps_text_and_drops_comments() -> None:
     assert "'c'" in statements[1]
 
 
-def test_seed_model_accepts_rows() -> None:
-    """Check the seed rules and the text already stored on disk.
+def test_seed_large_files_parse() -> None:
+    """Check that only sql/seed_large exists and all 11 SQL files parse.
 
     Input: none.
-    Output: none. sql/seed is not rewritten.
+    Output: none. Raises AssertionError if old seed remains or files fail to parse.
     """
-    from scripts.seed_model import USERS, seed_file_texts, validate
-
-    validate()
-    for name, text in seed_file_texts().items():
-        disk = (ROOT / "sql" / "seed" / name).read_text(encoding="utf-8")
-        assert disk.replace("\r\n", "\n") == text, name
-    assert any(user.email == "hakan.celik@abroad.test" for user in USERS)
+    assert not (ROOT / "sql" / "seed").exists()
+    expected = [
+        "01_user.sql",
+        "02_station_operator.sql",
+        "03_charging_station.sql",
+        "04_charging_point.sql",
+        "05_vehicle.sql",
+        "06_payment_method.sql",
+        "07_reservation.sql",
+        "08_charging_session.sql",
+        "09_payment.sql",
+        "10_review.sql",
+        "11_status_updates.sql",
+    ]
+    seed_dir = ROOT / "sql" / "seed_large"
+    files = sorted(seed_dir.glob("*.sql"))
+    assert [path.name for path in files] == expected
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        assert len(iter_statements(text)) >= 1, path.name
+    users_text = (seed_dir / "01_user.sql").read_text(encoding="utf-8")
+    assert "egenur.bilgin@abroad.test" in users_text
+    assert "isin.duran@abroad.test" in users_text
 
 
 if __name__ == "__main__":
     test_split_keeps_text_and_drops_comments()
-    test_seed_model_accepts_rows()
-    print("sql split and seed checks passed")
+    test_seed_large_files_parse()
+    print("sql split and seed_large checks passed")

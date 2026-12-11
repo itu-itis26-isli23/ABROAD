@@ -1,14 +1,12 @@
-"""Create the ABROAD database, load the schema, routines, and a seed.
+"""Create the ABROAD database, load the schema, routines, and seed_large data.
 
 Reads connection settings from .env in the repository root. The script drops
 the ten project tables and recreates them. It does not touch other databases.
-The default seed is the small validated set in sql/seed (tests depend on it);
-`--seed large` loads the public-data set in sql/seed_large.
+Loads the public-data dataset in sql/seed_large.
 """
 
 from __future__ import annotations
 
-import argparse
 import sys
 import time
 from pathlib import Path
@@ -37,13 +35,10 @@ def connect(settings: dict[str, str]):
     )
 
 
-SEED_DIRS = {"small": "seed", "large": "seed_large"}
-
-
-def main(seed: str = "small") -> None:
+def main() -> None:
     """Rebuild the abroad database from the SQL files.
 
-    Input: seed name, 'small' (sql/seed) or 'large' (sql/seed_large). Uses .env.
+    Input: none. Uses .env and loads sql/seed_large.
     Output: none. Prints the table count and load time when the load finishes.
     """
     started = time.perf_counter()
@@ -69,7 +64,7 @@ def main(seed: str = "small") -> None:
             load_sql_file(connection, path, routine=True)
         for path in sorted((sql_root / "triggers").glob("*.sql")):
             load_sql_file(connection, path, routine=True)
-        for path in sorted((sql_root / SEED_DIRS[seed]).glob("*.sql")):
+        for path in sorted((sql_root / "seed_large").glob("*.sql")):
             load_sql_file(connection, path)
 
         cursor = connection.cursor()
@@ -83,11 +78,8 @@ def main(seed: str = "small") -> None:
     finally:
         connection.close()
     print(f"Loaded database {database} with {count} tables "
-          f"({seed} seed, {time.perf_counter() - started:.1f} s).")
+          f"({time.perf_counter() - started:.1f} s).")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Rebuild the abroad database.")
-    parser.add_argument("--seed", choices=sorted(SEED_DIRS), default="small",
-                        help="small = validated demo rows (default); large = public-data set")
-    main(parser.parse_args().seed)
+    main()
