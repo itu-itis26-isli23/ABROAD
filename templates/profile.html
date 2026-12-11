@@ -1,0 +1,42 @@
+<!-- Own profile. SQL: sql/queries/flask_profile.sql. -->
+{% extends "base.html" %}
+{% block title %}Profil · ABROAD{% endblock %}
+{% block body %}
+  <h2>Profilim</h2>
+  {% include "_messages.html" %}
+  {% if error %}
+    <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
+  {% elif account %}
+    <table>
+      <tbody>
+        <tr><th>Hesap no</th><td>{{ account.user_id }}</td></tr>
+        <tr><th>E-posta</th><td>{{ account.email }}</td></tr>
+        <tr><th>Rol</th><td>{{ role_labels[account.role] }}</td></tr>
+        <tr><th>Cüzdan bakiyesi</th><td>{{ account.balance }} TL</td></tr>
+        <tr><th>Kayıt tarihi</th><td>{{ account.created_at.strftime('%d.%m.%Y') }}</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Bilgileri güncelle</h3>
+    <form method="post" action="/profile" class="stack">
+      <label for="first_name">Ad</label>
+      <input id="first_name" name="first_name" value="{{ account.first_name }}" maxlength="50" required>
+      <label for="last_name">Soyad</label>
+      <input id="last_name" name="last_name" value="{{ account.last_name }}" maxlength="50" required>
+      <label for="phone">Telefon</label>
+      <input id="phone" name="phone" value="{{ account.phone or '' }}" placeholder="+905551234567">
+      <button type="submit">Kaydet</button>
+    </form>
+
+    <h3>Şifre değiştir</h3>
+    <form method="post" action="/profile/password" class="stack">
+      <label for="current_password">Mevcut şifre</label>
+      <input id="current_password" name="current_password" type="password" required autocomplete="current-password">
+      <label for="new_password">Yeni şifre (en az 8 karakter)</label>
+      <input id="new_password" name="new_password" type="password" minlength="8" required autocomplete="new-password">
+      <label for="new_password2">Yeni şifre tekrar</label>
+      <input id="new_password2" name="new_password2" type="password" minlength="8" required autocomplete="new-password">
+      <button type="submit">Şifreyi değiştir</button>
+    </form>
+  {% endif %}
+{% endblock %}
