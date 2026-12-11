@@ -44,6 +44,9 @@
           <span>{{ current_user.first_name }} · {{ role_labels[current_user.role] }}</span>
           <a href="/profile">Profil</a>
           <a href="/vehicles">Araçlarım</a>
+          {% if current_user.role == 'operator' %}
+            <a href="/operator/stations">İstasyonlarım</a>
+          {% endif %}
           {% if current_user.role == 'admin' %}
             <a href="/admin/users">Hesaplar</a>
             <a href="/reports/dormant-users">Q-10</a>

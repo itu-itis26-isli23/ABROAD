@@ -1,0 +1,90 @@
+<!-- Operator station list and new-station form (FR-11). -->
+{% extends "base.html" %}
+{% block title %}İstasyonlarım · ABROAD{% endblock %}
+{% block body %}
+  <h2>İstasyonlarım · {{ operator.company_name }}</h2>
+  {% include "_messages.html" %}
+
+  {% if error %}
+    <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
+  {% elif stations %}
+    <table>
+      <thead>
+        <tr>
+          <th>İstasyon</th>
+          <th>Şehir</th>
+          <th>İlçe</th>
+          <th>Çalışan / toplam nokta</th>
+          <th>Durum</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in stations %}
+          <tr>
+            <td>{{ row.name }}</td>
+            <td>{{ row.city }}</td>
+            <td>{{ row.district }}</td>
+            <td>{{ row.operational_count }} / {{ row.point_count }}</td>
+            <td>{{ row.status }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Henüz istasyonun yok.</p>
+  {% endif %}
+
+  <h3>Yeni istasyon ekle</h3>
+  <p class="muted">İstasyon ve noktaları tek bir transaction içinde kaydedilir. Biri hatalıysa hiçbiri kaydedilmez, böylece noktasız istasyon oluşmaz.</p>
+  <form method="post" action="/operator/stations" style="flex-direction: column; align-items: stretch;">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+      <label for="name">Ad</label>
+      <input id="name" name="name" maxlength="100" required value="{{ form.get('name', '') }}">
+      <label for="address">Adres</label>
+      <input id="address" name="address" required value="{{ form.get('address', '') }}">
+      <label for="city">Şehir</label>
+      <input id="city" name="city" maxlength="50" required value="{{ form.get('city', '') }}">
+      <label for="district">İlçe</label>
+      <input id="district" name="district" maxlength="50" required value="{{ form.get('district', '') }}">
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+      <label for="latitude">Enlem</label>
+      <input id="latitude" name="latitude" inputmode="decimal" placeholder="41.015137" required value="{{ form.get('latitude', '') }}">
+      <label for="longitude">Boylam</label>
+      <input id="longitude" name="longitude" inputmode="decimal" placeholder="28.979530" required value="{{ form.get('longitude', '') }}">
+      <label for="open_time">Açılış</label>
+      <input id="open_time" name="open_time" type="time" required value="{{ form.get('open_time', '00:00') }}">
+      <label for="close_time">Kapanış</label>
+      <input id="close_time" name="close_time" type="time" required value="{{ form.get('close_time', '23:59') }}">
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Nokta no</th>
+          <th>Soket</th>
+          <th>Güç (kW)</th>
+          <th>Fiyat (TL/kWh)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in point_rows %}
+          {% set chosen = form.get('connector_type_' ~ row, 'CCS2') %}
+          <tr>
+            <td><input name="point_no_{{ row }}" maxlength="10" size="6" placeholder="{{ 'A1' if row == 1 else '' }}" value="{{ form.get('point_no_' ~ row, '') }}"></td>
+            <td>
+              <select name="connector_type_{{ row }}">
+                {% for name in connectors %}
+                  <option value="{{ name }}" {% if name == chosen %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td><input name="power_kw_{{ row }}" inputmode="decimal" size="6" value="{{ form.get('power_kw_' ~ row, '') }}"></td>
+            <td><input name="price_per_kwh_{{ row }}" inputmode="decimal" size="6" value="{{ form.get('price_per_kwh_' ~ row, '') }}"></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted">En az bir nokta doldur. Boş bıraktığın satırlar atlanır.</p>
+    <div><button type="submit">İstasyonu ve noktalarını kaydet</button></div>
+  </form>
+{% endblock %}

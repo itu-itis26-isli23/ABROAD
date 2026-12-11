@@ -1,0 +1,12 @@
+<!-- 403 page for the operator station pages. -->
+{% extends "base.html" %}
+{% block title %}Yetki yok · ABROAD{% endblock %}
+{% block body %}
+  <h2>Bu sayfa için yetkin yok</h2>
+  {% if error %}
+    <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
+  {% else %}
+    <p class="error">Bu sayfayı yalnızca bir şirkete bağlı operatör hesapları açabilir.</p>
+  {% endif %}
+  <p><a href="/profile">Profiline dön</a></p>
+{% endblock %}
