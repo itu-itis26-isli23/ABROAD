@@ -4,15 +4,18 @@ POST /reservations/<id>/start opens an active session and sets the booking to
 in_progress. POST /sessions/<id>/finish stores energy and cost and sets the
 booking to completed. Each action is one transaction. The SQL lives in
 sql/queries/flask_start_session.sql and flask_finish_session.sql.
+Both routes need a signed-in driver and match the booking to g.current_user,
+so a driver cannot start or finish another driver's charging.
 """
 
 from decimal import Decimal, InvalidOperation
 
 import mysql.connector
-from flask import Blueprint, flash, redirect, request, url_for
+from flask import Blueprint, flash, g, redirect, request, url_for
 
-from app.db import get_connection
-from app.reservations import db_message, load_statements, read_int
+from app.auth import driver_required
+from app.db import get_connection, load_statements
+from app.reservations import db_message
 
 charging_sessions_bp = Blueprint("charging_sessions", __name__)
 
@@ -32,16 +35,26 @@ def read_energy(value: str | None) -> Decimal | None:
     return energy.quantize(Decimal("0.001"))
 
 
-@charging_sessions_bp.post("/reservations/<int:reservation_id>/start")
-def start_session(reservation_id: int):
-    """Start charging for a confirmed booking.
+def back_to_list():
+    """Redirect to the page of the reservation list the button was on.
 
-    Input: reservation_id in the URL, user_id in the form.
-    Output: redirect to the driver's list with a message.
+    Input: optional page field in the form.
+    Output: redirect response.
+    """
+    return redirect(url_for("reservations.list_reservations", page=request.form.get("page") or None))
+
+
+@charging_sessions_bp.post("/reservations/<int:reservation_id>/start")
+@driver_required
+def start_session(reservation_id: int):
+    """Start charging for a confirmed booking of the signed-in driver.
+
+    Input: reservation_id in the URL.
+    Output: redirect to the list with a message.
     The booking row is locked first, so two clicks cannot open two sessions.
     """
-    user_id = read_int(request.form.get("user_id"))
-    back = redirect(url_for("reservations.list_reservations", user_id=user_id))
+    user_id = g.current_user["user_id"]
+    back = back_to_list()
     connection = None
     try:
         connection = get_connection()
@@ -80,14 +93,15 @@ def start_session(reservation_id: int):
 
 
 @charging_sessions_bp.post("/sessions/<int:session_id>/finish")
+@driver_required
 def finish_session(session_id: int):
-    """Finish an active session and store its energy and cost.
+    """Finish an active session of the signed-in driver and store its energy and cost.
 
-    Input: session_id in the URL, user_id and energy_kwh in the form.
-    Output: redirect to the driver's list with the cost, or an error message.
+    Input: session_id in the URL, energy_kwh in the form.
+    Output: redirect to the list with the cost, or an error message.
     """
-    user_id = read_int(request.form.get("user_id"))
-    back = redirect(url_for("reservations.list_reservations", user_id=user_id))
+    user_id = g.current_user["user_id"]
+    back = back_to_list()
     energy = read_energy(request.form.get("energy_kwh"))
     if energy is None:
         flash("Çekilen enerjiyi kWh olarak gir, örneğin 12.5.", "error")

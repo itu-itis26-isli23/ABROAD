@@ -3,21 +3,21 @@
 GET /reservations shows the booking form and the reservation list.
 POST /reservations opens a booking with sp_create_reservation.
 POST /reservations/<id>/cancel sets a confirmed booking to cancelled.
-The SQL lives in sql/queries/flask_*reservation*.sql. Login is not built yet,
-so the page asks which driver is acting.
+The SQL lives in sql/queries/flask_*reservation*.sql. Every route needs a
+signed-in driver and acts for g.current_user only; no user id is read from
+the form or the URL.
 """
 
 from datetime import date, datetime, time
-from pathlib import Path
 
 import mysql.connector
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, g, redirect, render_template, request, url_for
 
-from app.db import get_connection
-from scripts.sql_exec import iter_statements
+from app.auth import driver_required
+from app.db import get_connection, load_statements  # noqa: F401  (other modules import it from here)
 
-ROOT = Path(__file__).resolve().parents[1]
-QUERIES = ROOT / "sql" / "queries"
+# Bookings shown on one page of the list.
+PAGE_SIZE = 20
 
 # MESSAGE_TEXT of the SIGNAL lines in sp_create_reservation and
 # sp_assert_reservation_refs, shown to the driver in Turkish.
@@ -38,15 +38,6 @@ SIGNAL_MESSAGES = {
 }
 
 reservations_bp = Blueprint("reservations", __name__)
-
-
-def load_statements(name: str) -> list[str]:
-    """Load the statements of one SQL file in sql/queries.
-
-    Input: file name, for example flask_list_reservations.sql.
-    Output: statement texts in file order, without comments or semicolons.
-    """
-    return iter_statements((QUERIES / name).read_text(encoding="utf-8"))
 
 
 def db_message(exc: mysql.connector.Error) -> str:
@@ -89,35 +80,69 @@ def read_slot(day_text: str, start_text: str, end_text: str) -> tuple[datetime, 
     return datetime.combine(day, start), datetime.combine(day, end)
 
 
-@reservations_bp.get("/reservations")
-def list_reservations():
-    """Show the booking form and the reservations of the chosen driver.
+def read_page(value: str | None) -> int:
+    """Read a page number from the URL.
 
-    Input: optional query parameter user_id. Without it every booking is listed
-    and the form asks for a driver first.
+    Input: the raw page text.
+    Output: the page number, 1 when it is missing or wrong.
+    """
+    return read_int(value) or 1
+
+
+def form_values(source) -> dict:
+    """Collect the booking form values to show them again.
+
+    Input: request.args or request.form.
+    Output: city, point_id, day, start and end as text, with the defaults of an empty form.
+    """
+    return {
+        "city": (source.get("city") or "").strip(),
+        "point_id": read_int(source.get("point_id")),
+        "day": source.get("day") or date.today().isoformat(),
+        "start": source.get("start") or "10:00",
+        "end": source.get("end") or "11:00",
+    }
+
+
+@reservations_bp.get("/reservations")
+@driver_required
+def list_reservations():
+    """Show the booking form and one page of the signed-in driver's reservations.
+
+    Input: optional query parameters city, point_id, day, start and end (the
+    form values, also sent back after a refused booking) and page.
     Output: rendered reservations page, or the same page with a database error.
     """
-    user_id = read_int(request.args.get("user_id"))
-    users, vehicles, points, rows = [], [], [], []
+    user_id = g.current_user["user_id"]
+    form = form_values(request.args)
+    page = read_page(request.args.get("page"))
+    cities, vehicles, points, rows = [], [], [], []
+    total = 0
     error = None
     connection = None
     try:
         connection = get_connection()
         cursor = connection.cursor(dictionary=True)
         try:
-            users_sql, vehicles_sql, points_sql = load_statements(
+            cities_sql, vehicles_sql, points_sql, point_city_sql = load_statements(
                 "flask_reservation_options.sql"
             )
-            cursor.execute(users_sql)
-            users = cursor.fetchall()
-            if user_id is not None:
-                cursor.execute(vehicles_sql, (user_id,))
-                vehicles = cursor.fetchall()
-                cursor.execute(points_sql)
+            cursor.execute(cities_sql)
+            cities = [row["city"] for row in cursor.fetchall()]
+            cursor.execute(vehicles_sql, (user_id,))
+            vehicles = cursor.fetchall()
+            if form["point_id"] is not None and not form["city"]:
+                # A point chosen in Q-01 opens the form on its city.
+                cursor.execute(point_city_sql, (form["point_id"],))
+                found = cursor.fetchone()
+                form["city"] = found["city"] if found else ""
+            if form["city"]:
+                cursor.execute(points_sql, (form["city"],))
                 points = cursor.fetchall()
-            (list_sql,) = load_statements("flask_list_reservations.sql")
-            # user_id is sent twice: once for IS NULL, once for the comparison.
-            cursor.execute(list_sql, (user_id, user_id))
+            list_sql, count_sql = load_statements("flask_list_reservations.sql")
+            cursor.execute(count_sql, (user_id,))
+            total = cursor.fetchone()["total"]
+            cursor.execute(list_sql, (user_id, PAGE_SIZE, (page - 1) * PAGE_SIZE))
             rows = cursor.fetchall()
         finally:
             cursor.close()
@@ -129,31 +154,40 @@ def list_reservations():
 
     return render_template(
         "reservations.html",
-        user_id=user_id,
-        users=users,
+        form=form,
+        cities=cities,
         vehicles=vehicles,
         points=points,
         rows=rows,
-        today=date.today().isoformat(),
+        page=page,
+        pages=max(1, -(-total // PAGE_SIZE)),
+        total=total,
         error=error,
     )
 
 
 @reservations_bp.post("/reservations")
+@driver_required
 def create_reservation():
-    """Open a confirmed booking.
+    """Open a confirmed booking for the signed-in driver.
 
-    Input: form fields user_id, vehicle_id, point_id, day, start and end.
-    Output: redirect to the driver's list with a success or error message.
+    Input: form fields vehicle_id, point_id, day, start and end (city only
+    keeps the point list).
+    Output: redirect to the list with a success message, or back to the form
+    with the entered values and an error message.
     The CALL runs in one transaction. A SIGNAL from the procedure or the
-    trigger rolls it back.
+    trigger rolls it back. The procedure also checks that the vehicle belongs
+    to the driver.
     """
-    user_id = read_int(request.form.get("user_id"))
+    user_id = g.current_user["user_id"]
     vehicle_id = read_int(request.form.get("vehicle_id"))
     point_id = read_int(request.form.get("point_id"))
-    back = redirect(url_for("reservations.list_reservations", user_id=user_id))
-    if user_id is None or vehicle_id is None or point_id is None:
-        flash("Kullanıcı, araç ve şarj noktası seç.", "error")
+    # After an error the form opens again with what the driver entered.
+    back = redirect(url_for("reservations.list_reservations", **{
+        key: value for key, value in form_values(request.form).items() if value
+    }))
+    if vehicle_id is None or point_id is None:
+        flash("Araç ve şarj noktası seç.", "error")
         return back
     try:
         start, end = read_slot(
@@ -190,20 +224,23 @@ def create_reservation():
         if connection is not None and connection.is_connected():
             connection.rollback()
         flash(db_message(exc), "error")
+        return back
     finally:
         if connection is not None:
             connection.close()
-    return back
+    return redirect(url_for("reservations.list_reservations"))
 
 
 @reservations_bp.post("/reservations/<int:reservation_id>/cancel")
+@driver_required
 def cancel_reservation(reservation_id: int):
-    """Cancel a confirmed booking of the driver before its slot starts.
+    """Cancel a confirmed booking of the signed-in driver before its slot starts.
 
-    Input: reservation_id in the URL, user_id in the form.
-    Output: redirect to the driver's list. The row stays with status cancelled.
+    Input: reservation_id in the URL.
+    Output: redirect to the list. The row stays with status cancelled. A booking
+    of another driver is not changed, because the UPDATE matches user_id.
     """
-    user_id = read_int(request.form.get("user_id"))
+    user_id = g.current_user["user_id"]
     connection = None
     try:
         connection = get_connection()
@@ -229,4 +266,4 @@ def cancel_reservation(reservation_id: int):
     finally:
         if connection is not None:
             connection.close()
-    return redirect(url_for("reservations.list_reservations", user_id=user_id))
+    return redirect(url_for("reservations.list_reservations", page=request.form.get("page") or None))

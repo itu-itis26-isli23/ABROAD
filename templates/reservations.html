@@ -2,19 +2,6 @@
 {% extends "base.html" %}
 {% block title %}Rezervasyonlar · ABROAD{% endblock %}
 {% block body %}
-  <form method="get" action="/reservations">
-    <label for="user_id">Kullanıcı</label>
-    <select id="user_id" name="user_id" onchange="this.form.submit()">
-      <option value="">Tümü</option>
-      {% for user in users %}
-        <option value="{{ user.user_id }}" {% if user.user_id == user_id %}selected{% endif %}>
-          {{ user.first_name }} {{ user.last_name }}
-        </option>
-      {% endfor %}
-    </select>
-    <button type="submit">Göster</button>
-  </form>
-
   {% for category, text in get_flashed_messages(with_categories=true) %}
     {% if category == 'error' %}
       <p class="error">{{ text }}</p>
@@ -26,8 +13,7 @@
   {% if error %}
     <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
   {% else %}
-    {% if user_id %}
-      {% if vehicles %}
+    {% if vehicles %}
         <div class="split-layout">
           <div class="hero-col">
             <h2>Şarj Slotu Ayırt</h2>
@@ -59,8 +45,23 @@
 
           <div class="panel">
             <h3 style="margin-top: 0;">Yeni rezervasyon</h3>
+            {# Choosing a city reloads the page with the points of that city only. #}
+            <form method="get" action="/reservations" class="field" style="gap: 6px;">
+              <label for="city">Şehir</label>
+              <select id="city" name="city" onchange="this.form.submit()">
+                <option value="">Şehir seç</option>
+                {% for city in cities %}
+                  <option value="{{ city }}" {% if city == form.city %}selected{% endif %}>{{ city }}</option>
+                {% endfor %}
+              </select>
+              <input type="hidden" name="day" value="{{ form.day }}">
+              <input type="hidden" name="start" value="{{ form.start }}">
+              <input type="hidden" name="end" value="{{ form.end }}">
+              <noscript><button type="submit">Noktaları göster</button></noscript>
+            </form>
+            {% if form.city %}
             <form method="post" action="/reservations">
-              <input type="hidden" name="user_id" value="{{ user_id }}">
+              <input type="hidden" name="city" value="{{ form.city }}">
               <div class="field">
                 <label for="vehicle_id">Araç</label>
                 <select id="vehicle_id" name="vehicle_id">
@@ -74,48 +75,51 @@
               <div class="field">
                 <label for="point_id">Nokta</label>
                 <select id="point_id" name="point_id">
-                  {% for point in points %}
-                    <option value="{{ point.point_id }}">
-                      {{ point.city }} · {{ point.station_name }} {{ point.point_no }} · {{ point.connector_type }}
-                      · {{ point.power_kw }} kW · {{ point.price_per_kwh }} TL/kWh
-                      · {{ point.open_time }}–{{ point.close_time }}
-                    </option>
+                  {% for district, group in points|groupby("district") %}
+                    <optgroup label="{{ district }}">
+                      {% for point in group %}
+                        <option value="{{ point.point_id }}" {% if point.point_id == form.point_id %}selected{% endif %}>
+                          {{ point.station_name }} {{ point.point_no }} · {{ point.connector_type }}
+                          · {{ point.power_kw }} kW · {{ point.price_per_kwh }} TL/kWh · {{ point.opens }}–{{ point.closes }}
+                        </option>
+                      {% endfor %}
+                    </optgroup>
                   {% endfor %}
                 </select>
               </div>
               <div class="field-row-3">
                 <div class="field">
                   <label for="day">Tarih</label>
-                  <input id="day" name="day" type="date" value="{{ today }}">
+                  <input id="day" name="day" type="date" value="{{ form.day }}">
                 </div>
                 <div class="field">
                   <label for="start">Başlangıç</label>
-                  <input id="start" name="start" type="time" value="10:00">
+                  <input id="start" name="start" type="time" value="{{ form.start }}">
                 </div>
                 <div class="field">
                   <label for="end">Bitiş</label>
-                  <input id="end" name="end" type="time" value="11:00">
+                  <input id="end" name="end" type="time" value="{{ form.end }}">
                 </div>
               </div>
               <button type="submit" class="cta-full">Rezervasyon aç</button>
             </form>
+            {% else %}
+              <p class="muted">Noktaları görmek için şehir seç. Boş noktaları <a href="/points/available">Boş noktalar</a> sayfasında da arayabilirsin.</p>
+            {% endif %}
             <p class="panel-footer">Çakışma, soket uyumu ve çalışma saatleri veritabanında denetlenir. Uymayan istek reddedilir.</p>
           </div>
         </div>
-      {% else %}
-        <p class="muted">Bu kullanıcının kayıtlı aracı yok.</p>
-      {% endif %}
     {% else %}
-      <p class="muted">Rezervasyon açmak için önce kullanıcı seç.</p>
+      <p class="muted">Rezervasyon açmak için önce <a href="/vehicles">Araçlarım</a> sayfasından bir araç ekle.</p>
     {% endif %}
 
     <h2>Rezervasyonlar</h2>
     {% if rows %}
+      <p class="muted">{{ total }} rezervasyon · sayfa {{ page }} / {{ pages }}</p>
       <table>
         <thead>
           <tr>
             <th>#</th>
-            <th>Kullanıcı</th>
             <th>Plaka</th>
             <th>İstasyon</th>
             <th>Saat</th>
@@ -127,7 +131,6 @@
           {% for row in rows %}
             <tr>
               <td>{{ row.reservation_id }}</td>
-              <td>{{ row.user_name }}</td>
               <td>{{ row.plate }}</td>
               <td>{{ row.station_name }} {{ row.point_no }}</td>
               <td>{{ row.start_time.strftime('%d.%m.%Y %H:%M') }}–{{ row.end_time.strftime('%H:%M') }}</td>
@@ -135,18 +138,18 @@
               <td>
                 {% if row.status == 'confirmed' %}
                   <form method="post" action="/reservations/{{ row.reservation_id }}/start" style="margin: 0 0 4px;">
-                    <input type="hidden" name="user_id" value="{{ row.user_id }}">
+                    <input type="hidden" name="page" value="{{ page }}">
                     <button type="submit">Şarjı başlat</button>
                   </form>
                   {% if row.can_cancel %}
                     <form method="post" action="/reservations/{{ row.reservation_id }}/cancel" style="margin: 0;">
-                      <input type="hidden" name="user_id" value="{{ row.user_id }}">
+                      <input type="hidden" name="page" value="{{ page }}">
                       <button type="submit">İptal et</button>
                     </form>
                   {% endif %}
                 {% elif row.session_status == 'active' %}
                   <form method="post" action="/sessions/{{ row.session_id }}/finish" style="margin: 0;">
-                    <input type="hidden" name="user_id" value="{{ row.user_id }}">
+                    <input type="hidden" name="page" value="{{ page }}">
                     <input name="energy_kwh" inputmode="decimal" placeholder="kWh" size="6" style="font: inherit; padding: 6px 8px;">
                     <button type="submit">Şarjı bitir</button>
                   </form>
@@ -158,6 +161,7 @@
           {% endfor %}
         </tbody>
       </table>
+      {% include "_pager.html" %}
     {% else %}
       <p>Rezervasyon yok.</p>
     {% endif %}
