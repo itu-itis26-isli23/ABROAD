@@ -16,6 +16,7 @@
   {% if error %}
     <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
   {% elif rows %}
+    <p class="muted">{{ total }} aktif istasyon · sayfa {{ page }} / {{ pages }}</p>
     <table>
       <thead>
         <tr>
@@ -40,6 +41,7 @@
         {% endfor %}
       </tbody>
     </table>
+    {% include "_pager.html" %}
   {% else %}
     <p>Aktif istasyon yok.</p>
   {% endif %}
