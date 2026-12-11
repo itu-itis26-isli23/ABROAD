@@ -433,6 +433,43 @@ class StationPageTests(unittest.TestCase):
             )
         self.assertEqual(before, self.query(sql, (point_id,)))
 
+    def test_hours_change_keeps_upcoming_bookings_inside(self) -> None:
+        """Hours that would leave a booking outside are refused; other hours are saved.
+
+        Input: two hour changes as operator 1.
+        Output: assertions on the message and the stored hours.
+        """
+        booked, opens, closes = self.first(
+            "SELECT s.station_id, DATE_FORMAT(r.end_time, '%H:%i'), "
+            "IF(s.close_time = '23:59:59', '23:59', TIME_FORMAT(s.close_time, '%H:%i')) "
+            "FROM Reservation AS r JOIN ChargingPoint AS p ON p.point_id = r.point_id "
+            "JOIN ChargingStation AS s ON s.station_id = p.station_id "
+            "WHERE s.operator_id = 1 AND r.status IN ('confirmed', 'in_progress') AND r.end_time > NOW() "
+            "AND TIME(r.end_time) < s.close_time - INTERVAL 1 MINUTE ORDER BY r.start_time"
+        )
+        free = self.first(
+            "SELECT s.station_id FROM ChargingStation AS s WHERE s.operator_id = 1 "
+            "AND NOT EXISTS (SELECT 1 FROM Reservation AS r JOIN ChargingPoint AS p ON p.point_id = r.point_id "
+            "  WHERE p.station_id = s.station_id AND r.status IN ('confirmed', 'in_progress') "
+            "  AND r.end_time > NOW()) ORDER BY s.station_id"
+        )[0]
+        sql = "SELECT CAST(open_time AS CHAR), CAST(close_time AS CHAR) FROM ChargingStation WHERE station_id = %s"
+        self.login(self.operator_email(1))
+
+        before = self.query(sql, (booked,))
+        html = self.post(f"/operator/stations/{booked}/hours", {"open_time": opens, "close_time": closes})
+        self.assertIn("yaklaşan rezervasyon yeni saatlerin dışında", html)
+        self.assertEqual(self.query(sql, (booked,)), before)
+
+        original = self.query(sql, (free,))[0]
+        self.post(f"/operator/stations/{free}/hours", {"open_time": "09:00", "close_time": "21:00"})
+        self.assertEqual(self.query(sql, (free,)), [("09:00:00", "21:00:00")])
+        self.post(
+            f"/operator/stations/{free}/hours",
+            {"open_time": original[0][:5], "close_time": original[1][:5]},
+        )
+        self.assertEqual(self.query(sql, (free,)), [original])
+
 
 if __name__ == "__main__":
     unittest.main()

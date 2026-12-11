@@ -5,6 +5,7 @@ Pages:
   POST /operator/stations                         create a station together with its first points
   GET  /operator/stations/<id>                    one station with its points
   POST /operator/stations/<id>/status             change the station status
+  POST /operator/stations/<id>/hours              change the opening hours
   POST /operator/stations/<id>/points             add a point
   POST /operator/stations/<id>/points/<pid>       change the price and status of a point
   POST /operator/stations/<id>/points/<pid>/delete  delete a point, never the last one
@@ -139,6 +140,27 @@ def read_point(form, prefix: str) -> tuple[dict | None, list[str]]:
     return point, errors
 
 
+def read_hours(form) -> tuple[time | None, time | None, list[str]]:
+    """Read the opening hours from the open_time and close_time fields.
+
+    Input: a form with HH:MM values.
+    Output: (open time, close time, error texts). 23:59 becomes 23:59:59, the
+    schema default for a station that is open until midnight.
+    """
+    try:
+        open_time = time.fromisoformat(form.get("open_time") or "")
+        close_time = time.fromisoformat(form.get("close_time") or "")
+    except ValueError:
+        return None, None, ["Açılış ve kapanış saatlerini seç."]
+    if close_time == time(23, 59):
+        # The form has minutes only. 23:59 means open until midnight, like the schema default.
+        close_time = time(23, 59, 59)
+    if open_time >= close_time:
+        # chk_station_hours has the same rule.
+        return None, None, ["Açılış saati kapanıştan önce olmalı. Gece yarısını geçen saatler desteklenmiyor."]
+    return open_time, close_time, []
+
+
 def read_station_form(form) -> tuple[dict, list[dict], list[str]]:
     """Read and check the new-station form.
 
@@ -168,19 +190,8 @@ def read_station_form(form) -> tuple[dict, list[dict], list[str]]:
     station["latitude"] = latitude.quantize(six) if latitude is not None else None
     station["longitude"] = longitude.quantize(six) if longitude is not None else None
 
-    try:
-        open_time = time.fromisoformat(form.get("open_time") or "")
-        close_time = time.fromisoformat(form.get("close_time") or "")
-    except ValueError:
-        open_time = close_time = None
-        errors.append("Açılış ve kapanış saatlerini seç.")
-    if close_time == time(23, 59):
-        # The form has minutes only. 23:59 means open until midnight, like the schema default.
-        close_time = time(23, 59, 59)
-    if open_time is not None and close_time is not None and open_time >= close_time:
-        errors.append("Açılış saati kapanıştan önce olmalı. Gece yarısını geçen saatler desteklenmiyor.")
-    station["open_time"] = open_time
-    station["close_time"] = close_time
+    station["open_time"], station["close_time"], hour_errors = read_hours(form)
+    errors.extend(hour_errors)
 
     points = []
     seen = set()
@@ -463,6 +474,61 @@ def update_station_status(station_id: int):
             "alınmaz ama mevcut rezervasyonların sürücülerine haber verilmeli.",
             "error",
         )
+    return station_page(station_id)
+
+
+@operator_stations_bp.post("/operator/stations/<int:station_id>/hours")
+@operator_required
+def update_station_hours(station_id: int):
+    """Change the opening hours of one station.
+
+    Input: station_id in the URL; open_time and close_time (HH:MM) in the form.
+    Output: redirect to the station page. The change is refused while an
+    upcoming booking would fall outside the new hours, because every booking
+    must lie inside the opening hours (trg_reservation_bi).
+    """
+    open_time, close_time, errors = read_hours(request.form)
+    if errors:
+        for text in errors:
+            flash(text, "error")
+        return station_page(station_id)
+    statements = load_statements(POINT_SQL)
+    operator_id = g.operator["operator_id"]
+    connection = None
+    try:
+        connection = get_connection()
+        cursor = connection.cursor(dictionary=True)
+        try:
+            connection.start_transaction()
+            # sp_create_reservation locks the point first, so a booking made now waits here.
+            cursor.execute(statements[2], (station_id, operator_id))
+            if not cursor.fetchall():
+                # Every station keeps at least one point, so no row means not this operator's station.
+                connection.rollback()
+                return station_not_found()
+            cursor.execute(statements[8], (station_id, open_time, close_time))
+            outside = cursor.fetchone()["outside"]
+            if outside:
+                connection.rollback()
+                flash(
+                    f"{outside} yaklaşan rezervasyon yeni saatlerin dışında kalıyor, saatler değişmedi. "
+                    "Bu rezervasyonlar bitince veya iptal edilince tekrar dene.",
+                    "error",
+                )
+                return station_page(station_id)
+            cursor.execute(statements[9], (open_time, close_time, station_id, operator_id))
+            connection.commit()
+        finally:
+            cursor.close()
+    except mysql.connector.Error as exc:
+        if connection is not None and connection.is_connected():
+            connection.rollback()
+        flash(db_error_text(exc), "error")
+        return station_page(station_id)
+    finally:
+        if connection is not None:
+            connection.close()
+    flash(f"Açılış saatleri {open_time:%H:%M}–{close_time:%H:%M} yapıldı.", "ok")
     return station_page(station_id)
 
 
