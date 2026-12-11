@@ -1,12 +1,16 @@
-"""Create the ABROAD database, load the schema, routines, and sample seed.
+"""Create the ABROAD database, load the schema, routines, and a seed.
 
 Reads connection settings from .env in the repository root. The script drops
 the ten project tables and recreates them. It does not touch other databases.
+The default seed is the small validated set in sql/seed (tests depend on it);
+`--seed large` loads the public-data set in sql/seed_large.
 """
 
 from __future__ import annotations
 
+import argparse
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,12 +37,16 @@ def connect(settings: dict[str, str]):
     )
 
 
-def main() -> None:
+SEED_DIRS = {"small": "seed", "large": "seed_large"}
+
+
+def main(seed: str = "small") -> None:
     """Rebuild the abroad database from the SQL files.
 
-    Input: none. Uses .env and the sql directory.
-    Output: none. Prints the table count when the load finishes.
+    Input: seed name, 'small' (sql/seed) or 'large' (sql/seed_large). Uses .env.
+    Output: none. Prints the table count and load time when the load finishes.
     """
+    started = time.perf_counter()
     settings = load_env(ROOT / ".env")
     database = settings.get("MYSQL_DATABASE", "abroad")
     connection = connect(settings)
@@ -61,7 +69,7 @@ def main() -> None:
             load_sql_file(connection, path, routine=True)
         for path in sorted((sql_root / "triggers").glob("*.sql")):
             load_sql_file(connection, path, routine=True)
-        for path in sorted((sql_root / "seed").glob("*.sql")):
+        for path in sorted((sql_root / SEED_DIRS[seed]).glob("*.sql")):
             load_sql_file(connection, path)
 
         cursor = connection.cursor()
@@ -74,8 +82,12 @@ def main() -> None:
         cursor.close()
     finally:
         connection.close()
-    print(f"Loaded database {database} with {count} tables.")
+    print(f"Loaded database {database} with {count} tables "
+          f"({seed} seed, {time.perf_counter() - started:.1f} s).")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Rebuild the abroad database.")
+    parser.add_argument("--seed", choices=sorted(SEED_DIRS), default="small",
+                        help="small = validated demo rows (default); large = public-data set")
+    main(parser.parse_args().seed)
