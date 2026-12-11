@@ -1,19 +1,49 @@
 <!-- Links, user picker and messages shared by the payment pages. -->
 <style>
-  .pay-nav { display: flex; gap: 14px; flex-wrap: wrap; margin: 4px 0 12px; }
-  .pay-nav a { color: #0b5cad; text-decoration: none; }
-  .pay-nav a.on { font-weight: 600; text-decoration: underline; }
-  .msg { padding: 10px 12px; margin: 8px 0; border: 1px solid; }
-  .msg.ok { background: #eef7ef; border-color: #9cc9a3; }
-  .msg.error { background: #fff4f0; border-color: #e0b0a4; }
-  .card { background: #fff; border: 1px solid #ddd; padding: 12px 14px; margin: 12px 0; }
-  .card h2 { font-size: 17px; margin: 0 0 8px; }
+  .pay-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
+  .pay-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .pay-nav a:hover { color: var(--text); border-color: var(--border-strong); text-decoration: none; }
+  .pay-nav a.on {
+    color: var(--accent);
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+  .msg { padding: 12px 14px; margin: 10px 0; border: 1px solid; border-radius: 10px; font-size: 14px; }
+  .msg.ok { background: var(--accent-soft); border-color: var(--accent-border); color: #a7f3d0; }
+  .msg.error { background: var(--danger-soft); border-color: var(--danger-border); color: #fecaca; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin: 16px 0;
+  }
+  .card h2 { font-size: 17px; margin: 0 0 10px; }
   .inline { display: inline; margin: 0; }
-  .muted { color: #666; font-size: 14px; }
-  input[type=text], input[type=number] { font: inherit; padding: 6px 8px; }
-  .tag { font-size: 12px; padding: 1px 6px; border-radius: 3px; background: #e8eef6; }
-  .tag.completed { background: #e3f3e5; } .tag.failed { background: #fbe3de; }
-  .tag.refunded { background: #eee7f7; } .tag.pending { background: #fff3d6; }
+  .tag {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    display: inline-block;
+  }
+  .tag.completed { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+  .tag.failed { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+  .tag.refunded { background: rgba(168, 85, 247, 0.15); border-color: rgba(168, 85, 247, 0.4); color: #d8b4fe; }
+  .tag.pending { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
 </style>
 <nav class="pay-nav">
   <a href="{{ url_for('payments.list_methods') }}" {% if active == 'methods' %}class="on"{% endif %}>Ödeme yöntemleri ve cüzdan</a>

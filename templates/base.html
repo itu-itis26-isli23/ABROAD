@@ -6,62 +6,425 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}ABROAD{% endblock %}</title>
   <style>
-    body { margin: 0; font-family: "Segoe UI", sans-serif; color: #1c1c1c; background: #f6f7f4; }
-    header, main { width: min(960px, calc(100% - 32px)); margin: 0 auto; }
-    header { padding: 24px 0 8px; }
-    h1 { font-size: 24px; margin: 0 0 8px; }
-    p { line-height: 1.45; }
-    table { width: 100%; border-collapse: collapse; background: #fff; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #ddd; }
-    form { display: flex; gap: 8px; align-items: center; margin: 16px 0; }
-    select, button, input { font: inherit; padding: 6px 8px; }
-    .error { background: #fff4f0; border: 1px solid #e0b0a4; padding: 12px; }
-    .ok { background: #eef8f0; border: 1px solid #a9d5b6; padding: 12px; }
-    .muted { color: #666; font-size: 14px; }
-    .stack { flex-direction: column; align-items: flex-start; max-width: 360px; }
-    .stack input { width: 100%; box-sizing: border-box; }
-    .inline { display: inline-flex; margin: 0 4px 4px 0; }
-    .site-nav { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 8px 0 4px; font-size: 15px; }
-    .site-nav a { color: #0b5cad; text-decoration: none; }
-    .site-nav .account { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+    :root {
+      color-scheme: dark;
+      --bg: #0a0a0b;
+      --surface: #131316;
+      --surface-2: #1a1a1f;
+      --input-bg: #0e0e11;
+      --border: #24242a;
+      --border-strong: #32323b;
+      --text: #f4f4f6;
+      --muted: #93939e;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-border: rgba(16, 185, 129, 0.35);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.13);
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --cta: #e6e6e9;
+      --cta-hover: #ffffff;
+      --cta-text: #0a0a0b;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 10, 11, 0.92);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner, main {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+    .header-inner { padding: 14px 0 12px; }
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+    header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--text);
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.65);
+      display: inline-block;
+    }
+    .brand-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    main { padding: 28px 0 56px; }
+    h2 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+    h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 22px 0 10px;
+      color: var(--text);
+    }
+    p { line-height: 1.55; margin: 0 0 14px; }
+    .site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin: 12px 0 0;
+      font-size: 13.5px;
+    }
+    .site-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .site-nav a:hover {
+      color: var(--text);
+      background: var(--surface-2);
+      text-decoration: none;
+    }
+    .site-nav a.active {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      font-weight: 500;
+    }
+    .site-nav .account {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .site-nav .user-pill {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
     .site-nav .account form { margin: 0; }
-    .site-nav .account button { padding: 2px 8px; }
+    .site-nav .account button {
+      padding: 5px 11px;
+      font-size: 13px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .site-nav .account button:hover {
+      background: #26262e;
+      color: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 14px 0 22px;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: #17171b;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 14px 0 18px;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #d4d4dc;
+    }
+    input, select, textarea, button {
+      font: inherit;
+      font-size: 14px;
+      border-radius: 8px;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    input, select, textarea {
+      padding: 8px 11px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      min-height: 38px;
+    }
+    input::placeholder, textarea::placeholder { color: #6e6e7a; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+    textarea { width: 100%; min-height: 88px; resize: vertical; }
+    button {
+      padding: 8px 15px;
+      min-height: 38px;
+      background: var(--cta);
+      color: var(--cta-text);
+      font-weight: 600;
+      border: 1px solid var(--cta);
+      cursor: pointer;
+    }
+    button:hover { background: var(--cta-hover); border-color: var(--cta-hover); }
+    td form { margin: 0; gap: 6px; }
+    td button {
+      padding: 5px 10px;
+      min-height: 32px;
+      font-size: 13px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    td button:hover { background: #26262e; border-color: #464654; }
+    td input, td select { min-height: 32px; padding: 5px 8px; font-size: 13px; }
+    .error {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #fecaca;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    .ok {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #a7f3d0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    .muted { color: var(--muted); font-size: 13.5px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #e4e4e7;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    pre.code-block, details pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      overflow: auto;
+      color: #d4d4dc;
+      font-size: 13px;
+    }
+    details {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    details summary { cursor: pointer; font-weight: 500; color: #d4d4dc; }
+    .inline { display: inline-flex; margin: 0 4px 4px 0; }
+    .stack {
+      flex-direction: column;
+      align-items: stretch;
+      max-width: 440px;
+      gap: 10px;
+    }
+    .stack input, .stack select, .stack textarea { width: 100%; }
+    /* Signature split two-column layout matching the dark booking UI reference */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 36px;
+      align-items: start;
+      margin: 12px 0 28px;
+    }
+    .hero-col h2 {
+      font-size: 32px;
+      line-height: 1.15;
+      margin: 0 0 10px;
+    }
+    .hero-col .hero-lead {
+      color: var(--muted);
+      font-size: 15px;
+      margin: 0 0 22px;
+      max-width: 44ch;
+    }
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .feature-card {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 18px;
+    }
+    .feature-check {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .feature-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 2px;
+    }
+    .feature-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 26px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+    .panel form {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+      margin: 0;
+      max-width: none;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .field-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .panel input, .panel select, .panel textarea { width: 100%; }
+    .panel button[type="submit"], .cta-full {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 4px;
+      font-size: 14.5px;
+    }
+    .panel-footer {
+      margin: 16px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    @media (max-width: 840px) {
+      .split-layout { grid-template-columns: 1fr; gap: 24px; }
+      .field-row, .field-row-3 { grid-template-columns: 1fr; }
+      .header-inner, main { width: min(1120px, calc(100% - 28px)); }
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>ABROAD</h1>
-    <p>Şarj istasyonu rezervasyon sistemi. Bu sayfa ham SQL çalıştırır.</p>
-    <nav class="site-nav" aria-label="Ana menü">
-      <a href="/stations">İstasyonlar</a>
-      <a href="/stations/search">Arama</a>
-      <a href="/points/available">Boş noktalar</a>
-      <a href="/reservations">Rezervasyonlar</a>
-      <a href="/payment-methods">Ödeme</a>
-      <a href="/reports/utilization">Raporlar</a>
-      <a href="/reports/top-stations">Q-07</a>
-      <span class="account">
-        {% if current_user %}
-          <span>{{ current_user.first_name }} · {{ role_labels[current_user.role] }}</span>
-          <a href="/profile">Profil</a>
-          <a href="/vehicles">Araçlarım</a>
-          {% if current_user.role == 'operator' %}
-            <a href="/operator/stations">İstasyonlarım</a>
-            <a href="/operator/profile">Şirket profili</a>
-            <a href="/operator/dashboard">Q-08</a>
+    <div class="header-inner">
+      <div class="brand-row">
+        <h1><span class="brand-dot" aria-hidden="true"></span>ABROAD</h1>
+        <p class="brand-sub">Şarj istasyonu rezervasyon sistemi · Ham SQL</p>
+      </div>
+      <nav class="site-nav" aria-label="Ana menü">
+        <a href="/stations" class="{% if request.path in ('/', '/stations') %}active{% endif %}">İstasyonlar</a>
+        <a href="/stations/search" class="{% if request.path.startswith('/stations/search') %}active{% endif %}">Arama</a>
+        <a href="/points/available" class="{% if request.path.startswith('/points/available') %}active{% endif %}">Boş noktalar</a>
+        <a href="/reservations" class="{% if request.path.startswith('/reservations') %}active{% endif %}">Rezervasyonlar</a>
+        <a href="/payment-methods" class="{% if request.path.startswith('/payment') or request.path.startswith('/payments') %}active{% endif %}">Ödeme</a>
+        <a href="/reports/utilization" class="{% if request.path.startswith('/reports/') and request.path not in ('/reports/top-stations', '/reports/dormant-users') %}active{% endif %}">Raporlar</a>
+        <a href="/reports/top-stations" class="{% if request.path == '/reports/top-stations' %}active{% endif %}">Q-07</a>
+        <span class="account">
+          {% if current_user %}
+            <span class="user-pill">{{ current_user.first_name }} · {{ role_labels[current_user.role] }}</span>
+            <a href="/profile" class="{% if request.path.startswith('/profile') %}active{% endif %}">Profil</a>
+            <a href="/vehicles" class="{% if request.path.startswith('/vehicles') %}active{% endif %}">Araçlarım</a>
+            {% if current_user.role == 'operator' %}
+              <a href="/operator/stations" class="{% if request.path.startswith('/operator/stations') %}active{% endif %}">İstasyonlarım</a>
+              <a href="/operator/profile" class="{% if request.path.startswith('/operator/profile') %}active{% endif %}">Şirket profili</a>
+              <a href="/operator/dashboard" class="{% if request.path == '/operator/dashboard' %}active{% endif %}">Q-08</a>
+            {% endif %}
+            <a href="/reviews" class="{% if request.path == '/reviews' %}active{% endif %}">Yorumlarım</a>
+            {% if current_user.role == 'admin' %}
+              <a href="/admin/users" class="{% if request.path.startswith('/admin') %}active{% endif %}">Hesaplar</a>
+              <a href="/reports/dormant-users" class="{% if request.path == '/reports/dormant-users' %}active{% endif %}">Q-10</a>
+            {% endif %}
+            <form method="post" action="/logout"><button type="submit">Çıkış</button></form>
+          {% else %}
+            <a href="/login" class="{% if request.path == '/login' %}active{% endif %}">Giriş</a>
+            <a href="/register" class="{% if request.path == '/register' %}active{% endif %}">Kayıt ol</a>
           {% endif %}
-          <a href="/reviews">Yorumlarım</a>
-          {% if current_user.role == 'admin' %}
-            <a href="/admin/users">Hesaplar</a>
-            <a href="/reports/dormant-users">Q-10</a>
-          {% endif %}
-          <form method="post" action="/logout"><button type="submit">Çıkış</button></form>
-        {% else %}
-          <a href="/login">Giriş</a>
-          <a href="/register">Kayıt ol</a>
-        {% endif %}
-      </span>
-    </nav>
+        </span>
+      </nav>
+    </div>
   </header>
   <main>
     {% block body %}{% endblock %}

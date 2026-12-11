@@ -2,22 +2,73 @@
 {% extends "base.html" %}
 {% block title %}Kayıt · ABROAD{% endblock %}
 {% block body %}
-  <h2>Kayıt ol</h2>
-  {% include "_messages.html" %}
-  <form method="post" action="/register" class="stack">
-    <label for="first_name">Ad</label>
-    <input id="first_name" name="first_name" value="{{ form.get('first_name', '') }}" maxlength="50" required>
-    <label for="last_name">Soyad</label>
-    <input id="last_name" name="last_name" value="{{ form.get('last_name', '') }}" maxlength="50" required>
-    <label for="email">E-posta</label>
-    <input id="email" name="email" type="email" value="{{ form.get('email', '') }}" maxlength="100" required>
-    <label for="phone">Telefon (isteğe bağlı)</label>
-    <input id="phone" name="phone" value="{{ form.get('phone', '') }}" placeholder="+905551234567">
-    <label for="password">Şifre (en az 8 karakter)</label>
-    <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
-    <label for="password2">Şifre tekrar</label>
-    <input id="password2" name="password2" type="password" minlength="8" required autocomplete="new-password">
-    <button type="submit">Hesap aç</button>
-  </form>
-  <p>Hesabın var mı? <a href="/login">Giriş yap</a>.</p>
+  <div class="split-layout">
+    <div class="hero-col">
+      <h2>Sürücü Hesabı Oluştur</h2>
+      <p class="hero-lead">Elektrikli aracını kaydet, sana uygun şarj soketlerini bul ve tüm oturumlarını tek ekrandan yönet.</p>
+      <div class="feature-list">
+        <div class="feature-card">
+          <span class="feature-check" aria-hidden="true">✓</span>
+          <div>
+            <p class="feature-title">Saniyeler İçinde Başlangıç</p>
+            <p class="feature-desc">E-postan benzersiz doğrulamadan geçer; kayıttan hemen sonra profilin açılır.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <span class="feature-check" aria-hidden="true">✓</span>
+          <div>
+            <p class="feature-title">Soket Uyumlu İstasyon Arama</p>
+            <p class="feature-desc">CCS2, Type2 ve CHAdeMO soketlerine göre boş şarj noktalarını filtrele.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <span class="feature-check" aria-hidden="true">✓</span>
+          <div>
+            <p class="feature-title">Şeffaf Tüketim ve Faturalar</p>
+            <p class="feature-desc">Tamamlanan her şarj oturumu için kWh ve tutar detayı otomatik hesaplanır.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      {% include "_messages.html" %}
+      <form method="post" action="/register">
+        <div class="field-row">
+          <div class="field">
+            <label for="first_name">Ad</label>
+            <input id="first_name" name="first_name" value="{{ form.get('first_name', '') }}" maxlength="50" placeholder="Kaan" required>
+          </div>
+          <div class="field">
+            <label for="last_name">Soyad</label>
+            <input id="last_name" name="last_name" value="{{ form.get('last_name', '') }}" maxlength="50" placeholder="Test" required>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="email">E-posta</label>
+            <input id="email" name="email" type="email" value="{{ form.get('email', '') }}" maxlength="100" placeholder="ornek@abroad.test" required>
+          </div>
+          <div class="field">
+            <label for="phone">Telefon (isteğe bağlı)</label>
+            <input id="phone" name="phone" value="{{ form.get('phone', '') }}" placeholder="+905551234567">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="password">Şifre (en az 8 karakter)</label>
+            <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+          </div>
+          <div class="field">
+            <label for="password2">Şifre tekrar</label>
+            <input id="password2" name="password2" type="password" minlength="8" required autocomplete="new-password">
+          </div>
+        </div>
+        <button type="submit" class="cta-full">Hesap aç</button>
+      </form>
+      <div class="panel-footer">
+        <p style="margin: 0;">Hesabın var mı? <a href="/login">Giriş yap</a>.</p>
+      </div>
+    </div>
+  </div>
 {% endblock %}

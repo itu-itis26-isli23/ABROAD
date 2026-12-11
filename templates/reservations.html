@@ -19,7 +19,7 @@
     {% if category == 'error' %}
       <p class="error">{{ text }}</p>
     {% else %}
-      <p style="background: #eef8f0; border: 1px solid #a9d5b6; padding: 12px;">{{ text }}</p>
+      <p class="ok">{{ text }}</p>
     {% endif %}
   {% endfor %}
 
@@ -27,42 +27,86 @@
     <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
   {% else %}
     {% if user_id %}
-      <h2>Yeni rezervasyon</h2>
       {% if vehicles %}
-        <form method="post" action="/reservations" style="flex-wrap: wrap;">
-          <input type="hidden" name="user_id" value="{{ user_id }}">
-          <label for="vehicle_id">Araç</label>
-          <select id="vehicle_id" name="vehicle_id">
-            {% for vehicle in vehicles %}
-              <option value="{{ vehicle.vehicle_id }}">
-                {{ vehicle.plate }} · {{ vehicle.make }} {{ vehicle.model }} · {{ vehicle.connector_type }}
-              </option>
-            {% endfor %}
-          </select>
-          <label for="point_id">Nokta</label>
-          <select id="point_id" name="point_id">
-            {% for point in points %}
-              <option value="{{ point.point_id }}">
-                {{ point.city }} · {{ point.station_name }} {{ point.point_no }} · {{ point.connector_type }}
-                · {{ point.power_kw }} kW · {{ point.price_per_kwh }} TL/kWh
-                · {{ point.open_time }}–{{ point.close_time }}
-              </option>
-            {% endfor %}
-          </select>
-          <label for="day">Tarih</label>
-          <input id="day" name="day" type="date" value="{{ today }}" style="font: inherit; padding: 6px 8px;">
-          <label for="start">Başlangıç</label>
-          <input id="start" name="start" type="time" value="10:00" style="font: inherit; padding: 6px 8px;">
-          <label for="end">Bitiş</label>
-          <input id="end" name="end" type="time" value="11:00" style="font: inherit; padding: 6px 8px;">
-          <button type="submit">Rezervasyon aç</button>
-        </form>
-        <p>Çakışma, soket uyumu ve çalışma saatleri veritabanında denetlenir. Uymayan istek reddedilir.</p>
+        <div class="split-layout">
+          <div class="hero-col">
+            <h2>Şarj Slotu Ayırt</h2>
+            <p class="hero-lead">Aracını ve istasyon noktasını seç, saatini belirle. Veritabanı tüm kuralları anında doğrular.</p>
+            <div class="feature-list">
+              <div class="feature-card">
+                <span class="feature-check" aria-hidden="true">✓</span>
+                <div>
+                  <p class="feature-title">Soket Uyum Garantisi</p>
+                  <p class="feature-desc">CCS2 ve Type2 gibi tüm soket uyumlulukları tetikleyici ile denetlenir.</p>
+                </div>
+              </div>
+              <div class="feature-card">
+                <span class="feature-check" aria-hidden="true">✓</span>
+                <div>
+                  <p class="feature-title">Çakışma Kilidi</p>
+                  <p class="feature-desc">Aynı şarj noktası veya aynı araç için çakışan saatlere izin verilmez.</p>
+                </div>
+              </div>
+              <div class="feature-card">
+                <span class="feature-check" aria-hidden="true">✓</span>
+                <div>
+                  <p class="feature-title">Çalışma Saatleri Kontrolü</p>
+                  <p class="feature-desc">Seçilen zaman aralığı istasyonun günlük açılış ve kapanış saatleri içinde kalır.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 style="margin-top: 0;">Yeni rezervasyon</h3>
+            <form method="post" action="/reservations">
+              <input type="hidden" name="user_id" value="{{ user_id }}">
+              <div class="field">
+                <label for="vehicle_id">Araç</label>
+                <select id="vehicle_id" name="vehicle_id">
+                  {% for vehicle in vehicles %}
+                    <option value="{{ vehicle.vehicle_id }}">
+                      {{ vehicle.plate }} · {{ vehicle.make }} {{ vehicle.model }} · {{ vehicle.connector_type }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="field">
+                <label for="point_id">Nokta</label>
+                <select id="point_id" name="point_id">
+                  {% for point in points %}
+                    <option value="{{ point.point_id }}">
+                      {{ point.city }} · {{ point.station_name }} {{ point.point_no }} · {{ point.connector_type }}
+                      · {{ point.power_kw }} kW · {{ point.price_per_kwh }} TL/kWh
+                      · {{ point.open_time }}–{{ point.close_time }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="field-row-3">
+                <div class="field">
+                  <label for="day">Tarih</label>
+                  <input id="day" name="day" type="date" value="{{ today }}">
+                </div>
+                <div class="field">
+                  <label for="start">Başlangıç</label>
+                  <input id="start" name="start" type="time" value="10:00">
+                </div>
+                <div class="field">
+                  <label for="end">Bitiş</label>
+                  <input id="end" name="end" type="time" value="11:00">
+                </div>
+              </div>
+              <button type="submit" class="cta-full">Rezervasyon aç</button>
+            </form>
+            <p class="panel-footer">Çakışma, soket uyumu ve çalışma saatleri veritabanında denetlenir. Uymayan istek reddedilir.</p>
+          </div>
+        </div>
       {% else %}
-        <p>Bu kullanıcının kayıtlı aracı yok.</p>
+        <p class="muted">Bu kullanıcının kayıtlı aracı yok.</p>
       {% endif %}
     {% else %}
-      <p>Rezervasyon açmak için önce kullanıcı seç.</p>
+      <p class="muted">Rezervasyon açmak için önce kullanıcı seç.</p>
     {% endif %}
 
     <h2>Rezervasyonlar</h2>

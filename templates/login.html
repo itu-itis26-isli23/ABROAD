@@ -2,16 +2,53 @@
 {% extends "base.html" %}
 {% block title %}Giriş · ABROAD{% endblock %}
 {% block body %}
-  <h2>Giriş</h2>
-  {% include "_messages.html" %}
-  <form method="post" action="/login" class="stack">
-    <input type="hidden" name="next" value="{{ next }}">
-    <label for="email">E-posta</label>
-    <input id="email" name="email" type="email" value="{{ email }}" required autocomplete="username">
-    <label for="password">Şifre</label>
-    <input id="password" name="password" type="password" required autocomplete="current-password">
-    <button type="submit">Giriş yap</button>
-  </form>
-  <p>Hesabın yok mu? <a href="/register">Kayıt ol</a>.</p>
-  <p class="muted">Örnek hesaplar: <code>elif.yilmaz@abroad.test</code> (sürücü), <code>ayse.admin@abroad.test</code> (yönetici). Şifre: <code>Test1234!</code></p>
+  <div class="split-layout">
+    <div class="hero-col">
+      <h2>ABROAD Hesabına Giriş Yap</h2>
+      <p class="hero-lead">Şarj istasyonlarını incele, aracını ekle ve dakikalar içinde uyumlu noktada yerini ayırt.</p>
+      <div class="feature-list">
+        <div class="feature-card">
+          <span class="feature-check" aria-hidden="true">✓</span>
+          <div>
+            <p class="feature-title">Anlık Çakışma ve Soket Denetimi</p>
+            <p class="feature-desc">MySQL saklı yordamları aynı nokta ve aynı araç için çakışan rezervasyonları önler.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <span class="feature-check" aria-hidden="true">✓</span>
+          <div>
+            <p class="feature-title">Güvenli Oturum ve Bcrypt Şifreleme</p>
+            <p class="feature-desc">Şifreler bcrypt ile saklanır, her istekte hesap durumu veritabanından doğrulanır.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <span class="feature-check" aria-hidden="true">✓</span>
+          <div>
+            <p class="feature-title">Rol Bazlı Operatör ve Sürücü Akışı</p>
+            <p class="feature-desc">Sürücü araç/yorum yönetimi ile operatör istasyon panelleri tek çatı altında çalışır.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      {% include "_messages.html" %}
+      <form method="post" action="/login">
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="field">
+          <label for="email">E-posta</label>
+          <input id="email" name="email" type="email" value="{{ email }}" placeholder="ornek@abroad.test" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="password">Şifre</label>
+          <input id="password" name="password" type="password" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="cta-full">Giriş yap</button>
+      </form>
+      <div class="panel-footer">
+        <p style="margin: 0 0 8px;">Hesabın yok mu? <a href="/register">Kayıt ol</a>.</p>
+        <p class="muted" style="margin: 0;">Örnek hesaplar: <code>elif.yilmaz@abroad.test</code> (sürücü), <code>ayse.admin@abroad.test</code> (yönetici). Şifre: <code>Test1234!</code></p>
+      </div>
+    </div>
+  </div>
 {% endblock %}

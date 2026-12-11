@@ -29,7 +29,7 @@
         {% for r in rows %}
           <tr>
             <td>{{ r.type }}</td><td>{{ r.txn_count }}</td><td>{{ r.revenue_try }}</td><td>%{{ r.share_pct }}</td>
-            <td style="width: 35%;"><div style="background:#0b5cad; height:12px; width: {{ r.share_pct }}%;"></div></td>
+            <td style="width: 35%;"><div style="background: var(--accent); border-radius: 6px; height: 10px; width: {{ r.share_pct }}%;"></div></td>
           </tr>
         {% endfor %}
           <tr><th>Toplam</th><th>{{ rows|sum(attribute='txn_count') }}</th><th>{{ total }}</th><th>%100</th><th></th></tr>
@@ -38,8 +38,8 @@
     {% elif not error %}<p>Tamamlanmış ödeme yok.</p>{% endif %}
   {% endif %}
 
-  <details style="margin-top: 16px;">
+  <details>
     <summary>Çalışan SQL ({% if report == 'q05' %}sql/queries/q05_monthly_revenue.sql{% else %}sql/queries/q06_payment_share.sql{% endif %})</summary>
-    <pre style="background:#fff; border:1px solid #ddd; padding:10px; overflow:auto;">{{ sql }}</pre>
+    <pre class="code-block">{{ sql }}</pre>
   </details>
 {% endblock %}
