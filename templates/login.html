@@ -1,0 +1,17 @@
+<!-- Login form. SQL: sql/queries/flask_auth.sql (statement 1). -->
+{% extends "base.html" %}
+{% block title %}Giriş · ABROAD{% endblock %}
+{% block body %}
+  <h2>Giriş</h2>
+  {% include "_messages.html" %}
+  <form method="post" action="/login" class="stack">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="email">E-posta</label>
+    <input id="email" name="email" type="email" value="{{ email }}" required autocomplete="username">
+    <label for="password">Şifre</label>
+    <input id="password" name="password" type="password" required autocomplete="current-password">
+    <button type="submit">Giriş yap</button>
+  </form>
+  <p>Hesabın yok mu? <a href="/register">Kayıt ol</a>.</p>
+  <p class="muted">Örnek hesaplar: <code>elif.yilmaz@abroad.test</code> (sürücü), <code>ayse.admin@abroad.test</code> (yönetici). Şifre: <code>Test1234!</code></p>
+{% endblock %}

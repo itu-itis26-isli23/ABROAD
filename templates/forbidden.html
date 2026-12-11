@@ -1,0 +1,8 @@
+<!-- 403 page for a signed-in account without the required role. -->
+{% extends "base.html" %}
+{% block title %}Yetki yok · ABROAD{% endblock %}
+{% block body %}
+  <h2>Bu sayfa için yetkin yok</h2>
+  <p class="error">Bu sayfayı yalnızca yönetici (admin) rolündeki hesaplar açabilir.</p>
+  <p><a href="/profile">Profiline dön</a></p>
+{% endblock %}

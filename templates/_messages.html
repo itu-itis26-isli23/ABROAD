@@ -1,0 +1,6 @@
+<!-- Flash messages for the account, vehicle and admin pages. -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, text in messages %}
+    <p class="{{ 'error' if category == 'error' else 'ok' }}">{{ text }}</p>
+  {% endfor %}
+{% endwith %}

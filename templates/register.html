@@ -1,0 +1,23 @@
+<!-- Driver registration. SQL: sql/queries/flask_auth.sql (statement 2). -->
+{% extends "base.html" %}
+{% block title %}Kayıt · ABROAD{% endblock %}
+{% block body %}
+  <h2>Kayıt ol</h2>
+  {% include "_messages.html" %}
+  <form method="post" action="/register" class="stack">
+    <label for="first_name">Ad</label>
+    <input id="first_name" name="first_name" value="{{ form.get('first_name', '') }}" maxlength="50" required>
+    <label for="last_name">Soyad</label>
+    <input id="last_name" name="last_name" value="{{ form.get('last_name', '') }}" maxlength="50" required>
+    <label for="email">E-posta</label>
+    <input id="email" name="email" type="email" value="{{ form.get('email', '') }}" maxlength="100" required>
+    <label for="phone">Telefon (isteğe bağlı)</label>
+    <input id="phone" name="phone" value="{{ form.get('phone', '') }}" placeholder="+905551234567">
+    <label for="password">Şifre (en az 8 karakter)</label>
+    <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+    <label for="password2">Şifre tekrar</label>
+    <input id="password2" name="password2" type="password" minlength="8" required autocomplete="new-password">
+    <button type="submit">Hesap aç</button>
+  </form>
+  <p>Hesabın var mı? <a href="/login">Giriş yap</a>.</p>
+{% endblock %}
