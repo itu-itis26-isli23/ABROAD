@@ -6,6 +6,8 @@ Pages:
   POST /vehicles/<id>/edit          change make, model, battery or connector
   POST /vehicles/<id>/delete        delete a vehicle without booking history
 
+Only drivers (role 'user') own vehicles, so every route needs a signed-in
+driver; operators and admins get HTTP 403.
 Every statement matches vehicle_id and the signed-in user_id. A connector
 change is refused while the car has an upcoming active booking, because the
 booking was accepted for the old connector. SQL is in
@@ -20,7 +22,7 @@ from decimal import Decimal, InvalidOperation
 import mysql.connector
 from flask import Blueprint, flash, g, redirect, render_template, request, url_for
 
-from app.auth import login_required
+from app.auth import driver_required
 from app.db import get_connection
 from app.reservations import load_statements
 
@@ -131,7 +133,7 @@ def db_message(exc: mysql.connector.Error) -> str:
 
 
 @vehicles_bp.get("/vehicles")
-@login_required
+@driver_required
 def list_vehicles():
     """Show the user's vehicles, the add form and Q-09 totals.
 
@@ -166,7 +168,7 @@ def list_vehicles():
 
 
 @vehicles_bp.post("/vehicles")
-@login_required
+@driver_required
 def add_vehicle():
     """Add a vehicle for the signed-in user.
 
@@ -215,7 +217,7 @@ def add_vehicle():
 
 
 @vehicles_bp.post("/vehicles/<int:vehicle_id>/edit")
-@login_required
+@driver_required
 def edit_vehicle(vehicle_id: int):
     """Update one of the user's vehicles.
 
@@ -281,7 +283,7 @@ def edit_vehicle(vehicle_id: int):
 
 
 @vehicles_bp.post("/vehicles/<int:vehicle_id>/delete")
-@login_required
+@driver_required
 def delete_vehicle(vehicle_id: int):
     """Delete one of the user's vehicles.
 

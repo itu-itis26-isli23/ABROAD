@@ -3,7 +3,7 @@
 import mysql.connector
 from flask import Blueprint, flash, g, redirect, render_template, request, url_for
 
-from app.auth import login_required
+from app.auth import driver_required
 from app.db import get_connection
 from app.reservations import db_message, load_statements, read_int
 
@@ -18,9 +18,12 @@ def _review_statements() -> list[str]:
 
 
 @reviews_bp.route("/reviews", methods=["GET", "POST"])
-@login_required
+@driver_required
 def my_reviews():
-    """Write, edit, delete, and list reviews owned by the signed-in user."""
+    """Write, edit, delete, and list reviews owned by the signed-in driver.
+
+    Only drivers charge, so only drivers review; other roles get HTTP 403.
+    """
     user_id = g.current_user["user_id"]
     statements = _review_statements()
     connection = None

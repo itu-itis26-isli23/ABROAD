@@ -86,6 +86,20 @@ class OperatorReviewFeatureTests(unittest.TestCase):
             }
         )
 
+    @staticmethod
+    def signed_in_driver_cursor():
+        # Reviews are written by drivers (role 'user') only.
+        return FakeCursor(
+            user={
+                "user_id": 7,
+                "first_name": "Test",
+                "last_name": "Driver",
+                "email": "driver@example.test",
+                "role": "user",
+                "is_active": True,
+            }
+        )
+
     def test_operator_dashboard_is_scoped_to_signed_in_operator(self):
         auth_cursor = self.signed_in_user_cursor()
         operator_cursor = FakeCursor(
@@ -124,7 +138,7 @@ class OperatorReviewFeatureTests(unittest.TestCase):
         self.assertEqual(params, (12,))
 
     def test_user_cannot_edit_another_users_review(self):
-        auth_cursor = self.signed_in_user_cursor()
+        auth_cursor = self.signed_in_driver_cursor()
         review_cursor = FakeCursor(owns_review=False)
 
         with (
