@@ -10,7 +10,7 @@ ORM yok. SQLite yok. Veritabanı MySQL 8.0.16 veya daha yeni, InnoDB, `utf8mb4` 
 
 Bir sürücü hesabı açar, aracını kaydeder, şehirdeki uygun şarj noktasını görür ve saat aralığı ayırır. İstasyon bir operatöre aittir. Rezervasyon başlayınca şarj oturumu açılır. Oturum bitince enerji ve tutar kayda geçer, ödeme ve fatura satırı yazılır. Sürücü, tamamlanmış bir oturumu olan istasyona bir kez yorum bırakır.
 
-Uygulamada kayıt, giriş, profil, araç, yönetici, istasyon arama, boş nokta, rezervasyon, şarj oturumu, ödeme ve rapor sayfaları vardır. Kurallar veritabanındadır. Uygulama onları atlayamaz.
+Uygulamada kayıt, giriş, profil, araç, yönetici, istasyon arama, boş nokta, rezervasyon, şarj oturumu, ödeme ve rapor sayfaları vardır. Operatör şirket profili ve panosu, kullanıcı yorumları ve Q-07 sayfası da Flask üzerinden kullanılabilir. Kurallar veritabanındadır. Uygulama onları atlayamaz.
 
 ## Nasıl çalışır
 
@@ -19,6 +19,9 @@ Uygulamada kayıt, giriş, profil, araç, yönetici, istasyon arama, boş nokta,
 3. Yükleyici dosyaları şu sırayla çalıştırır: `sql/schema` (önce `00_drop.sql`), `sql/procedures`, `sql/triggers`, `sql/seed`.
 4. `python run.py` Flask'ı `http://127.0.0.1:5000` adresinde açar.
 5. `/` ve `/stations` aynı sayfadır. Şehir seçilince `sql/queries/flask_list_stations.sql` parametreli çalışır. Boş şehir filtresi tüm aktif istasyonları getirir.
+6. `/operator/profile` operatör şirket bilgisini oluşturur veya günceller. `/operator/dashboard` yalnızca oturum açmış operatörün Q-08 sonuçlarını gösterir.
+7. `/reviews` kullanıcının tamamlanmış şarj oturumu olduğu istasyonlara yorum yazmasını, kendi yorumunu düzenlemesini veya silmesini sağlar. İstasyon yorumları `/stations/<station_id>/reviews` adresindedir.
+8. `/reports/top-stations` Q-07 sonuçlarını şehir başına en yüksek puanlı beş istasyon olarak gösterir.
 
 Örnek hesapların şifresi `Test1234!` değeridir. Veritabanında bcrypt özeti durur. Bu, MySQL `root` şifresi değildir.
 

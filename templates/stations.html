@@ -24,6 +24,7 @@
           <th>İlçe</th>
           <th>Nokta</th>
           <th>Durum</th>
+          <th>Yorumlar</th>
         </tr>
       </thead>
       <tbody>
@@ -34,6 +35,7 @@
             <td>{{ row.district }}</td>
             <td>{{ row.point_count }}</td>
             <td>{{ row.status }}</td>
+            <td><a href="{{ url_for('reviews.station_reviews', station_id=row.station_id) }}">Görüntüle</a></td>
           </tr>
         {% endfor %}
       </tbody>

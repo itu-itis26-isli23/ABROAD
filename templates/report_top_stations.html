@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Q-07 · ABROAD{% endblock %}
+{% block body %}
+  <h2>Şehirlerin en yüksek puanlı istasyonları</h2>
+  <p>En az beş yorumu olan istasyonlar şehir başına sıralanır.</p>
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% elif rows %}
+    <table>
+      <thead><tr><th>Şehir</th><th>Sıra</th><th>İstasyon</th><th>Ortalama</th><th>Yorum</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.city }}</td><td>{{ row.city_rank }}</td>
+            <td><a href="{{ url_for('reviews.station_reviews', station_id=row.station_id) }}">{{ row.station_name }}</a></td>
+            <td>{{ row.avg_rating }}</td><td>{{ row.review_count }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Koşulları karşılayan istasyon yok.</p>
+  {% endif %}
+{% endblock %}

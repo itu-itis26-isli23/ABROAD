@@ -39,6 +39,7 @@
       <a href="/reservations">Rezervasyonlar</a>
       <a href="/payment-methods">Ödeme</a>
       <a href="/reports/utilization">Raporlar</a>
+      <a href="/reports/top-stations">Q-07</a>
       <span class="account">
         {% if current_user %}
           <span>{{ current_user.first_name }} · {{ role_labels[current_user.role] }}</span>
@@ -46,7 +47,10 @@
           <a href="/vehicles">Araçlarım</a>
           {% if current_user.role == 'operator' %}
             <a href="/operator/stations">İstasyonlarım</a>
+            <a href="/operator/profile">Şirket profili</a>
+            <a href="/operator/dashboard">Q-08</a>
           {% endif %}
+          <a href="/reviews">Yorumlarım</a>
           {% if current_user.role == 'admin' %}
             <a href="/admin/users">Hesaplar</a>
             <a href="/reports/dormant-users">Q-10</a>

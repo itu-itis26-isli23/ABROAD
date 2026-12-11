@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Operatör profili · ABROAD{% endblock %}
+{% block body %}
+  <h2>Operatör şirket profili</h2>
+  {% include "_messages.html" %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" class="stack">
+    <label for="company_name">Şirket adı</label>
+    <input id="company_name" name="company_name" maxlength="100" required
+      value="{{ profile.company_name if profile else '' }}">
+    {% if not profile %}
+      <label for="tax_no">Vergi numarası</label>
+      <input id="tax_no" name="tax_no" inputmode="numeric" pattern="[0-9]{10,11}" required>
+    {% else %}
+      <p class="muted">Vergi numarası: {{ profile.tax_no }}</p>
+    {% endif %}
+    <label for="contact_phone">İletişim telefonu</label>
+    <input id="contact_phone" name="contact_phone" type="tel" maxlength="20" required
+      value="{{ profile.contact_phone if profile else '' }}">
+    <button type="submit">{{ "Profili güncelle" if profile else "Profil oluştur" }}</button>
+  </form>
+{% endblock %}

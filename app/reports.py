@@ -84,3 +84,10 @@ def cancel_rate():
     """
     rows, error = run_query_file("q04_cancel_rate.sql")
     return render_template("report_cancel_rate.html", rows=rows, error=error)
+
+
+@reports_bp.get("/reports/top-stations")
+def top_stations():
+    """Show the top five stations by city with at least five reviews (Q-07)."""
+    rows, error = run_query_file("q07_top_stations.sql")
+    return render_template("report_top_stations.html", rows=rows, error=error)

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Operatör panosu · ABROAD{% endblock %}
+{% block body %}
+  <h2>Operatör istasyon özeti · {{ operator.company_name }}</h2>
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% elif rows %}
+    <table>
+      <thead><tr><th>İstasyon</th><th>Tamamlanan oturum</th><th>Toplam kWh</th><th>Ortalama puan</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.station_name }}</td>
+            <td>{{ row.session_count }}</td>
+            <td>{{ row.total_kwh }}</td>
+            <td>{{ row.avg_rating if row.avg_rating is not none else "Yok" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Operatörünüzün istasyonu yok.</p>
+  {% endif %}
+{% endblock %}
