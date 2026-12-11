@@ -8,6 +8,7 @@
     <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
   {% else %}
     {% if vehicles %}
+      <div class="table-wrap">
       <table>
         <thead>
           <tr><th>Plaka</th><th>Marka</th><th>Model</th><th>Batarya (kWh)</th><th>Soket</th><th></th></tr>
@@ -17,8 +18,8 @@
             {% set form_id = 'edit-' ~ v.vehicle_id %}
             <tr>
               <td>{{ v.plate }}</td>
-              <td><input form="{{ form_id }}" name="make" value="{{ v.make }}" maxlength="50" size="10" aria-label="Marka"></td>
-              <td><input form="{{ form_id }}" name="model" value="{{ v.model }}" maxlength="50" size="12" aria-label="Model"></td>
+              <td><input form="{{ form_id }}" name="make" value="{{ v.make }}" maxlength="50" size="12" aria-label="Marka"></td>
+              <td><input form="{{ form_id }}" name="model" value="{{ v.model }}" maxlength="50" size="28" aria-label="Model" title="{{ v.model }}"></td>
               <td><input form="{{ form_id }}" name="battery_kwh" value="{{ v.battery_kwh }}" size="6" inputmode="decimal" aria-label="Batarya"></td>
               <td>
                 <select form="{{ form_id }}" name="connector_type" aria-label="Soket">
@@ -40,6 +41,7 @@
           {% endfor %}
         </tbody>
       </table>
+      </div>
     {% else %}
       <p>Kayıtlı aracın yok.</p>
     {% endif %}
@@ -49,11 +51,11 @@
       <label for="plate">Plaka</label>
       <input id="plate" name="plate" placeholder="34ABC123" maxlength="15" size="10" required>
       <label for="make">Marka</label>
-      <input id="make" name="make" maxlength="50" size="10" required>
+      <input id="make" name="make" maxlength="50" size="12" placeholder="Tesla" required>
       <label for="model">Model</label>
-      <input id="model" name="model" maxlength="50" size="12" required>
+      <input id="model" name="model" maxlength="50" size="26" placeholder="Model Y Long Range" required>
       <label for="battery_kwh">Batarya (kWh)</label>
-      <input id="battery_kwh" name="battery_kwh" inputmode="decimal" size="6" required>
+      <input id="battery_kwh" name="battery_kwh" inputmode="decimal" size="8" placeholder="75" required>
       <label for="connector_type">Soket</label>
       <select id="connector_type" name="connector_type">
         {% for c in connectors %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
