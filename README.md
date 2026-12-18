@@ -143,7 +143,7 @@ Every page that reads or changes a user's own rows takes the account from the lo
 - **Reviews (`/reviews`, `/stations/<id>/reviews`):**
   Drivers (not operators or admins) can write, edit, or delete 1–5 star reviews **only** for stations where they have at least one completed charging session (enforced by database triggers).
 - **Operator Tools (`/operator/profile`, `/operator/stations`, `/operator/dashboard`):**
-  Operators manage company details, add stations together with their initial charging points in one atomic transaction, change station status and opening hours (refused while an upcoming booking would fall outside the new hours), add points, edit point prices/statuses, delete points (never the station's last point, never a point with booking history) and delete stations without booking history (others are set to `closed`), and view company-scoped metrics via `Q-08`.
+  Operators manage company details, add stations together with their initial charging points in one atomic transaction, edit a station's name, address and opening hours in one form (nothing is saved while an upcoming booking would fall outside the new hours), change station status, add points, edit point prices/statuses, delete points (never the station's last point, never a point with booking history) and delete stations without booking history (others are set to `closed`), and view company-scoped metrics via `Q-08`.
 - **Admin Tools (`/admin/users`, `/reports/dormant-users`):**
   Admins filter/paginate accounts, create users, toggle active status (`is_active`), change roles (blocked by `trg_user_role_lock` if an operator profile exists), delete history-free accounts, and run `Q-10` to find inactive drivers.
 - **Analytical Reports (`/reports/...`):**
