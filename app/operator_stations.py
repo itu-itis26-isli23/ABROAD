@@ -5,7 +5,7 @@ Pages:
   POST /operator/stations                         create a station together with its first points
   GET  /operator/stations/<id>                    one station with its points
   POST /operator/stations/<id>/status             change the station status
-  POST /operator/stations/<id>/hours              change the opening hours
+  POST /operator/stations/<id>/edit               change the name, address and opening hours
   POST /operator/stations/<id>/delete             delete a station without booking history
   POST /operator/stations/<id>/points             add a point
   POST /operator/stations/<id>/points/<pid>       change the price and status of a point
@@ -162,6 +162,22 @@ def read_hours(form) -> tuple[time | None, time | None, list[str]]:
     return open_time, close_time, []
 
 
+def read_name_address(form) -> tuple[str, str, list[str]]:
+    """Read the station name and address.
+
+    Input: a form with the name and address fields.
+    Output: (name, address, error texts). name is VARCHAR(100), address is TEXT.
+    """
+    name = (form.get("name") or "").strip()
+    address = (form.get("address") or "").strip()
+    errors = []
+    if not name or len(name) > 100:
+        errors.append("İstasyon adı 1–100 karakter olmalı.")
+    if not address:
+        errors.append("Adres boş olamaz.")
+    return name, address, errors
+
+
 def read_station_form(form) -> tuple[dict, list[dict], list[str]]:
     """Read and check the new-station form.
 
@@ -169,12 +185,8 @@ def read_station_form(form) -> tuple[dict, list[dict], list[str]]:
     Output: (station dict, list of point dicts, error texts). The same rules
     are CHECK constraints in MySQL; checking here gives a clear message first.
     """
-    errors = []
-    station = {key: (form.get(key) or "").strip() for key in ("name", "address", "city", "district")}
-    if not station["name"] or len(station["name"]) > 100:
-        errors.append("İstasyon adı 1–100 karakter olmalı.")
-    if not station["address"]:
-        errors.append("Adres boş olamaz.")
+    station = {key: (form.get(key) or "").strip() for key in ("city", "district")}
+    station["name"], station["address"], errors = read_name_address(form)
     if not station["city"] or len(station["city"]) > 50:
         errors.append("Şehir 1–50 karakter olmalı.")
     if not station["district"] or len(station["district"]) > 50:
@@ -478,17 +490,20 @@ def update_station_status(station_id: int):
     return station_page(station_id)
 
 
-@operator_stations_bp.post("/operator/stations/<int:station_id>/hours")
+@operator_stations_bp.post("/operator/stations/<int:station_id>/edit")
 @operator_required
-def update_station_hours(station_id: int):
-    """Change the opening hours of one station.
+def edit_station(station_id: int):
+    """Change the name, address and opening hours of one station.
 
-    Input: station_id in the URL; open_time and close_time (HH:MM) in the form.
-    Output: redirect to the station page. The change is refused while an
-    upcoming booking would fall outside the new hours, because every booking
-    must lie inside the opening hours (trg_reservation_bi).
+    Input: station_id in the URL; name, address, open_time and close_time
+    (HH:MM) in the form.
+    Output: redirect to the station page. Nothing is saved while an upcoming
+    booking would fall outside the new hours, because every booking must lie
+    inside the opening hours (trg_reservation_bi).
     """
-    open_time, close_time, errors = read_hours(request.form)
+    name, address, errors = read_name_address(request.form)
+    open_time, close_time, hour_errors = read_hours(request.form)
+    errors.extend(hour_errors)
     if errors:
         for text in errors:
             flash(text, "error")
@@ -512,12 +527,12 @@ def update_station_hours(station_id: int):
             if outside:
                 connection.rollback()
                 flash(
-                    f"{outside} yaklaşan rezervasyon yeni saatlerin dışında kalıyor, saatler değişmedi. "
+                    f"{outside} yaklaşan rezervasyon yeni saatlerin dışında kalıyor, hiçbir bilgi değişmedi. "
                     "Bu rezervasyonlar bitince veya iptal edilince tekrar dene.",
                     "error",
                 )
                 return station_page(station_id)
-            cursor.execute(statements[9], (open_time, close_time, station_id, operator_id))
+            cursor.execute(statements[9], (name, address, open_time, close_time, station_id, operator_id))
             connection.commit()
         finally:
             cursor.close()
@@ -529,7 +544,7 @@ def update_station_hours(station_id: int):
     finally:
         if connection is not None:
             connection.close()
-    flash(f"Açılış saatleri {open_time:%H:%M}–{close_time:%H:%M} yapıldı.", "ok")
+    flash(f"{name} kaydedildi. Açık: {open_time:%H:%M}–{close_time:%H:%M}.", "ok")
     return station_page(station_id)
 
 

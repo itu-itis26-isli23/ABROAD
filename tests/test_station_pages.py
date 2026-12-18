@@ -434,11 +434,11 @@ class StationPageTests(unittest.TestCase):
             )
         self.assertEqual(before, self.query(sql, (point_id,)))
 
-    def test_hours_change_keeps_upcoming_bookings_inside(self) -> None:
-        """Hours that would leave a booking outside are refused; other hours are saved.
+    def test_edit_keeps_upcoming_bookings_inside(self) -> None:
+        """Name, address and hours are saved together; nothing changes when a booking would fall outside.
 
-        Input: two hour changes as operator 1.
-        Output: assertions on the message and the stored hours.
+        Input: edits as operator 1 on a booked and on a free station, and one with an empty name.
+        Output: assertions on the messages and the stored name, address and hours.
         """
         booked, opens, closes = self.first(
             "SELECT s.station_id, DATE_FORMAT(r.end_time, '%H:%i'), "
@@ -454,21 +454,31 @@ class StationPageTests(unittest.TestCase):
             "  WHERE p.station_id = s.station_id AND r.status IN ('confirmed', 'in_progress') "
             "  AND r.end_time > NOW()) ORDER BY s.station_id"
         )[0]
-        sql = "SELECT CAST(open_time AS CHAR), CAST(close_time AS CHAR) FROM ChargingStation WHERE station_id = %s"
+        sql = (
+            "SELECT name, address, CAST(open_time AS CHAR), CAST(close_time AS CHAR) "
+            "FROM ChargingStation WHERE station_id = %s"
+        )
         self.login(self.operator_email(1))
 
         before = self.query(sql, (booked,))
-        html = self.post(f"/operator/stations/{booked}/hours", {"open_time": opens, "close_time": closes})
-        self.assertIn("yaklaşan rezervasyon yeni saatlerin dışında", html)
+        name, address = before[0][:2]
+        form = {"name": f"{name} Yeni", "address": address, "open_time": opens, "close_time": closes}
+        html = self.post(f"/operator/stations/{booked}/edit", form)
+        self.assertIn("yeni saatlerin dışında kalıyor, hiçbir bilgi değişmedi", html)
         self.assertEqual(self.query(sql, (booked,)), before)
 
         original = self.query(sql, (free,))[0]
-        self.post(f"/operator/stations/{free}/hours", {"open_time": "09:00", "close_time": "21:00"})
-        self.assertEqual(self.query(sql, (free,)), [("09:00:00", "21:00:00")])
-        self.post(
-            f"/operator/stations/{free}/hours",
-            {"open_time": original[0][:5], "close_time": original[1][:5]},
-        )
+        form = {"name": "", "address": original[1], "open_time": "09:00", "close_time": "21:00"}
+        html = self.post(f"/operator/stations/{free}/edit", form)
+        self.assertIn("İstasyon adı 1–100 karakter olmalı.", html)
+        self.assertEqual(self.query(sql, (free,)), [original])
+
+        form = {"name": "Deneme Üssü", "address": "Deneme Cad. No:1", "open_time": "09:00", "close_time": "21:00"}
+        html = self.post(f"/operator/stations/{free}/edit", form)
+        self.assertIn("Deneme Üssü kaydedildi. Açık: 09:00–21:00.", html)
+        self.assertEqual(self.query(sql, (free,)), [("Deneme Üssü", "Deneme Cad. No:1", "09:00:00", "21:00:00")])
+        form = {"name": original[0], "address": original[1], "open_time": original[2][:5], "close_time": original[3][:5]}
+        self.post(f"/operator/stations/{free}/edit", form)
         self.assertEqual(self.query(sql, (free,)), [original])
 
     def test_station_delete_needs_no_booking_history(self) -> None:

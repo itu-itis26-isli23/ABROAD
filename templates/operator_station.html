@@ -21,14 +21,19 @@
       <button type="submit">Durumu kaydet</button>
     </form>
 
-    <form method="post" action="/operator/stations/{{ station.station_id }}/hours">
+    <h3>İstasyon bilgileri</h3>
+    <form method="post" action="/operator/stations/{{ station.station_id }}/edit">
+      <label for="name">Ad</label>
+      <input id="name" name="name" value="{{ station.name }}" maxlength="100" size="28" required>
+      <label for="address">Adres</label>
+      <input id="address" name="address" value="{{ station.address }}" size="40" required>
       <label for="open_time">Açılış</label>
       <input id="open_time" name="open_time" type="time" value="{{ opens }}" required>
       <label for="close_time">Kapanış</label>
       <input id="close_time" name="close_time" type="time" value="{{ closes }}" required>
-      <button type="submit">Saatleri kaydet</button>
+      <button type="submit">Bilgileri kaydet</button>
     </form>
-    <p class="muted">23:59 gece yarısına kadar açık demektir. Yaklaşan bir rezervasyon yeni saatlerin dışında kalırsa saatler değişmez.</p>
+    <p class="muted">23:59 gece yarısına kadar açık demektir. Yaklaşan bir rezervasyon yeni saatlerin dışında kalırsa hiçbir bilgi değişmez.</p>
 
     <h3>Noktalar</h3>
     <table>

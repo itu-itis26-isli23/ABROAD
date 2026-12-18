@@ -5,7 +5,7 @@
 -- of a point, 6. delete a point, 7. update the station status,
 -- 8. count upcoming active bookings of the station or of one point,
 -- 9. count upcoming active bookings outside new opening hours,
--- 10. update the opening hours, 11. delete a station.
+-- 10. update the name, address and opening hours, 11. delete a station.
 -- Statements 1, 2, 3, 7, 10 and 11 match operator_id, so an operator cannot open
 -- or change another operator's station by typing its id into the URL.
 -- Statement 3 locks the points with FOR UPDATE before 4, 5, 6 and 10 run, so two
@@ -69,7 +69,7 @@ WHERE p.station_id = %s
   AND (TIME(r.start_time) < %s OR TIME(r.end_time) > %s);
 
 UPDATE ChargingStation
-SET open_time = %s, close_time = %s
+SET name = %s, address = %s, open_time = %s, close_time = %s
 WHERE station_id = %s AND operator_id = %s;
 
 DELETE FROM ChargingStation
