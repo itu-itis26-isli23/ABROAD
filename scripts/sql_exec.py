@@ -1,7 +1,7 @@
 """Execute raw SQL files against MySQL.
 
 The loader used by scripts/init_db.py. Ordinary scripts are split on
-semicolons that sit outside quotes and comments. Trigger and procedure
+semicolons that sit outside quotes and comments. Trigger, procedure and event
 files are sent as one server command so the semicolons inside BEGIN/END
 stay part of the routine body.
 """
@@ -142,19 +142,19 @@ def execute_statements(connection, sql: str) -> None:
 
 
 def execute_routine(connection, sql: str) -> None:
-    """Create one procedure or trigger.
+    """Create one procedure, trigger or event.
 
     Input: connection and a file that contains a single CREATE routine.
     The DROP runs first so init_db.py can be repeated.
     Output: none.
     """
     match = re.search(
-        r"CREATE\s+(TRIGGER|PROCEDURE)\s+`?(\w+)`?",
+        r"CREATE\s+(TRIGGER|PROCEDURE|EVENT)\s+`?(\w+)`?",
         sql,
         flags=re.IGNORECASE,
     )
     if match is None:
-        raise ValueError("Routine file has no CREATE TRIGGER or CREATE PROCEDURE")
+        raise ValueError("Routine file has no CREATE TRIGGER, PROCEDURE or EVENT")
 
     kind = match.group(1).upper()
     name = match.group(2)
