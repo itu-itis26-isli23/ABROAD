@@ -3,6 +3,7 @@
 -- Expected on sql/seed_large for 28 Dec 2026 12:00-13:00 in İstanbul: 140 free
 -- CCS2 or Type2 points, starting with SHARZ Aqua Florya AC1 and AOS Technology
 -- Sarıyer DC1 and DC2 (average rating 5.00).
+-- point_id is not shown on the page; its 'Rezerve et' link sends it to the booking form.
 -- Owner: Muhammed Emin Adıyaman.
 
 SET NAMES utf8mb4 COLLATE utf8mb4_turkish_ci;
@@ -11,7 +12,8 @@ SET @connector = 'CCS2';
 SET @slot_start = '2026-12-28 12:00:00';
 SET @slot_end = '2026-12-28 13:00:00';
 
-SELECT s.name AS station_name,
+SELECT p.point_id,
+       s.name AS station_name,
        s.city,
        p.point_no,
        p.connector_type,

@@ -13,7 +13,8 @@ from __future__ import annotations
 import re
 import sys
 import unittest
-from datetime import time
+from datetime import date, time, timedelta
+from html import unescape
 from decimal import Decimal
 from pathlib import Path
 
@@ -281,6 +282,30 @@ class StationPageTests(unittest.TestCase):
         base = f"/points/available?city={city}&connector={connector}&day={booking['day']}"
         self.assertIsNone(cell.search(self.page(f"{base}&start=10:00&end=11:00")))
         self.assertIsNotNone(cell.search(self.page(f"{base}&start=11:00&end=12:00")))
+
+    def test_available_point_opens_a_filled_booking_form(self) -> None:
+        """The 'Rezerve et' link of a Q-01 row opens the booking form with that point, day and slot.
+
+        Input: GET /points/available as a driver for a slot 30 days ahead, then the link of the first row.
+        Output: assertions on the link and on the chosen city, point, day and hours of the form.
+        """
+        email = self.first("SELECT email FROM `User` WHERE role = 'user' AND is_active = 1 ORDER BY user_id")[0]
+        self.login(email)
+        day = (date.today() + timedelta(days=30)).isoformat()
+        html = self.page(f"/points/available?city=İstanbul&connector=CCS2&day={day}&start=12:00&end=13:00")
+        link = re.search(r'<a href="(/reservations\?point_id=(\d+)[^"]*)">Rezerve et</a>', html)
+        self.assertIsNotNone(link)
+        point_id = int(link.group(2))
+        city = self.first(
+            "SELECT s.city FROM ChargingPoint AS p JOIN ChargingStation AS s ON s.station_id = p.station_id "
+            "WHERE p.point_id = %s",
+            (point_id,),
+        )[0]
+        form = self.page(unescape(link.group(1)))
+        self.assertRegex(form, rf'<option value="{point_id}"\s+selected>')
+        self.assertIn(f'<option value="{escape(city)}" selected>', form)
+        self.assertIn(f'name="day" type="date" value="{day}"', form)
+        self.assertIn('name="start" type="time" value="12:00"', form)
 
     def test_utilization_filters_by_operator(self) -> None:
         """The operator filter lists the operator's active stations and skips those under maintenance.
