@@ -53,7 +53,7 @@ ABROAD/
 │   ├── download_datasets.py# Downloads public datasets into data/raw/
 │   ├── build_large_dataset.py # Cleans, validates, and builds sql/seed_large/ (111,710 rows)
 │   └── test_sql_split.py   # Offline SQL splitter & seed_large check
-├── tests/                  # 49 automated integration & validation unit tests
+├── tests/                  # 50 automated integration & validation unit tests
 └── docs/er/                # Chen ER diagram (PNG, SVG, draw_er.py)
 ```
 
@@ -108,7 +108,7 @@ Open your browser to: **http://127.0.0.1:5000**
 ### Step 5: Running Tests & Stopping MySQL
 ```powershell
 python scripts/test_sql_split.py          # offline SQL & seed_large check
-python -m unittest discover -s tests -v   # 49 Flask & DB tests
+python -m unittest discover -s tests -v   # 50 Flask & DB tests
 ```
 
 The operator/review suite also includes real-MySQL integration coverage. It is
