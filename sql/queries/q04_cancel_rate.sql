@@ -1,7 +1,9 @@
 -- Q-04 Users whose cancellation or no-show rate is above 30 percent,
 -- among users with at least 5 reservations.
--- Expected on sql/seed_large: 4 drivers, led by Duruöz Ertaş (3 of 8 bookings,
--- 0.38) and Mevlüdiye Arsoy (2 of 6, 0.33).
+-- The result depends on the day: ev_reservation_no_show turns missed seed
+-- bookings into no_show until the last one ends on 25 Dec 2026. On the seed
+-- files alone there are 4 drivers; with the event 15 drivers on 19 Dec 2026,
+-- led by Duruöz Ertaş (3 of 8 bookings, 0.38).
 -- Owner: Tuna Yıldız.
 
 SELECT u.user_id,
