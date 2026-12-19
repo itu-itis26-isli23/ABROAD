@@ -27,7 +27,7 @@ ABROAD/
 │   ├── station_search.py   # /stations/search
 │   ├── available_points.py # /points/available (Q-01)
 │   ├── utilization.py      # /reports/utilization (Q-02)
-│   ├── reservations.py     # /reservations booking & cancel (sp_create_reservation)
+│   ├── reservations.py     # /reservations booking & cancel (sp_create_reservation), /admin/reservations delete
 │   ├── charging_sessions.py# /reservations/<id>/start and /sessions/<id>/finish
 │   ├── payments.py         # /payment-methods, /wallet/top-up, /payments, /invoices
 │   ├── payment_reports.py  # /reports/monthly-revenue (Q-05) & /reports/payment-share (Q-06)
@@ -35,11 +35,12 @@ ABROAD/
 │   ├── operator.py         # /operator/profile & /operator/dashboard (Q-08)
 │   ├── reviews.py          # /reviews & /stations/<id>/reviews
 │   └── reports.py          # /reports/peak-hours (Q-03), cancel-rate (Q-04), top-stations (Q-07)
-├── templates/              # 29 dark-mode Jinja2 HTML templates (shared shell in base.html)
+├── templates/              # 33 dark-mode Jinja2 HTML templates (shared shell in base.html)
 ├── sql/
 │   ├── schema/             # 00_drop.sql + 10 CREATE TABLE files (01_user.sql .. 10_review.sql)
 │   ├── procedures/         # 3 stored procedures (overlap lock, ref checks, payment owner)
 │   ├── triggers/           # 8 BEFORE INSERT/UPDATE business-rule triggers
+│   ├── events/             # ev_reservation_no_show: marks missed bookings every 15 minutes
 │   ├── queries/            # Analytical queries (Q-01..Q-10) and Flask parameterized SQL files
 │   ├── crud/               # 5 standalone raw-SQL CRUD demos (each ends with ROLLBACK)
 │   └── seed_large/         # 111,710-row public-data seed
@@ -47,12 +48,12 @@ ABROAD/
 │   ├── raw/                # Downloaded public datasets (OpenStreetMap, EV specs, Palo Alto, etc.)
 │   └── processed/          # Cleaned Turkish station & point CSVs (stations.csv, points.csv)
 ├── scripts/
-│   ├── init_db.py          # Rebuilds database schema, procedures, triggers, and loads sql/seed_large/
+│   ├── init_db.py          # Rebuilds database schema, procedures, triggers, loads sql/seed_large/, then creates the event
 │   ├── sql_exec.py         # .env reader and SQL statement splitter
 │   ├── download_datasets.py# Downloads public datasets into data/raw/
 │   ├── build_large_dataset.py # Cleans, validates, and builds sql/seed_large/ (111,710 rows)
 │   └── test_sql_split.py   # Offline SQL splitter & seed_large check
-├── tests/                  # 43 automated integration & validation unit tests
+├── tests/                  # 49 automated integration & validation unit tests
 └── docs/er/                # Chen ER diagram (PNG, SVG, draw_er.py)
 ```
 
@@ -107,7 +108,7 @@ Open your browser to: **http://127.0.0.1:5000**
 ### Step 5: Running Tests & Stopping MySQL
 ```powershell
 python scripts/test_sql_split.py          # offline SQL & seed_large check
-python -m unittest discover -s tests -v   # 43 Flask & DB tests
+python -m unittest discover -s tests -v   # 49 Flask & DB tests
 ```
 
 The operator/review suite also includes real-MySQL integration coverage. It is
@@ -154,15 +155,15 @@ Every page that reads or changes a user's own rows takes the account from the lo
 - **Account & Vehicles (`/register`, `/login`, `/profile`, `/vehicles`):**
   Drivers sign up (bcrypt password hashing), update contact info/passwords, and manage EVs (plate normalization, battery capacity checks, connector lock when an active upcoming booking exists, plus per-vehicle charging totals via `Q-09`).
 - **Reservations & Charging Sessions (`/reservations`, `/sessions/<id>/finish`):**
-  Drivers only. Book slots backed by stored procedure `sp_create_reservation` (locks point + vehicle rows to prevent double-booking, verifies connector compatibility and opening hours via triggers), start a charging session, cancel upcoming bookings, or finish an active session with metered kWh. Points are listed per city; a `Q-01` result row links straight to the booking form.
+  Drivers only. Book slots backed by stored procedure `sp_create_reservation` (locks point + vehicle rows to prevent double-booking, verifies connector compatibility and opening hours via triggers), start a charging session, cancel upcoming bookings, or finish an active session with metered kWh. Points are listed per city; a `Q-01` result row links straight to the booking form. The MySQL event `ev_reservation_no_show` runs every 15 minutes and marks confirmed bookings whose slot ended without a session as `no_show` (needs `event_scheduler = ON`, the MySQL 8 default). Seed bookings run until 25 Dec 2026, so the `no_show` and `Q-04` numbers grow until then.
 - **Payments & Simulated Wallet (`/payment-methods`, `/wallet/top-up`, `/payments`, `/payments/<id>/invoice`):**
   Drivers save masked card references (`**** **** **** 1234`) or wallet methods (enforcing one default per user), top up virtual balance, pay or retry failed invoices, and print their own invoices. Refunds are admin-only: an admin looks up a driver by id or e-mail on `/payments` and refunds a completed payment (wallet payments go back to the driver's balance).
 - **Reviews (`/reviews`, `/stations/<id>/reviews`):**
   Drivers (not operators or admins) can write, edit, or delete 1–5 star reviews **only** for stations where they have at least one completed charging session (enforced by database triggers).
 - **Operator Tools (`/operator/profile`, `/operator/stations`, `/operator/dashboard`):**
   Operators manage company details, add stations together with their initial charging points in one atomic transaction, edit a station's name, address and opening hours in one form (nothing is saved while an upcoming booking would fall outside the new hours), change station status, add points, edit point prices/statuses, delete points (never the station's last point, never a point with booking history) and delete stations without booking history (others are set to `closed`), and view company-scoped metrics via `Q-08`.
-- **Admin Tools (`/admin/users`, `/reports/dormant-users`):**
-  Admins filter/paginate accounts, create users, toggle active status (`is_active`), change roles (blocked by `trg_user_role_lock` if an operator profile exists), delete history-free accounts, and run `Q-10` to find inactive drivers.
+- **Admin Tools (`/admin/users`, `/admin/reservations`, `/reports/dormant-users`):**
+  Admins filter/paginate accounts, create users, toggle active status (`is_active`), change roles (blocked by `trg_user_role_lock` if an operator profile exists), delete history-free accounts, filter all bookings and delete one that has no charging session (`fk_session_reservation` is `ON DELETE RESTRICT`), and run `Q-10` to find inactive drivers.
 - **Analytical Reports (`/reports/...`):**
   All report pages share one report menu and show the SQL they run. `Q-07` is public; `Q-02`, `Q-03`, `Q-05` and `Q-06` are for operators and admins (an operator only sees the own company in `Q-02`, `Q-03` and `Q-05`); `Q-04` and `Q-10` are admin-only.
   - `Q-01` (`/points/available`): Available compatible charging points for a time slot
