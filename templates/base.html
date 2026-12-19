@@ -445,7 +445,8 @@
               <a href="/operator/dashboard" class="{% if path == '/operator/dashboard' %}active{% endif %}">Panel</a>
               <a href="/operator/profile" class="{% if path.startswith('/operator/profile') %}active{% endif %}">Şirket</a>
             {% elif role == 'admin' %}
-              <a href="/admin/users" class="{% if path.startswith('/admin') %}active{% endif %}">Hesaplar</a>
+              <a href="/admin/users" class="{% if path.startswith('/admin/users') %}active{% endif %}">Hesaplar</a>
+              <a href="/admin/reservations" class="{% if path.startswith('/admin/reservations') %}active{% endif %}">Rezervasyonlar</a>
               <a href="/payments" class="{% if path.startswith('/payments') %}active{% endif %}">İadeler</a>
             {% endif %}
             <a href="/profile" class="{% if path.startswith('/profile') %}active{% endif %}">Profil</a>
