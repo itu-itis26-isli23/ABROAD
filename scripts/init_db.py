@@ -1,4 +1,4 @@
-"""Create the ABROAD database, load the schema, routines, and seed_large data.
+"""Create the ABROAD database, load the schema, routines, seed_large data and events.
 
 Reads connection settings from .env in the repository root. The script drops
 the ten project tables and recreates them. It does not touch other databases.
@@ -35,6 +35,48 @@ def connect(settings: dict[str, str]):
     )
 
 
+def drop_events(connection, database: str) -> None:
+    """Drop the events of the database before its tables are rebuilt.
+
+    Input: connection and database name.
+    Output: none. An old event that fires between the reservation and session
+    files of the seed would mark rows no_show by mistake.
+    """
+    cursor = connection.cursor()
+    try:
+        cursor.execute(
+            "SELECT event_name FROM information_schema.events WHERE event_schema = %s",
+            (database,),
+        )
+        for (name,) in cursor.fetchall():
+            cursor.execute(f"DROP EVENT IF EXISTS `{name}`")
+    finally:
+        cursor.close()
+
+
+def enable_event_scheduler(connection) -> None:
+    """Make sure the server runs scheduled events.
+
+    Input: connection.
+    Output: none. MySQL 8 starts with event_scheduler = ON. When it is off and
+    the account may not change it, the load goes on and a note is printed.
+    """
+    import mysql.connector
+
+    cursor = connection.cursor()
+    try:
+        cursor.execute("SELECT @@GLOBAL.event_scheduler")
+        (state,) = cursor.fetchone()
+        if str(state).upper() in ("ON", "1"):
+            return
+        try:
+            cursor.execute("SET GLOBAL event_scheduler = ON")
+        except mysql.connector.Error as exc:
+            print(f"Note: event_scheduler is {state}, the no_show event will not run: {exc}")
+    finally:
+        cursor.close()
+
+
 def main() -> None:
     """Rebuild the abroad database from the SQL files.
 
@@ -57,6 +99,8 @@ def main() -> None:
         cursor.execute(f"USE `{database}`")
         cursor.close()
 
+        drop_events(connection, database)
+
         sql_root = ROOT / "sql"
         for path in sorted((sql_root / "schema").glob("*.sql")):
             load_sql_file(connection, path)
@@ -66,6 +110,10 @@ def main() -> None:
             load_sql_file(connection, path, routine=True)
         for path in sorted((sql_root / "seed_large").glob("*.sql")):
             load_sql_file(connection, path)
+        # Events come last, so none of them fires on half-loaded data.
+        enable_event_scheduler(connection)
+        for path in sorted((sql_root / "events").glob("*.sql")):
+            load_sql_file(connection, path, routine=True)
 
         cursor = connection.cursor()
         cursor.execute(
