@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT))
 from app.available_points import _read_slot  # noqa: E402
 from app.operator_stations import read_decimal, read_station_form  # noqa: E402
 from app.station_search import _boolean_terms  # noqa: E402
+from tests.booking import book_free_hour  # noqa: E402
 
 STATION_FORM = {
     "name": "Maslak Şarj Üssü",
@@ -264,27 +265,22 @@ class StationPageTests(unittest.TestCase):
         Input: GET /points/available for the booked slot and for a free one-hour slot.
         Output: assertions on the station and point in the table.
         """
-        row = self.first(
-            "SELECT s.city, s.name, p.point_no, p.connector_type, DATE(r.start_time), "
-            "DATE_FORMAT(r.start_time, '%H:%i'), DATE_FORMAT(r.end_time, '%H:%i'), "
-            "DATE_FORMAT(r.end_time, '%H:%i'), DATE_FORMAT(r.end_time + INTERVAL 1 HOUR, '%H:%i') "
-            "FROM Reservation AS r JOIN ChargingPoint AS p ON p.point_id = r.point_id "
-            "JOIN ChargingStation AS s ON s.station_id = p.station_id "
-            "WHERE r.status = 'confirmed' AND r.start_time > NOW() "
-            "AND s.status = 'active' AND p.status = 'operational' "
-            "AND TIME(r.end_time) <= s.close_time - INTERVAL 1 HOUR "
-            "AND LOCATE('&', s.name) = 0 "
-            "AND NOT EXISTS (SELECT 1 FROM Reservation AS o WHERE o.point_id = p.point_id "
-            "  AND o.status IN ('confirmed', 'in_progress') "
-            "  AND o.start_time < r.end_time + INTERVAL 1 HOUR AND o.end_time > r.end_time) "
-            "AND (SELECT COUNT(*) FROM ChargingStation AS t WHERE t.city = s.city AND t.name = s.name) = 1 "
-            "ORDER BY r.start_time LIMIT 1"
+        # The point is booked 10:00-11:00 by the test itself, so the case works on any day.
+        booking = book_free_hour(
+            "LOCATE('&', s.name) = 0 AND (SELECT COUNT(*) FROM ChargingStation AS t "
+            "WHERE t.city = s.city AND t.name = s.name) = 1"
         )
-        city, station, point_no, connector, day, start, end, free_start, free_end = row
+        if booking is None:
+            self.skipTest("the data has no free point and vehicle for a booking")
+        city, station, point_no, connector = self.first(
+            "SELECT s.city, s.name, p.point_no, p.connector_type FROM ChargingPoint AS p "
+            "JOIN ChargingStation AS s ON s.station_id = p.station_id WHERE p.point_id = %s",
+            (booking["point_id"],),
+        )
         cell = re.compile(rf"<td>{re.escape(str(escape(station)))}</td>\s*<td>{re.escape(point_no)}</td>")
-        base = f"/points/available?city={city}&connector={connector}&day={day}"
-        self.assertIsNone(cell.search(self.page(f"{base}&start={start}&end={end}")))
-        self.assertIsNotNone(cell.search(self.page(f"{base}&start={free_start}&end={free_end}")))
+        base = f"/points/available?city={city}&connector={connector}&day={booking['day']}"
+        self.assertIsNone(cell.search(self.page(f"{base}&start=10:00&end=11:00")))
+        self.assertIsNotNone(cell.search(self.page(f"{base}&start=11:00&end=12:00")))
 
     def test_utilization_filters_by_operator(self) -> None:
         """The operator filter lists the operator's active stations and skips those under maintenance.
@@ -440,14 +436,16 @@ class StationPageTests(unittest.TestCase):
         Input: edits as operator 1 on a booked and on a free station, and one with an empty name.
         Output: assertions on the messages and the stored name, address and hours.
         """
-        booked, opens, closes = self.first(
-            "SELECT s.station_id, DATE_FORMAT(r.end_time, '%H:%i'), "
-            "IF(s.close_time = '23:59:59', '23:59', TIME_FORMAT(s.close_time, '%H:%i')) "
-            "FROM Reservation AS r JOIN ChargingPoint AS p ON p.point_id = r.point_id "
-            "JOIN ChargingStation AS s ON s.station_id = p.station_id "
-            "WHERE s.operator_id = 1 AND r.status IN ('confirmed', 'in_progress') AND r.end_time > NOW() "
-            "AND TIME(r.end_time) < s.close_time - INTERVAL 1 MINUTE ORDER BY r.start_time"
-        )
+        # A booking 10:00-11:00 made by the test; new hours from 11:00 would leave it outside.
+        booking = book_free_hour("s.operator_id = 1")
+        if booking is None:
+            self.skipTest("operator 1 has no free point for a booking")
+        booked, opens = booking["station_id"], "11:00"
+        closes = self.first(
+            "SELECT IF(close_time = '23:59:59', '23:59', TIME_FORMAT(close_time, '%H:%i')) "
+            "FROM ChargingStation WHERE station_id = %s",
+            (booked,),
+        )[0]
         free = self.first(
             "SELECT s.station_id FROM ChargingStation AS s WHERE s.operator_id = 1 "
             "AND NOT EXISTS (SELECT 1 FROM Reservation AS r JOIN ChargingPoint AS p ON p.point_id = r.point_id "

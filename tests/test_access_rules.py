@@ -16,6 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from tests.booking import book_free_hour  # noqa: E402
+
 
 class PagerTests(unittest.TestCase):
     """The page links helper needs no database."""
@@ -140,11 +142,10 @@ class AccessRuleTests(unittest.TestCase):
         the driver's own balance grows.
         """
         client, user_id = self.client_for("user")
-        other_booking, other_user = self.first(
-            "SELECT reservation_id, user_id FROM Reservation WHERE user_id <> %s "
-            "AND status = 'confirmed' AND start_time > NOW() ORDER BY reservation_id",
-            (user_id,),
-        )
+        booking = book_free_hour(skip_user=user_id)
+        if booking is None:
+            self.skipTest("the data has no free point and vehicle for a booking")
+        other_booking, other_user = booking["reservation_id"], booking["user_id"]
         client.post(f"/reservations/{other_booking}/cancel", data={"user_id": other_user})
         self.assertEqual(
             self.query("SELECT status FROM Reservation WHERE reservation_id = %s", (other_booking,)),
