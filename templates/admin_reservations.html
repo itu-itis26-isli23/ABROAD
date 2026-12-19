@@ -1,0 +1,63 @@
+<!-- Admin reservation list and delete. SQL: sql/queries/flask_admin_reservations.sql. -->
+{% extends "base.html" %}
+{% block title %}Rezervasyon yönetimi · ABROAD{% endblock %}
+{% block body %}
+  <h2>Rezervasyon yönetimi</h2>
+  {% include "_messages.html" %}
+
+  <form method="get" action="/admin/reservations">
+    <label for="f_id">No</label>
+    <input id="f_id" name="id" inputmode="numeric" size="8" value="{{ filters.id or '' }}">
+    <label for="f_status">Durum</label>
+    <select id="f_status" name="status">
+      <option value="">Tümü</option>
+      {% for status in statuses %}
+        <option value="{{ status }}" {% if filters.status == status %}selected{% endif %}>{{ status }}</option>
+      {% endfor %}
+    </select>
+    <label for="f_q">E-posta</label>
+    <input id="f_q" name="q" value="{{ filters.q or '' }}" placeholder="abroad.test">
+    <button type="submit">Filtrele</button>
+  </form>
+
+  {% if error %}
+    <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
+  {% else %}
+    <p class="muted">{{ total }} rezervasyon · sayfa {{ page }} / {{ pages }}. Şarj oturumu olan rezervasyon silinemez.</p>
+    {% if rows %}
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Sürücü</th><th>Plaka</th><th>İstasyon</th><th>Saat</th><th>Durum</th><th>Oturum</th><th>İşlem</th></tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>{{ row.reservation_id }}</td>
+              <td>{{ row.email }}</td>
+              <td class="nowrap">{{ row.plate }}</td>
+              <td>{{ row.station_name }} {{ row.point_no }}</td>
+              <td class="nowrap">{{ row.start_time.strftime('%d.%m.%Y %H:%M') }}–{{ row.end_time.strftime('%H:%M') }}</td>
+              <td>{{ row.status }}</td>
+              <td>{{ '#%d'|format(row.session_id) if row.session_id else '–' }}</td>
+              <td>
+                <form method="post" action="/admin/reservations/{{ row.reservation_id }}/delete"
+                      onsubmit="return confirm('Rezervasyon #{{ row.reservation_id }} kalıcı olarak silinsin mi?');">
+                  {% if filters.id %}<input type="hidden" name="id" value="{{ filters.id }}">{% endif %}
+                  {% if filters.status %}<input type="hidden" name="status" value="{{ filters.status }}">{% endif %}
+                  {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+                  <input type="hidden" name="page" value="{{ page }}">
+                  <button type="submit" class="danger">Sil</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% include "_pager.html" %}
+    {% else %}
+      <p>Bu filtreye uyan rezervasyon yok.</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}
