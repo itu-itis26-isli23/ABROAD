@@ -5,7 +5,7 @@ import re
 import time
 import unittest
 import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -210,7 +210,8 @@ class RealMySQLOperatorReviewIntegrationTests(unittest.TestCase):
             cursor.execute(
                 "SELECT COUNT(*) FROM information_schema.routines "
                 "WHERE routine_schema = %s AND routine_name IN "
-                "('sp_create_reservation', 'sp_assert_payment_owner')",
+                "('sp_create_reservation', 'sp_assert_reservation_refs', "
+                "'sp_assert_payment_owner')",
                 (test_database,),
             )
             routine_count = cursor.fetchone()[0]
@@ -218,7 +219,7 @@ class RealMySQLOperatorReviewIntegrationTests(unittest.TestCase):
         finally:
             connection.close()
 
-        if table_count != 10 or trigger_count != 3 or routine_count != 2:
+        if table_count != 10 or trigger_count != 3 or routine_count != 3:
             raise RuntimeError(
                 "MYSQL_TEST_DATABASE must already contain the ABROAD schema, triggers, "
                 "and procedures; the integration tests never initialize or rebuild it."
@@ -271,7 +272,7 @@ class RealMySQLOperatorReviewIntegrationTests(unittest.TestCase):
                 (
                     self.operator_user_id,
                     f"Test Operator {self.nonce}",
-                    self.nonce[:11],
+                    str(int(self.nonce, 16) % 100000000000).zfill(11),
                     "12345678901",
                 ),
             )
@@ -455,6 +456,10 @@ class RealMySQLOperatorReviewIntegrationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertRegex(response.data.decode(), rf"<td>{re.escape(average)}</td>")
 
+    def _sign_in(self, client, user_id):
+        with client.session_transaction() as state:
+            state["auth_user_id"] = user_id
+
     def test_mysql_triggers_reports_and_complete_driver_review_flow(self):
         self._expect_mysql_error(
             "INSERT INTO StationOperator (user_id, company_name, tax_no, contact_phone) "
@@ -577,6 +582,7 @@ class RealMySQLOperatorReviewIntegrationTests(unittest.TestCase):
             self.assertEqual(float(payment_amount), 20.0)
 
             self._dashboard(client, "2.00")
+            self._sign_in(client, self.driver_id)
             response = client.post(
                 "/reviews",
                 data={
@@ -613,6 +619,7 @@ class RealMySQLOperatorReviewIntegrationTests(unittest.TestCase):
                 1644,
             )
 
+            self._sign_in(client, self.driver_id)
             response = client.post(
                 "/reviews",
                 data={
@@ -622,6 +629,7 @@ class RealMySQLOperatorReviewIntegrationTests(unittest.TestCase):
                 },
             )
             self.assertEqual(response.status_code, 302)
+            self._sign_in(client, self.driver_id)
             self._dashboard(client, "1.80")
 
             connection = self._connect()
@@ -644,6 +652,7 @@ class RealMySQLOperatorReviewIntegrationTests(unittest.TestCase):
             self.assertEqual(station_rows[0]["review_count"], 5)
             self.assertEqual(station_rows[0]["city_rank"], 1)
 
+            self._sign_in(client, self.driver_id)
             response = client.post(
                 "/reviews",
                 data={"action": "delete", "review_id": str(review_id)},
@@ -670,6 +679,19 @@ class RealMySQLOperatorReviewIntegrationTests(unittest.TestCase):
                 connection.close()
             self.assertEqual(review_count, 4)
             self.assertEqual(completed_reservations, 1)
+
+            connection = self._connect()
+            cursor = connection.cursor(dictionary=True)
+            try:
+                cursor.execute(query)
+                q07_rows_after_delete = cursor.fetchall()
+            finally:
+                cursor.close()
+                connection.close()
+            self.assertNotIn(
+                self.station_ids[0],
+                {row["station_id"] for row in q07_rows_after_delete},
+            )
 
 
 if __name__ == "__main__":

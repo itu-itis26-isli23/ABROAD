@@ -110,6 +110,23 @@ python scripts/test_sql_split.py          # offline SQL & seed_large check
 python -m unittest discover -s tests -v   # 43 Flask & DB tests
 ```
 
+The operator/review suite also includes real-MySQL integration coverage. It is
+skipped unless `MYSQL_TEST_DATABASE` names a separate database containing
+`test` in its name and different from `MYSQL_DATABASE`. To prepare it, point
+`MYSQL_DATABASE` in `.env` at a dedicated database such as `abroad_test` and
+run `python scripts/init_db.py`; that script rebuilds the project tables in
+the selected database. Restore the normal `MYSQL_DATABASE` value afterward,
+then run:
+
+```sh
+MYSQL_TEST_DATABASE=abroad_test python -m unittest \
+  tests.test_operator_review_features.RealMySQLOperatorReviewIntegrationTests -v
+```
+
+The integration tests connect only to `MYSQL_TEST_DATABASE`, never initialize
+or truncate it, and remove only the fixture rows they create. Do not point it
+at a database containing application data.
+
 To shut down standalone MySQL cleanly:
 
 ```powershell
