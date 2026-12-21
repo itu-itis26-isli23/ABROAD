@@ -407,9 +407,19 @@
       color: var(--muted);
     }
     @media (max-width: 840px) {
+      header { position: static; }
+      .site-nav .account { margin-left: 0; }
       .split-layout { grid-template-columns: 1fr; gap: 24px; }
       .field-row, .field-row-3 { grid-template-columns: 1fr; }
       .header-inner, main { width: min(1120px, calc(100% - 28px)); }
+      input, select, textarea { max-width: 100%; min-width: 0; }
+      table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+      }
+      .table-wrap table { display: table; width: 100%; }
     }
   </style>
 </head>

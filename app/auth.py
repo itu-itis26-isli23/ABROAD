@@ -100,9 +100,12 @@ def safe_next(target: str | None) -> str | None:
     """Accept only a local path as the post-login redirect.
 
     Input: the next parameter from the login form.
-    Output: the path, or None for an absolute or protocol-relative URL.
+    Output: the path, or None for an absolute, protocol-relative, backslash,
+    or control-character URL.
     """
     if not target:
+        return None
+    if "\\" in target or any(ord(ch) < 32 for ch in target):
         return None
     parts = urlsplit(target)
     if parts.scheme or parts.netloc or not target.startswith("/") or target.startswith("//"):

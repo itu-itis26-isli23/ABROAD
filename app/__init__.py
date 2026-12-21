@@ -26,6 +26,15 @@ def create_app() -> Flask:
     app = Flask(__name__, template_folder=str(ROOT / "templates"))
     # load_env returns KEY=VALUE strings. A missing key keeps the local demo key.
     app.config["SECRET_KEY"] = settings.get("FLASK_SECRET_KEY", "dev-change-me")
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+    @app.after_request
+    def add_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        return response
 
     from app.admin import admin_bp
     from app.auth import auth_bp

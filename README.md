@@ -53,7 +53,7 @@ ABROAD/
 │   ├── download_datasets.py# Downloads public datasets into data/raw/
 │   ├── build_large_dataset.py # Cleans, validates, and builds sql/seed_large/ (111,710 rows)
 │   └── test_sql_split.py   # Offline SQL splitter & all-7-directory parse check
-├── tests/                  # 72 automated tests across 10 modules (unit, route, concurrency, DB invariants, NFR SLAs)
+├── tests/                  # 79 automated tests across 11 modules (unit, route, cross-actor concurrency, security, DB invariants, NFR SLAs)
 └── docs/er/                # Chen ER diagram (PNG, SVG, draw_er.py)
 ```
 
@@ -108,7 +108,7 @@ Open your browser to: **http://127.0.0.1:5000**
 ### Step 5: Running Tests & Stopping MySQL
 ```powershell
 python scripts/test_sql_split.py          # offline SQL & all 7 SQL directories check
-python -m unittest discover -s tests -v   # 71 tests (1 optional isolated-DB test skipped unless MYSQL_TEST_DATABASE is set)
+python -m unittest discover -s tests -v   # 78 tests (1 optional isolated-DB test skipped unless MYSQL_TEST_DATABASE is set)
 ```
 
 Test modules included in `tests/`:
@@ -122,6 +122,7 @@ Test modules included in `tests/`:
 - `test_payments.py` (5): payment method CRUD, single-default promotion, `1451` restrict, wallet top-up boundaries, fail/retry/invoice/refund & card refund workflows
 - `test_reservations_sessions.py` (4): booking/cancel/start-window/finish cost (`ROUND_HALF_UP`), plus 8-thread point & 6-thread vehicle `FOR UPDATE` concurrency race tests (`NFR-03`)
 - `test_analytics_and_performance.py` (3): `Q-01`..`Q-10` accuracy & exact `Q-05 == Q-06` reconciliation, operator tenant isolation, `<500 ms` median latency SLAs (`NFR-02`/`NFR-05`)
+- `test_niche_races_and_security.py` (7): adjacent slots & cancel-vs-rebook hand-off, station hours shrink vs booking, point/station delete vs booking & last-point double-delete, vehicle connector edit vs booking, wallet double-spend/double-pay/invoice-seq/double-refund/default-toggle races, session double-start/finish, mid-flight deactivation/role change, open-redirect/headers/cookie flags, SQLi/XSS/Turkish Unicode & URL fuzzing
 
 The operator/review suite also includes real-MySQL integration coverage. It is
 skipped unless `MYSQL_TEST_DATABASE` names a separate database containing
