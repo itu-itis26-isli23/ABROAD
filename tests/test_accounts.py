@@ -283,9 +283,11 @@ class AccountRouteTests(unittest.TestCase):
         another driver's car cannot be touched.
 
         Input: Egenur (user 38, car 1 has history), Nihan (user 39, car 3),
-        and Özalpsan (user 263, car 327 has the 25 Dec 2026 booking).
+        and a fresh upcoming booking 30 days ahead from tests.booking.
         Output: none.
         """
+        from tests.booking import book_free_hour
+
         self.login("egenur.bilgin@abroad.test")
         blocked = self.client.post("/vehicles/1/delete", follow_redirects=True)
         self.assertIn("rezervasyon geçmişi var", blocked.get_data(as_text=True))
@@ -294,12 +296,29 @@ class AccountRouteTests(unittest.TestCase):
         self.assertIn("Araç bulunamadı.", foreign.get_data(as_text=True))
         self.client.post("/logout")
 
-        self.login("ozalpsan.akgunduz@abroad.test")
-        refused = self.client.post("/vehicles/327/edit", data={
-            "make": "Volkswagen", "model": "ID.4 Pure", "battery_kwh": "52.00", "connector_type": "Type2",
+        booking = book_free_hour(skip_user=38)
+        self.assertIsNotNone(booking)
+        user_email = self.query(
+            "SELECT email FROM `User` WHERE user_id = %s", (booking["user_id"],)
+        )[0][0]
+        vehicle_id, make, model, battery_kwh, connector_type = self.query(
+            "SELECT v.vehicle_id, v.make, v.model, v.battery_kwh, v.connector_type "
+            "FROM Reservation AS r JOIN Vehicle AS v ON v.vehicle_id = r.vehicle_id "
+            "WHERE r.reservation_id = %s",
+            (booking["reservation_id"],),
+        )[0]
+        other_connector = "CHAdeMO" if connector_type != "CHAdeMO" else "Type2"
+
+        self.login(user_email)
+        refused = self.client.post(f"/vehicles/{vehicle_id}/edit", data={
+            "make": make, "model": model, "battery_kwh": str(battery_kwh),
+            "connector_type": other_connector,
         }, follow_redirects=True)
         self.assertIn("yaklaşan rezervasyonu var", refused.get_data(as_text=True))
-        self.assertEqual(self.query("SELECT connector_type FROM Vehicle WHERE vehicle_id = 327")[0][0], "CCS2")
+        self.assertEqual(
+            self.query("SELECT connector_type FROM Vehicle WHERE vehicle_id = %s", (vehicle_id,))[0][0],
+            connector_type,
+        )
 
     def test_q09_on_vehicles_page(self) -> None:
         """The vehicles page shows Q-09 totals for both of Egenur's cars.

@@ -243,7 +243,7 @@ def main() -> None:
     ax.set_ylim(-1.8, 19.0)
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.text(14.7, 18.6, "ABROAD – EV Charging Station Reservation System · ER Diagram (revised for M3)",
+    ax.text(14.7, 18.6, "ABROAD – EV Charging Station Reservation System · Final Conceptual ER Diagram",
             ha="center", va="center", fontsize=16, fontweight="bold", family=FONT)
 
     for name, (x, y, attrs, start, end, rx, ry) in ENTITIES.items():

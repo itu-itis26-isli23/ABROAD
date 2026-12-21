@@ -52,8 +52,8 @@ ABROAD/
 │   ├── sql_exec.py         # .env reader and SQL statement splitter
 │   ├── download_datasets.py# Downloads public datasets into data/raw/
 │   ├── build_large_dataset.py # Cleans, validates, and builds sql/seed_large/ (111,710 rows)
-│   └── test_sql_split.py   # Offline SQL splitter & seed_large check
-├── tests/                  # 50 automated integration & validation unit tests
+│   └── test_sql_split.py   # Offline SQL splitter & all-7-directory parse check
+├── tests/                  # 72 automated tests across 10 modules (unit, route, concurrency, DB invariants, NFR SLAs)
 └── docs/er/                # Chen ER diagram (PNG, SVG, draw_er.py)
 ```
 
@@ -107,9 +107,21 @@ Open your browser to: **http://127.0.0.1:5000**
 
 ### Step 5: Running Tests & Stopping MySQL
 ```powershell
-python scripts/test_sql_split.py          # offline SQL & seed_large check
-python -m unittest discover -s tests -v   # 50 Flask & DB tests
+python scripts/test_sql_split.py          # offline SQL & all 7 SQL directories check
+python -m unittest discover -s tests -v   # 71 tests (1 optional isolated-DB test skipped unless MYSQL_TEST_DATABASE is set)
 ```
+
+Test modules included in `tests/`:
+- `test_accounts.py` (17): auth, bcrypt, profile, vehicles CRUD, admin panel, Q-09/Q-10 (date-independent via `tests/booking.py`)
+- `test_station_pages.py` (17): FULLTEXT search, Q-01/Q-02, operator station & point CRUD, atomic rollback
+- `test_access_rules.py` (8): RBAC, driver isolation, operator report scoping, admin-only refunds
+- `test_reservation_admin.py` (6): `ev_reservation_no_show` 15-min event, `/admin/reservations` list & delete
+- `test_operator_review_features.py` (3): operator dashboard scoping, review ownership, optional live-MySQL integration test
+- `test_compliance_and_crud.py` (5): AST zero-ORM/SQLite check, parameterized SQL check, `.env` hygiene, 16 blueprints / 33 templates parse, live `sql/crud/*.sql` rollback verification
+- `test_db_invariants.py` (4): 10 InnoDB tables (`111,710` rows), 13 FKs, 8 triggers, 3 procedures, 1 event, 11 cross-table consistency invariants, rolled-back trigger probes
+- `test_payments.py` (5): payment method CRUD, single-default promotion, `1451` restrict, wallet top-up boundaries, fail/retry/invoice/refund & card refund workflows
+- `test_reservations_sessions.py` (4): booking/cancel/start-window/finish cost (`ROUND_HALF_UP`), plus 8-thread point & 6-thread vehicle `FOR UPDATE` concurrency race tests (`NFR-03`)
+- `test_analytics_and_performance.py` (3): `Q-01`..`Q-10` accuracy & exact `Q-05 == Q-06` reconciliation, operator tenant isolation, `<500 ms` median latency SLAs (`NFR-02`/`NFR-05`)
 
 The operator/review suite also includes real-MySQL integration coverage. It is
 skipped unless `MYSQL_TEST_DATABASE` names a separate database containing
