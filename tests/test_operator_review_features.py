@@ -203,7 +203,7 @@ class RealMySQLOperatorReviewIntegrationTests(unittest.TestCase):
             cursor.execute(
                 "SELECT COUNT(*) FROM information_schema.triggers "
                 "WHERE trigger_schema = %s AND trigger_name IN "
-                "('trg_operator_role', 'trg_review_bi', 'trg_review_bu')",
+                "('trg_operator_role', 'trg_operator_role_bu', 'trg_review_bi', 'trg_review_bu')",
                 (test_database,),
             )
             trigger_count = cursor.fetchone()[0]
@@ -219,7 +219,7 @@ class RealMySQLOperatorReviewIntegrationTests(unittest.TestCase):
         finally:
             connection.close()
 
-        if table_count != 10 or trigger_count != 3 or routine_count != 3:
+        if table_count != 10 or trigger_count != 4 or routine_count != 3:
             raise RuntimeError(
                 "MYSQL_TEST_DATABASE must already contain the ABROAD schema, triggers, "
                 "and procedures; the integration tests never initialize or rebuild it."
@@ -465,6 +465,11 @@ class RealMySQLOperatorReviewIntegrationTests(unittest.TestCase):
             "INSERT INTO StationOperator (user_id, company_name, tax_no, contact_phone) "
             "VALUES (%s, 'Invalid operator', '12345678902', '12345678901')",
             (self.driver_id,),
+            1644,
+        )
+        self._expect_mysql_error(
+            "UPDATE StationOperator SET user_id = %s WHERE operator_id = %s",
+            (self.driver_id, self.operator_id),
             1644,
         )
         self._expect_mysql_error(

@@ -4,13 +4,17 @@
 {% block body %}
   {% include "_reports_nav.html" %}
   <h2>Hareketsiz kullanıcılar (Q-10)</h2>
-  <p>Son 90 günde hiç rezervasyonu olmayan aktif sürücüler. Hatırlatma göndermek için listelenir.</p>
+  <p>Son 90 günde hiç rezervasyonu olmayan aktif sürücüler; araç sayısı, geçmiş rezervasyon/tüketim özeti ve hareketsizlik segmentiyle listelenir.</p>
   {% if error %}
     <p class="error">Veritabanına bağlanılamadı. MySQL çalışıyor olmalı ve .env doğru olmalı. {{ error }}</p>
   {% elif rows %}
     <table>
       <thead>
-        <tr><th>#</th><th>Ad Soyad</th><th>E-posta</th><th>Kayıt tarihi</th></tr>
+        <tr>
+          <th>#</th><th>Ad Soyad</th><th>E-posta</th><th>Segment</th>
+          <th>Araç</th><th>Rez.</th><th>Son rezervasyon</th><th>Hareketsiz gün</th>
+          <th>Toplam kWh</th><th>Harcama (TL)</th><th>Sıra</th>
+        </tr>
       </thead>
       <tbody>
         {% for row in rows %}
@@ -18,7 +22,14 @@
             <td>{{ row.user_id }}</td>
             <td>{{ row.first_name }} {{ row.last_name }}</td>
             <td>{{ row.email }}</td>
-            <td>{{ row.created_at.strftime('%d.%m.%Y') }}</td>
+            <td>{{ row.dormancy_segment }}</td>
+            <td>{{ row.vehicle_count }}</td>
+            <td>{{ row.lifetime_bookings }}</td>
+            <td>{{ row.last_booking_at.strftime('%d.%m.%Y') if row.last_booking_at else 'Yok' }}</td>
+            <td>{{ row.days_inactive }}</td>
+            <td>{{ "%.2f"|format(row.lifetime_kwh) }}</td>
+            <td>{{ "%.2f"|format(row.lifetime_spent_try) }}</td>
+            <td>{{ row.segment_rank }}</td>
           </tr>
         {% endfor %}
       </tbody>

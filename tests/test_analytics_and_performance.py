@@ -150,11 +150,26 @@ class AnalyticsAndPerformanceTests(unittest.TestCase):
         )
         self.assertEqual(q09_kwh, self.cur.fetchone()[0])
 
-        # Q-10: active drivers with zero reservations in last 90 days
+        # Q-10: active drivers with zero reservations in last 90 days + enriched activity columns
         q10, _ = _run_query_file(self.conn, QUERY_FILES["Q-10"])
         self.assertGreater(len(q10), 0)
         for row in q10:
             uid = row[0]
+            vehicle_count, lifetime_bookings, last_booking_at, days_inactive = row[5], row[6], row[7], row[8]
+            lifetime_kwh, lifetime_spent_try, segment, seg_rank = row[9], row[10], row[11], row[12]
+            self.assertGreaterEqual(vehicle_count, 0)
+            self.assertGreaterEqual(lifetime_bookings, 0)
+            self.assertIn(segment, ("Never booked", "90+ days inactive"))
+            self.assertGreaterEqual(seg_rank, 1)
+            self.assertGreaterEqual(lifetime_kwh, Decimal("0"))
+            self.assertGreaterEqual(lifetime_spent_try, Decimal("0"))
+            if lifetime_bookings == 0:
+                self.assertIsNone(last_booking_at)
+                self.assertEqual(segment, "Never booked")
+            else:
+                self.assertIsNotNone(last_booking_at)
+                self.assertGreaterEqual(days_inactive, 90)
+                self.assertEqual(segment, "90+ days inactive")
             self.cur.execute(
                 "SELECT role, is_active FROM `User` WHERE user_id = %s", (uid,)
             )

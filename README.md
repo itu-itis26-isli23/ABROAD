@@ -39,7 +39,7 @@ ABROAD/
 ├── sql/
 │   ├── schema/             # 00_drop.sql + 10 CREATE TABLE files (01_user.sql .. 10_review.sql)
 │   ├── procedures/         # 3 stored procedures (overlap lock, ref checks, payment owner)
-│   ├── triggers/           # 8 BEFORE INSERT/UPDATE business-rule triggers
+│   ├── triggers/           # 9 BEFORE INSERT/UPDATE business-rule triggers
 │   ├── events/             # ev_reservation_no_show: marks missed bookings every 15 minutes
 │   ├── queries/            # Analytical queries (Q-01..Q-10) and Flask parameterized SQL files
 │   ├── crud/               # 5 standalone raw-SQL CRUD demos (each ends with ROLLBACK)
@@ -118,7 +118,7 @@ Test modules included in `tests/`:
 - `test_reservation_admin.py` (6): `ev_reservation_no_show` 15-min event, `/admin/reservations` list & delete
 - `test_operator_review_features.py` (3): operator dashboard scoping, review ownership, optional live-MySQL integration test
 - `test_compliance_and_crud.py` (5): AST zero-ORM/SQLite check, parameterized SQL check, `.env` hygiene, 16 blueprints / 33 templates parse, live `sql/crud/*.sql` rollback verification
-- `test_db_invariants.py` (4): 10 InnoDB tables (`111,710` rows), 13 FKs, 8 triggers, 3 procedures, 1 event, 11 cross-table consistency invariants, rolled-back trigger probes
+- `test_db_invariants.py` (4): 10 InnoDB tables (`111,710` rows), 13 FKs, 9 triggers, 3 procedures, 1 event, 11 cross-table consistency invariants, rolled-back trigger probes
 - `test_payments.py` (5): payment method CRUD, single-default promotion, `1451` restrict, wallet top-up boundaries, fail/retry/invoice/refund & card refund workflows
 - `test_reservations_sessions.py` (4): booking/cancel/start-window/finish cost (`ROUND_HALF_UP`), plus 8-thread point & 6-thread vehicle `FOR UPDATE` concurrency race tests (`NFR-03`)
 - `test_analytics_and_performance.py` (3): `Q-01`..`Q-10` accuracy & exact `Q-05 == Q-06` reconciliation, operator tenant isolation, `<500 ms` median latency SLAs (`NFR-02`/`NFR-05`)
@@ -188,7 +188,7 @@ Every page that reads or changes a user's own rows takes the account from the lo
   - `Q-07` (`/reports/top-stations`): Top 5 rated stations per city (`>= 5` reviews, `ROW_NUMBER()`)
   - `Q-08` (`/operator/dashboard`): Operator station session count, kWh, and average rating
   - `Q-09` (`/vehicles`): Per-vehicle kWh, spending, and average session duration
-  - `Q-10` (`/reports/dormant-users`): Active drivers with zero bookings in the last 90 days
+  - `Q-10` (`/reports/dormant-users`): Active drivers dormant for 90+ days with lifetime vehicle/booking/kWh/spend metrics and `DENSE_RANK()` segment ranking (3 CTEs, 5 tables)
 
 ---
 
@@ -222,4 +222,4 @@ python scripts/init_db.py                # loads all 111,710 rows through trigge
 | `Payment` | 32,126 | Derived 1:1 from finished sessions (`amount = cost`, sequential `INV-2026-NNNNNN`) |
 | `Review` | 2,500 | Faker `tr_TR` reviews generated strictly for users with a completed session at that station |
 
-Every row in the dataset passes all schema `CHECK` constraints, foreign keys (`CASCADE` on ownership links, `RESTRICT` on operational history), 3 stored procedures, and 8 triggers.
+Every row in the dataset passes all schema `CHECK` constraints, foreign keys (`CASCADE` on ownership links, `RESTRICT` on operational history), 3 stored procedures, and 9 triggers.

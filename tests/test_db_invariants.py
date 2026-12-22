@@ -50,6 +50,7 @@ EXPECTED_FKS = {
 EXPECTED_TRIGGERS = {
     "trg_user_role_lock",
     "trg_operator_role",
+    "trg_operator_role_bu",
     "trg_reservation_bi",
     "trg_reservation_bu",
     "trg_payment_bi",
@@ -110,7 +111,7 @@ class DatabaseInvariantsTests(unittest.TestCase):
         self.assertEqual(sum(actual_counts.values()), 111710)
 
     def test_foreign_keys_triggers_procedures_and_event(self) -> None:
-        """All 13 FKs, 8 triggers, 3 procedures, and enabled ev_reservation_no_show exist."""
+        """All 13 FKs, 9 triggers, 3 procedures, and enabled ev_reservation_no_show exist."""
         self.cur.execute(
             "SELECT CONSTRAINT_NAME, DELETE_RULE, UPDATE_RULE "
             "FROM information_schema.REFERENTIAL_CONSTRAINTS "
@@ -215,7 +216,7 @@ class DatabaseInvariantsTests(unittest.TestCase):
             self.assertEqual(int(self.cur.fetchone()[0]), 0, f"Invariant failed: {label}")
 
     def test_triggers_enforce_all_cross_table_rules(self) -> None:
-        """All 8 triggers and 3 procedures reject invalid writes inside rolled-back tx."""
+        """All 9 triggers and 3 procedures reject invalid writes inside rolled-back tx."""
         self.conn.start_transaction()
 
         # 1. trg_user_role_lock: cannot demote operator user 6 while StationOperator exists
@@ -223,7 +224,7 @@ class DatabaseInvariantsTests(unittest.TestCase):
             "UPDATE `User` SET role = 'user' WHERE user_id = 6", (), 1644, "trg_user_role_lock"
         )
 
-        # 2. trg_operator_role: cannot insert StationOperator for a driver user (38)
+        # 2a. trg_operator_role: cannot insert StationOperator for a driver user (38)
         self._expect_errno(
             "INSERT INTO StationOperator (user_id, company_name, tax_no, contact_phone) "
             "VALUES (38, 'Bad Op', '9999999991', '+905551112233')",
@@ -231,6 +232,22 @@ class DatabaseInvariantsTests(unittest.TestCase):
             1644,
             "trg_operator_role",
         )
+
+        # 2b. trg_operator_role_bu: cannot reassign existing StationOperator.user_id to a driver (38)
+        self._expect_errno(
+            "UPDATE StationOperator SET user_id = 38 WHERE operator_id = 1",
+            (),
+            1644,
+            "trg_operator_role_bu",
+        )
+
+        # 2c. trg_operator_role_bu allows non-user_id updates on an existing StationOperator
+        self.cur.execute("SAVEPOINT ok_op_upd")
+        self.cur.execute(
+            "UPDATE StationOperator SET contact_phone = '+908501791285' WHERE operator_id = 1"
+        )
+        self.cur.execute("ROLLBACK TO SAVEPOINT ok_op_upd")
+        self.cur.execute("RELEASE SAVEPOINT ok_op_upd")
 
         # Find reusable rows for reservation, payment, and review probes.
         future_day = date.today() + timedelta(days=45)

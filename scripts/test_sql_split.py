@@ -86,7 +86,7 @@ def test_all_sql_directories_parse() -> None:
         assert len(iter_statements(path.read_text(encoding="utf-8"))) >= 1, path.name
 
     trigger_files = sorted((ROOT / "sql" / "triggers").glob("*.sql"))
-    assert len(trigger_files) == 8, trigger_files
+    assert len(trigger_files) == 9, trigger_files
     for path in trigger_files:
         text = path.read_text(encoding="utf-8")
         assert re.search(r"CREATE\s+TRIGGER\s+`?\w+`?", text, re.IGNORECASE), path.name
